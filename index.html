@@ -442,6 +442,9 @@ button.fab{bottom:calc(78px + env(safe-area-inset-bottom,0px));}
 .pf-in{width:100%;border:none;border-bottom:1.5px solid var(--border);background:transparent;color:var(--text);font-size:19px;font-weight:700;padding:4px 0;font-family:inherit;outline:none;}
 .pf-lbl{font-size:12px;color:var(--muted);margin:10px 0 4px;font-weight:600;display:block;}
 .pf-field{width:100%;padding:11px 12px;border:1.5px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);font-size:14.5px;font-family:inherit;}
+.pf-rw{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 0;margin:0;} .pf-card>.pf-rw+.pf-rw{border-top:1px solid var(--border);}
+.pf-rw .st-sw{margin:0;flex:1;flex-direction:row-reverse;justify-content:space-between;font-weight:500;}
+.pf-rw .filterSummary.pf-fs{margin:0;padding:0;border:none;background:transparent;} .pf-rw .filterSummary.pf-fs span{font-size:14px;color:var(--text);font-weight:500;}
 .pf-card{padding:2px 14px;margin:0 0 8px;} .pf-card .pf-r{margin:0;padding:13px 0;border-bottom:1px solid var(--border);justify-content:space-between;flex-direction:row-reverse;font-weight:500;} .pf-card .pf-r:last-child{border-bottom:none;}
 .grp-h{font-size:12.5px;color:var(--muted);font-weight:600;margin:16px 4px 6px;}
 .lrow{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px 14px;margin:0 0 8px;color:var(--text);font-size:14.5px;font-weight:600;}
@@ -682,7 +685,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 #plSelOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:61;display:none;align-items:flex-end;justify-content:center;}
 #plSelOverlay.open{display:flex;}
 @media (min-width:700px){#plSelOverlay{align-items:center;} #plSelOverlay .info-sheet{border-radius:20px;max-width:520px;}}
-.bknote{display:inline-flex;align-items:center;gap:3px;border:none;background:var(--ink-bg);color:var(--accent);border-radius:999px;padding:3px 8px;min-height:0;font-size:12px;font-weight:700;margin-right:6px;vertical-align:middle;} .bknote .bico{width:14px;height:14px;}
+.bknote{display:inline-flex;align-items:center;gap:3px;border:none;background:var(--ink-bg);color:var(--accent);border-radius:999px;padding:3px 8px;min-height:0;font-size:12px;font-weight:700;margin-right:4px;vertical-align:middle;} .bkr{display:inline-flex;align-items:center;} .bknote .bico{width:14px;height:14px;}
 .pl-pick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px;} .pl-pick button{border-radius:999px;padding:8px 16px;min-height:0;font-size:13.5px;}
 .pl-dn{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;border-radius:50%;font-size:12px;}
 .pl-cl.t .pl-dn{background:var(--brand);color:var(--card);font-weight:700;}
@@ -840,8 +843,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 <div id="plSelOverlay" onclick="if(event.target===this) plSelClose()">
   <div class="info-sheet">
     <div class="gs-head"><h4 id="plSelTitle">Selected days</h4><button class="back" onclick="plSelClose()" aria-label="Close" style="font-size:16px;">✕</button></div>
-    <div class="gs-lbl" style="margin-top:10px;">What are these days?</div>
-    <div class="pl-pick" id="plSelPick"></div>
+    <div class="pl-pick" id="plSelPick" style="margin-top:12px;"></div>
   </div>
 </div>
 <div id="examOverlay" onclick="if(event.target===this) closeExamDate()">
@@ -929,7 +931,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
     <button id="hmResume" class="resume" onclick="switchTab('test')" style="display:none"><span id="hmResumeTx"></span><b>Resume ›</b></button>
     <div class="hm-grid">
       <div class="goal-tile c-goal" id="gtTile" onclick="gtToggle()" style="cursor:pointer;">
-        <div class="gt-row"><span>My big goal</span><span class="gt-btns"><button class="gt-edit" onclick="event.stopPropagation();openGoals()">Edit</button><span class="gt-chev" id="gtChev" aria-hidden="true">\u2304</span></span></div>
+        <div class="gt-row"><span>My big goal</span><span class="gt-btns"><button class="gt-edit" onclick="event.stopPropagation();openGoals()">Edit</button><span class="gt-chev" id="gtChev" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></span></div>
         <div class="gt-num"><b id="gtDone">0</b> <span>/ <span id="gtTarget">500</span></span></div>
         <div class="gt-sub">questions solved</div>
         <div class="gt-bar"><i id="gtFill" style="width:0%"></i></div>
@@ -1202,7 +1204,6 @@ Ans. (b)
       <div class="row" style="margin:8px 0;">
         <label class="muted">Questions:</label>
         <input type="number" id="qCount" class="num-input" min="1" placeholder="all" oninput="markQCount()">
-        <span class="chips" id="qCountChips"><button type="button" data-v="" onclick="setQCount(this.dataset.v)">All</button></span>
       </div>
       <div class="row" style="margin:8px 0;">
         <button class="modebtn active-mode" id="modePractice" onclick="setTestMode('practice')">Practice<span class="mdesc">see answer instantly</span></button>
@@ -1210,46 +1211,39 @@ Ans. (b)
       </div>
       <div class="row" id="srcRow" style="margin:8px 0;display:none;align-items:center;gap:8px;"></div>
       <details class="adv" ontoggle="updateSimNote()"><summary>More options</summary>
-      <div class="muted" style="font-size:11px;margin:12px 0 0;">Which questions</div>
-      <div class="row" style="margin:8px 0;align-items:center;">
-        <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;cursor:pointer;"><input type="checkbox" id="simToggle" class="sw" checked onchange="setSimilar(this.checked)">Skip very similar questions</label>
-        <div id="simNote" class="muted" style="flex:1 1 100%;font-size:11.5px;"></div>
-      </div>
-      <div class="row" style="margin:8px 0;align-items:center;">
-        <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;cursor:pointer;"><input type="checkbox" id="unattToggle" class="sw" onchange="setUnatt(this.checked)">Only questions I have not attempted yet</label>
-      </div>
-      <div id="examWrap">
-        <div class="filterSummary" style="margin:8px 0;">
-          <span id="examSummaryText">All exams &amp; years</span>
-          <button class="secondary sm" onclick="toggleExamPicker()" id="examToggleBtn">Exam &amp; year</button>
+      <div class="grp-h">Which questions</div>
+      <div class="card pf-card">
+        <div class="pf-rw"><label class="st-sw"><input type="checkbox" id="simToggle" class="sw" checked onchange="setSimilar(this.checked)">Skip very similar questions</label><div id="simNote" class="muted" style="flex:1 1 100%;font-size:11.5px;"></div></div>
+        <div class="pf-rw"><label class="st-sw"><input type="checkbox" id="unattToggle" class="sw" onchange="setUnatt(this.checked)">Only not attempted yet</label></div>
+        <div id="examWrap" class="pf-rw" style="display:block;">
+          <div class="filterSummary pf-fs"><span id="examSummaryText">All exams &amp; years</span><button class="secondary sm" onclick="toggleExamPicker()" id="examToggleBtn">Exam &amp; year</button></div>
+          <div id="examPicker" style="display:none;"></div>
         </div>
-        <div id="examPicker" style="display:none;"></div>
-      </div>
-      <div id="kwBox" style="margin:8px 0;">
-        <div class="row" style="align-items:center;gap:8px;">
-          <label class="muted" style="margin:0;">Focus keywords:</label>
-          <input type="text" id="kwInput" class="tag-input" maxlength="40" placeholder="e.g. Article 21" autocomplete="off" autocapitalize="off" onkeydown="if(event.key==='Enter'){event.preventDefault();kwAdd();}">
-          <button type="button" class="secondary sm" onclick="kwAdd()">Add</button>
+        <div id="kwBox" class="pf-rw" style="display:block;">
+          <div class="row" style="align-items:center;gap:8px;flex-wrap:nowrap;margin:0;">
+            <label style="margin:0;font-size:14px;font-weight:500;flex:none;">Keywords</label>
+            <input type="text" id="kwInput" class="tag-input" maxlength="40" placeholder="e.g. Article 21" autocomplete="off" autocapitalize="off" style="min-width:0;flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault();kwAdd();}">
+            <button type="button" class="secondary sm" onclick="kwAdd()">Add</button>
+          </div>
+          <span class="chips" id="kwChips" style="display:none;"></span>
+          <div class="muted" id="kwNote" style="font-size:11.5px;"></div>
         </div>
-        <span class="chips" id="kwChips" style="display:none;"></span>
-        <div class="muted" id="kwNote" style="font-size:11.5px;"></div>
       </div>
-      <div class="muted" style="font-size:11px;margin:12px 0 0;">How it runs</div>
-      <div class="row" id="tlRow" style="margin:8px 0;align-items:center;flex-wrap:wrap;gap:8px;">
-        <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;cursor:pointer;"><input type="checkbox" id="tlToggle" class="sw" onchange="setTimeLimitOn(this.checked)">Time limit</label>
-        <span id="tlBox" style="display:none;align-items:center;gap:6px;"><input type="number" id="tlMin" class="num-input" min="1" max="1000" step="1" inputmode="numeric" style="width:72px;" oninput="setTimeLimitMin(this.value)"><span class="muted">minutes</span></span>
+      <div class="grp-h">How it runs</div>
+      <div class="card pf-card">
+        <div class="pf-rw" id="tlRow"><label class="st-sw"><input type="checkbox" id="tlToggle" class="sw" onchange="setTimeLimitOn(this.checked)">Time limit</label>
+          <span id="tlBox" style="display:none;align-items:center;gap:6px;flex:1 1 100%;"><input type="number" id="tlMin" class="num-input" min="1" max="1000" step="1" inputmode="numeric" style="width:84px;" oninput="setTimeLimitMin(this.value)"><span class="muted">minutes</span></span>
+        </div>
+        <div class="pf-rw" id="maskRow">
+          <span style="font-size:14px;font-weight:500;">Hide options first</span>
+          <span class="chips" id="maskModeChips" style="flex:none;margin:0;"><button type="button" data-v="off" onclick="setMaskMode(this.dataset.v)">Off</button><button type="button" data-v="repeats" onclick="setMaskMode(this.dataset.v)">Repeats</button><button type="button" data-v="all" onclick="setMaskMode(this.dataset.v)">All</button></span>
+          <span class="chips" id="maskAttChips" style="display:none;flex:1 1 100%;"><button type="button" data-a="2" onclick="toggleMaskAtt(2)">2nd</button><button type="button" data-a="3" onclick="toggleMaskAtt(3)">3rd</button><button type="button" data-a="4" onclick="toggleMaskAtt(4)">4th</button><button type="button" data-a="5" onclick="toggleMaskAtt(5)">5th+</button></span>
+          <div class="muted" id="maskNote" style="flex:1 1 100%;font-size:11.5px;"></div>
+        </div>
+        <div class="pf-rw" id="cfRow" style="display:none;"><label class="st-sw"><input type="checkbox" id="cfToggle" class="sw" checked onchange="setConfPref(this.checked)">Confidence analysis</label></div>
       </div>
-      <div class="row" id="maskRow" style="margin:8px 0;align-items:center;flex-wrap:wrap;gap:8px;">
-        <label class="muted" style="margin:0;">Hide options first:</label>
-        <span class="chips" id="maskModeChips"><button type="button" data-v="off" onclick="setMaskMode(this.dataset.v)">Off</button><button type="button" data-v="repeats" onclick="setMaskMode(this.dataset.v)">Repeats</button><button type="button" data-v="all" onclick="setMaskMode(this.dataset.v)">All</button></span>
-        <span class="chips" id="maskAttChips" style="display:none;"><button type="button" data-a="2" onclick="toggleMaskAtt(2)">2nd</button><button type="button" data-a="3" onclick="toggleMaskAtt(3)">3rd</button><button type="button" data-a="4" onclick="toggleMaskAtt(4)">4th</button><button type="button" data-a="5" onclick="toggleMaskAtt(5)">5th+</button></span>
-        <div class="muted" id="maskNote" style="flex:1 1 100%;font-size:11.5px;"></div>
-      </div>
-      <div class="row" id="cfRow" style="margin:8px 0;align-items:center;display:none;">
-        <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;cursor:pointer;"><input type="checkbox" id="cfToggle" class="sw" checked onchange="setConfPref(this.checked)">Confidence analysis</label>
-      </div>
-      <div class="muted" style="font-size:11px;margin:12px 0 0;">Marking</div>
-      <div class="row" id="markingRow" style="margin:8px 0;align-items:center;">
+      <div class="grp-h">Marking</div>
+      <div id="markingRow" class="row" style="margin:0 0 8px;align-items:center;">
         <select id="markPreset" style="display:none;" aria-hidden="true" tabindex="-1"></select>
         <div id="markList" style="flex:1 1 100%;display:flex;flex-direction:column;gap:6px;"></div>
         <div id="markCustom" class="row" style="flex:1 1 100%;display:none;align-items:center;">
@@ -1259,9 +1253,8 @@ Ans. (b)
         </div>
         <div id="markNote" class="muted" style="flex:1 1 100%;font-size:11.5px;"></div>
       </div>
-      <div class="row" style="margin:8px 0;align-items:center;">
-        <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;cursor:pointer;"><input type="checkbox" id="sapToggle" class="sw" checked onchange="onSapChange()">Smart Adaptive Practice (SAP)</label>
-        <button class="info-btn" onclick="showInfo('sap')">i</button>
+      <div class="card pf-card">
+        <div class="pf-rw"><label class="st-sw"><input type="checkbox" id="sapToggle" class="sw" checked onchange="onSapChange()">Smart Adaptive Practice (SAP)</label><button class="info-btn" onclick="showInfo('sap')" style="flex:none;">i</button></div>
       </div>
       </details>
       <div class="row pair lead">
@@ -1299,9 +1292,8 @@ Ans. (b)
     </div>
 
     <div class="card">
-      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">All my tests</h3><span class="muted" id="allTestsCount"></span></div>
-      <p class="muted" style="font-size:11.5px;margin:4px 0 6px;">Every test you have finished, newest first.</p>
-      <div id="allTestsList"><p class="empty">No tests yet.</p></div>
+      <button type="button" id="allTestsBtn" onclick="atToggleAll()" aria-expanded="false" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:none;padding:2px 0;min-height:0;text-align:left;color:inherit;"><h3 style="margin:0;">All my tests</h3><span style="display:flex;align-items:center;gap:8px;"><span class="muted" id="allTestsCount"></span><span id="allTestsChev" style="display:inline-flex;transition:transform .2s;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></span></button>
+      <div id="allTestsList" style="display:none;margin-top:8px;"></div>
     </div>
   </section>
 
@@ -7401,8 +7393,8 @@ function renderBankBreakdown(){
       }).join('');
     }
     return `<div class="hrow bkrow clickable" onclick="toggleBankSubject('${esc(s)}')">
-        <span class="bkn">${subjNoteBtn(s)}${opIcon(s)}<strong>${escH(s)}</strong> <span class="muted">(${bySubj[s].count})</span></span>
-        <span class="bkr"><button type="button" class="bkdots${menu?' on':''}" onclick="event.stopPropagation();toggleBankMenu('${esc(s)}')" aria-label="Options for this subject" aria-expanded="${menu}" title="Notes, export, one-pager, delete"><svg class="bico" aria-hidden="true"><use href="#ico-dots"/></svg></button></span>
+        <span class="bkn">${opIcon(s)}<strong>${escH(s)}</strong> <span class="muted">(${bySubj[s].count})</span></span>
+        <span class="bkr">${subjNoteBtn(s)}<button type="button" class="bkdots${menu?' on':''}" onclick="event.stopPropagation();toggleBankMenu('${esc(s)}')" aria-label="Options for this subject" aria-expanded="${menu}" title="Notes, export, one-pager, delete"><svg class="bico" aria-hidden="true"><use href="#ico-dots"/></svg></button></span>
       </div>${menu?bankActs('subject',s):''}${topicsHtml}`;
   }).join('');
 }
@@ -8767,7 +8759,7 @@ function renderAnHist(){
   let h='<h3 style="margin:0 0 10px;">Test analysis</h3><div class="pl-vw" style="margin-bottom:10px;">'+AN_SRC.map(c=>'<button type="button" class="'+(_anSrc===c[0]?'on':'')+'" onclick="anSetSrc(\''+c[0]+'\')">'+c[1]+'</button>').join('')+'</div><div class="muted" style="display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;">'+legend+'</div><div class="muted" style="font-size:11.5px;margin-top:6px;">Latest test per topic. The line on each bar marks the 2% goal.</div>';
   if(!subs.length) h+='<p class="muted">No analysed tests yet.</p>';
   subs.forEach((sj,si)=>{ const open=!!_anHS[sj.s];
-    h+='<div style="border:1px solid var(--border);border-radius:14px;padding:2px 12px;margin-top:10px;"><button type="button" onclick="anHTogS('+si+')" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:none;padding:10px 0;min-height:0;text-align:left;color:inherit;"><span><b style="font-size:15px;">'+escH(sj.s)+'</b><br><span class="muted" style="font-size:12px;">'+sj.T.length+' topic'+(sj.T.length>1?'s':'')+' \u00b7 '+anDL(sj.last)+'</span></span><span style="display:flex;align-items:center;gap:8px;flex:none;"><span class="muted" style="font-size:12px;">'+anSm(sj.c)+' wrong</span><span aria-hidden="true" style="display:inline-block;transition:transform .2s;'+(open?'transform:rotate(180deg);':'')+'">\u2304</span></span></button>';
+    h+='<div style="border:1px solid var(--border);border-radius:14px;padding:2px 12px;margin-top:10px;"><button type="button" onclick="anHTogS('+si+')" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:none;padding:10px 0;min-height:0;text-align:left;color:inherit;"><span><b style="font-size:15px;">'+escH(sj.s)+'</b><br><span class="muted" style="font-size:12px;">'+sj.T.length+' topic'+(sj.T.length>1?'s':'')+' \u00b7 '+anDL(sj.last)+'</span></span><span style="display:flex;align-items:center;gap:8px;flex:none;"><span class="muted" style="font-size:12px;">'+anSm(sj.c)+' wrong</span><span aria-hidden="true" style="display:inline-block;transition:transform .2s;'+(open?'transform:rotate(180deg);':'')+'">'+CHV+'</span></span></button>';
     if(open) h+=sj.T.map((t,ti)=>{ const L=t.tests[0], key=si+'-'+ti, po=!!_anHP[key], n=t.tests.length-1;
       let x='<div style="border-top:1px solid var(--border);padding:8px 0;"><div style="display:flex;justify-content:space-between;"><b>'+escH(t.n)+'</b><span class="muted" style="font-size:12px;">'+anDL(L.e)+'</span></div>'+anBarT(L.c,L.e.total)+'<div style="font-size:12px;line-height:1.8;">'+anCounts(L.c)+'</div>';
       if(n>0) x+='<button type="button" class="secondary" style="width:100%;margin-top:8px;font-size:12px;" onclick="anHTogP(\''+key+'\')">'+(po?'Hide past tests':'Show past tests ('+n+')')+'</button>';
@@ -8889,27 +8881,22 @@ function logListHtml(log){
   }).join('') + '</div>';
 }
 /* Every finished test, newest first: nothing is cut off, however long the history grows */
-var _atOpen=new Set();
-function atToggle(k){ if(_atOpen.has(k)) _atOpen.delete(k); else _atOpen.add(k); renderAllTests(); }
+function atToggleAll(){ const l=$h('allTestsList'), b=$h('allTestsBtn'); if(!l) return; const o=l.style.display==='none'; l.style.display=o?'':'none'; if(b) b.setAttribute('aria-expanded',o); const ch=$h('allTestsChev'); if(ch) ch.style.transform=o?'rotate(180deg)':''; if(o) renderAllTests(); }
 function renderAllTests(){
   const el = document.getElementById('allTestsList'), cnt = document.getElementById('allTestsCount'); if(!el) return;
   const list = (history||[]).filter(h=>h && h.date).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   if(cnt) cnt.textContent = list.length ? list.length+' test'+(list.length===1?'':'s') : '';
+  if(el.style.display==='none') return;
   if(!list.length){ el.innerHTML = '<p class="empty">No tests yet.</p>'; return; }
   el.innerHTML = list.map(h=>{
-    const c = h.correct||0, i = h.incorrect||0, tot = h.total||(c+i+(h.unattempted||0)), ans = c+i, un = Math.max(0,tot-ans);
-    const acc = ans ? Math.round(c/ans*100) : 0, key = String(h.date), open = _atOpen.has(key);
-    const d = new Date(h.date), ds = isNaN(d) ? String(h.date) : d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}), tm = isNaN(d) ? '' : d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+    const c = h.correct||0, i = h.incorrect||0, tot = h.total||(c+i+(h.unattempted||0)), ans = c+i;
+    const acc = ans ? Math.round(c/ans*100) : 0;
+    const d = new Date(h.date), ts = isNaN(d) ? String(h.date) : d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
     const sec = Math.floor(h.timeSec||0), mm = String(Math.floor(sec/60)).padStart(2,'0'), ss = String(sec%60).padStart(2,'0');
     const tags = [h.tm==='exam'?'Exam':'', h.mode==='flagged'?'Flagged':'', h.mode==='retest'?'Retest':'', h.mode==='review'?'Review':'', h.mode==='smart'?'Today':'', AN_SL[h.src]||''].filter(Boolean).join(' \u00b7 ');
-    const avg = ans ? Math.round(sec/ans) : 0;
-    const marks = (h.maxMarks>0) ? '<div style="grid-column:1/4;text-align:center;font-size:13px;">'+marksHtml(h.marks||0,h.maxMarks)+'</div>' : '';
-    const stat = (n,l,col)=>'<div style="background:var(--ink-bg);border-radius:10px;padding:8px 0;"><div style="font-size:18px;font-weight:700;'+(col?'color:'+col+';':'')+'">'+n+'</div><div class="muted" style="font-size:11px;">'+l+'</div></div>';
-    return '<div class="atrow" style="border-bottom:1px solid var(--border);"><button type="button" class="atsum" onclick="atToggle(\''+esc(key)+'\')" aria-expanded="'+open+'" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:none;padding:11px 2px;min-height:0;text-align:left;color:inherit;">'
-      +'<span><span style="font-size:14px;">'+ds+(tags?' \u00b7 '+escH(tags):'')+'</span><br><span class="muted" style="font-size:12px;">'+tm+' \u00b7 '+tot+' questions \u00b7 '+mm+':'+ss+'</span></span>'
-      +'<span style="display:flex;align-items:center;gap:8px;flex:none;"><b style="color:'+accColor(acc)+'">'+acc+'%</b><span aria-hidden="true" style="display:inline-block;transition:transform .2s;'+(open?'transform:rotate(180deg);':'')+'">\u2304</span></span></button>'
-      +(open?'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;padding:2px 0 12px;">'+stat(c,'Correct','var(--green)')+stat(i,'Wrong','var(--red)')+stat(un,'Skipped','')+'<div class="muted" style="grid-column:1/4;font-size:12px;">About '+avg+' s per question</div>'+marks+'</div>':'')
-      +'</div>';
+    const subs=[]; Object.keys(h.topicBreakdown||{}).forEach(k=>{ const x=k.split('|||')[0]; if(x && subs.indexOf(x)<0) subs.push(x); });
+    const marks = (h.maxMarks>0) ? '<br>'+marksHtml(h.marks||0,h.maxMarks) : '';
+    return '<div class="hrow"><span class="muted">'+ts+(tags?' \u00b7 <b>'+tags+'</b>':'')+(subs.length?'<br><b style="color:var(--text);">'+subs.map(escH).join(', ')+'</b>':'')+'<br><b style="color:var(--green);">'+c+'</b> | <b style="color:var(--red);">'+i+'</b> of '+tot+' \u00b7 '+mm+':'+ss+'</span><span class="metrics"><b style="color:'+accColor(acc)+'">'+acc+'%</b>'+marks+'</span></div>';
   }).join('');
 }
 function renderHistory(){
@@ -9018,11 +9005,12 @@ function wkRowHtml(w,mode,full){
   if(mode==='m') return '<button class="wk-row" data-s="'+escH(w.s)+'" data-t="'+escH(w.t)+'"><span><b>'+escH(w.t)+'</b><small>'+escH(w.s)+(w.last?' \u00b7 '+wkAgo(w.last):'')+'</small></span><span style="display:flex;gap:6px;flex:none;"><span class="pct y">Conceptual '+w.c+'</span><span class="pct r">Silly '+w.z+'</span></span></button>';
   return '<button class="wk-row" data-s="'+escH(w.s)+'" data-t="'+escH(w.t)+'"><span><b>'+escH(w.t)+'</b><small>'+escH(w.s)+(full?' \u00b7 '+w.a+' attempt'+(w.a===1?'':'s'):'')+'</small></span><span class="pct '+(w.acc<60?'r':(w.acc<80?'y':'g'))+'">'+w.acc+'%</span></button>';
 }
-function gtCounts(){ const c=[0,0,0,0]; liveBank().forEach(q=>{ const n=q.attemptCount||0; if(n>0) c[Math.min(n,4)-1]++; }); return c; }
+const CHV='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function gtCounts(){ const c=[0,0,0,0]; let att=0; bank.forEach(q=>{ const n=q.attemptCount||0; if(n>0){ c[Math.min(n,4)-1]++; att+=n; } }); return {c:c,att:att}; }
 function gtDraw(){
-  const box=$h('gtTimes'); if(!box) return; const c=gtCounts(), mx=Math.max(1,c[0]+c[1]+c[2]+c[3]);
+  const box=$h('gtTimes'); if(!box) return; const g=gtCounts(), c=g.c, mx=Math.max(1,c[0],c[1],c[2],c[3]), diff=c[0]+c[1]+c[2]+c[3];
   box.innerHTML=[['Once',c[0]],['Twice',c[1]],['Thrice',c[2]],['More than thrice',c[3]]].map(r=>'<div class="gt-tr"><span>'+r[0]+'</span><div class="gt-tb"><i style="width:'+Math.round(r[1]/mx*100)+'%"></i></div><b>'+fmtN(r[1])+'</b></div>').join('')
-    +'<div style="font-size:11.5px;color:#C9CCEE;">Questions practised this many times</div>';
+    +'<div style="font-size:12px;color:#C9CCEE;">'+fmtN(diff)+' different questions, solved '+fmtN(g.att)+' times in all</div>';
 }
 function gtToggle(){ const t=$h('gtTile'), b=$h('gtTimes'); if(!t||!b) return; const o=!t.classList.contains('open'); t.classList.toggle('open',o); b.style.display=o?'':'none'; if(o) gtDraw(); }
 function renderHome(){
@@ -9412,7 +9400,7 @@ function plMonthHtml(P,cf,blocks,tn,ex){
   let h='<div class="pl-tile"><div class="pl-mn"><b>'+PL_MN[M-1]+' '+Y+'</b><span style="display:flex;gap:6px;"><button class="rd" onclick="plNav(-1)" aria-label="Previous month">\u2039</button><button class="rd" onclick="plNav(1)" aria-label="Next month">\u203a</button></span></div>';
   h+='<div class="pl-wd">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<span>'+x+'</span>').join('')+'</div>';
   for(;ws<=last;ws+=7) h+=plWeekHtml(ws,M,cf,blocks,tn,ex,brks);
-  h+='</div><div class="pl-cap" style="margin-top:8px;"><span>Press and hold a day, then drag to pick dates.</span></div>';
+  h+='</div>';
   return h;
 }
 function plDayHtml(P,cf,blocks,tn,ex){
@@ -9434,7 +9422,7 @@ function plCalHtml(P,items,names){
   blocks.sort((x,y)=>x.a-y.a||x.o.k-y.o.k);
   const ex=(settings.examDate&&/^\d{4}-\d\d-\d\d$/.test(settings.examDate))?dayStrN(settings.examDate):null;
   let end=0; blocks.forEach(b=>{ if(!b.o.complete&&b.z>end) end=b.z; });
-  let h='<div class="card pl-card"><div class="pl-calh"><b style="flex:1;align-self:center;">Calendar</b><button class="secondary sm" onclick="plBrkOpen()">Off days and breaks</button></div>';
+  let h='<div class="card pl-card"><div class="pl-calh"><b style="flex:1;align-self:center;">Calendar</b></div>';
   if(end){
     const sp=ex!=null?ex-end:null;
     if(sp==null) h+='<div class="pl-sub" style="margin:0 0 10px;">Plan runs to '+plFmt(plDS(end))+'. Set your exam date on Home to see how many days are spare.</div>';
@@ -9451,19 +9439,24 @@ function plSelOpen(a,z){
   const P=plP(); if(!P) return;
   plSel=Math.min(a,z); plSelZ=Math.max(a,z);
   $h('plSelTitle').textContent=plSelLabel();
-  const cols=Object.keys(P.subs);
-  $h('plSelPick').innerHTML='<button class="primary" onclick="plSelBreak()">Break</button>'
+  const r=plSelRange(), f=plDS(r[0]), t=plDS(r[1]), cols=Object.keys(P.subs);
+  const over=(P.brk||[]).filter(b=>b&&b.s&&b.e&&b.s<=t&&b.e>=f), dn=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], dw=plDow(r[0]), offOn=(r[0]===r[1])&&new Set(P.off||[]).has(dw);
+  $h('plSelPick').innerHTML='<button class="primary" onclick="plSelBreak(\'Break\')">Break</button><button class="primary" onclick="plSelBreak(\'Day off\')">Day off</button>'
     +cols.map(n=>'<button class="secondary" style="border-color:'+plCol(P,n)+';" onclick="plSelSub(\''+escH(n).replace(/'/g,'\\\'')+'\')">'+escH(n)+'</button>').join('')
-    +'<button class="secondary" style="border-style:dashed;" onclick="plSelClose();plOpenSetup()">New subject</button>';
+    +'<button class="secondary" style="border-style:dashed;" onclick="plSelClose();plOpenSetup()">New subject</button>'
+    +(r[0]===r[1]?'<button class="secondary" style="flex:1 1 100%;" onclick="plSelWeekly('+dw+')">'+(offOn?'Remove: every ':'Every ')+dn[dw]+' off</button>':'')
+    +over.map(b=>'<div class="pl-ovr" style="flex:1 1 100%;"><div><b>'+escH(b.n)+'</b><small>'+plFmt(b.s)+(b.e!==b.s?' to '+plFmt(b.e):'')+'</small></div><button class="secondary sm" onclick="plSelRemove(\''+escH(b.id)+'\')">Remove</button></div>').join('');
   $h('plSelOverlay').classList.add('open');
   plRender();
 }
+function plSelRemove(id){ $h('plSelOverlay').classList.remove('open'); plSel=null; plSelZ=null; plBrkDel(id); }
+function plSelWeekly(dw){ $h('plSelOverlay').classList.remove('open'); plSel=null; plSelZ=null; plOffToggle(dw); }
 function plSelClose(){ $h('plSelOverlay').classList.remove('open'); plSel=null; plSelZ=null; plRender(); }
-function plSelBreak(){
+function plSelBreak(nm){
   const r=plSelRange(), f=plDS(r[0]), t=plDS(r[1]);
-  const n=plBrkApply(Q=>{ Q.brk=(Q.brk||[]).concat([{id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:'Break',s:f,e:t}]); });
+  const n=plBrkApply(Q=>{ Q.brk=(Q.brk||[]).concat([{id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:nm||'Break',s:f,e:t}]); });
   $h('plSelOverlay').classList.remove('open'); plSel=null; plSelZ=null; plRender();
-  showToast(n?'Break saved. '+n+' plan block'+(n>1?'s':'')+' moved.':'Break saved','info');
+  showToast(n?(nm||'Break')+' saved. '+n+' plan block'+(n>1?'s':'')+' moved.':(nm||'Break')+' saved','info');
 }
 function plSelSub(name){
   const P=plP(), pl=P&&P.subs[name]; if(!pl) return;
