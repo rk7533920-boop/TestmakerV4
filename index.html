@@ -354,6 +354,10 @@ button.fab{bottom:calc(78px + env(safe-area-inset-bottom,0px));}
 .gt-sub{font-size:13px;color:#C9CCEE;margin-bottom:12px;}
 .gt-bar{height:8px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden;}
 .gt-bar i{display:block;height:100%;background:#FFD84D;border-radius:5px;transition:width .4s;}
+.gt-chev{display:inline-flex;align-items:center;font-size:20px;line-height:1;transition:transform .2s;} .goal-tile.open .gt-chev{transform:rotate(180deg);}
+.gt-times{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);display:flex;flex-direction:column;gap:9px;font-size:13px;}
+.gt-tr{display:grid;grid-template-columns:112px minmax(0,1fr) 46px;gap:8px;align-items:center;} .gt-tr span:first-child{color:#C9CCEE;} .gt-tr b{text-align:right;font-weight:600;}
+.gt-tb{height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;} .gt-tb i{display:block;height:100%;background:#FFD84D;border-radius:3px;}
 .gt-foot{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-top:8px;}
 .day-card{display:flex;align-items:center;gap:16px;}
 .ringbox{position:relative;width:92px;height:92px;flex:none;}
@@ -438,6 +442,7 @@ button.fab{bottom:calc(78px + env(safe-area-inset-bottom,0px));}
 .pf-in{width:100%;border:none;border-bottom:1.5px solid var(--border);background:transparent;color:var(--text);font-size:19px;font-weight:700;padding:4px 0;font-family:inherit;outline:none;}
 .pf-lbl{font-size:12px;color:var(--muted);margin:10px 0 4px;font-weight:600;display:block;}
 .pf-field{width:100%;padding:11px 12px;border:1.5px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);font-size:14.5px;font-family:inherit;}
+.pf-card{padding:2px 14px;margin:0 0 8px;} .pf-card .pf-r{margin:0;padding:13px 0;border-bottom:1px solid var(--border);justify-content:space-between;flex-direction:row-reverse;font-weight:500;} .pf-card .pf-r:last-child{border-bottom:none;}
 .grp-h{font-size:12.5px;color:var(--muted);font-weight:600;margin:16px 4px 6px;}
 .lrow{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px 14px;margin:0 0 8px;color:var(--text);font-size:14.5px;font-weight:600;}
 .lrow small{display:block;color:var(--muted);font-weight:400;font-size:12px;}
@@ -663,7 +668,22 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 .pl-mn button{background:none;border:1px solid var(--border);color:var(--text);border-radius:10px;padding:2px 14px;min-height:0;font-size:18px;line-height:1.3;cursor:pointer;}
 .pl-wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:11px;color:var(--muted);text-align:center;margin-bottom:2px;}
 .pl-wk{position:relative;} .pl-wg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));}
-.pl-cl{border-top:1px solid var(--border);padding:3px;font-size:12px;color:var(--muted);cursor:pointer;min-width:0;overflow:hidden;}
+.pl-cl{border-right:1px solid var(--border);padding:3px;font-size:12px;color:var(--muted);cursor:pointer;min-width:0;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+.pl-cl:nth-child(7n){border-right:none;}
+.pl-cl.sel{background:color-mix(in srgb,var(--brand) 20%,transparent)!important;box-shadow:inset 0 0 0 1.5px var(--brand);}
+.pl-tile{border:1px solid var(--border);border-radius:20px;overflow:hidden;background:var(--card);margin-top:4px;}
+.pl-tile .pl-mn{margin:0;padding:10px 12px;} .pl-tile .pl-wd{background:var(--ink-bg);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:6px 0;margin:0;}
+.pl-tile .pl-wk{border-bottom:1px solid var(--border);} .pl-tile .pl-wk:last-of-type{border-bottom:none;}
+.pl-mn button.rd{width:32px;height:32px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;}
+#plOverOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:62;display:none;align-items:flex-end;justify-content:center;}
+#plOverOverlay.open{display:flex;}
+@media (min-width:700px){#plOverOverlay{align-items:center;} #plOverOverlay .info-sheet{border-radius:20px;max-width:520px;}}
+.pl-ovr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);} .pl-ovr:last-child{border-bottom:none;} .pl-ovr small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;}
+#plSelOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:61;display:none;align-items:flex-end;justify-content:center;}
+#plSelOverlay.open{display:flex;}
+@media (min-width:700px){#plSelOverlay{align-items:center;} #plSelOverlay .info-sheet{border-radius:20px;max-width:520px;}}
+.bknote{display:inline-flex;align-items:center;gap:3px;border:none;background:var(--ink-bg);color:var(--accent);border-radius:999px;padding:3px 8px;min-height:0;font-size:12px;font-weight:700;margin-right:6px;vertical-align:middle;} .bknote .bico{width:14px;height:14px;}
+.pl-pick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px;} .pl-pick button{border-radius:999px;padding:8px 16px;min-height:0;font-size:13.5px;}
 .pl-dn{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;border-radius:50%;font-size:12px;}
 .pl-cl.t .pl-dn{background:var(--brand);color:var(--card);font-weight:700;}
 .pl-exm{color:var(--red);font-size:11px;font-weight:700;margin-left:2px;}
@@ -810,6 +830,20 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
     <div class="gs-note">Break days and off days get no questions in the plan. Practising on them still counts.</div>
   </div>
 </div>
+<div id="plOverOverlay" onclick="if(event.target===this) plOverClose()">
+  <div class="info-sheet">
+    <div class="gs-head"><h4 id="plOverTitle">Over its planned days</h4><button class="back" onclick="plOverClose()" aria-label="Close" style="font-size:16px;">✕</button></div>
+    <div id="plOverBody" style="margin-top:10px;"></div>
+    <div class="row pair" style="margin-top:12px;"><button class="secondary" onclick="plOverClose()">Keep dates</button></div>
+  </div>
+</div>
+<div id="plSelOverlay" onclick="if(event.target===this) plSelClose()">
+  <div class="info-sheet">
+    <div class="gs-head"><h4 id="plSelTitle">Selected days</h4><button class="back" onclick="plSelClose()" aria-label="Close" style="font-size:16px;">✕</button></div>
+    <div class="gs-lbl" style="margin-top:10px;">What are these days?</div>
+    <div class="pl-pick" id="plSelPick"></div>
+  </div>
+</div>
 <div id="examOverlay" onclick="if(event.target===this) closeExamDate()">
   <div class="info-sheet">
     <div class="gs-head"><h4>My exam date</h4><button class="back" onclick="closeExamDate()" aria-label="Close" style="font-size:16px;">✕</button></div>
@@ -875,7 +909,6 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
   <nav class="tabs">
     <button id="tabbtn-home" class="active" onclick="switchTab('home')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></span>Home</button>
     <button id="tabbtn-test" onclick="switchTab('test')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>Practice</button>
-    <button id="tabbtn-bank" onclick="switchTab('bank')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/></svg></span>Library</button>
     <button id="tabbtn-history" onclick="switchTab('history')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-6"/></svg></span>Progress</button>
     <button id="tabbtn-planner" onclick="switchTab('planner')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>Planner</button>
   </nav>
@@ -895,12 +928,13 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
     </div>
     <button id="hmResume" class="resume" onclick="switchTab('test')" style="display:none"><span id="hmResumeTx"></span><b>Resume ›</b></button>
     <div class="hm-grid">
-      <div class="goal-tile c-goal">
-        <div class="gt-row"><span>My big goal</span><span class="gt-btns"><button class="gt-edit" onclick="openGoals()">Edit</button></span></div>
+      <div class="goal-tile c-goal" id="gtTile" onclick="gtToggle()" style="cursor:pointer;">
+        <div class="gt-row"><span>My big goal</span><span class="gt-btns"><button class="gt-edit" onclick="event.stopPropagation();openGoals()">Edit</button><span class="gt-chev" id="gtChev" aria-hidden="true">\u2304</span></span></div>
         <div class="gt-num"><b id="gtDone">0</b> <span>/ <span id="gtTarget">500</span></span></div>
         <div class="gt-sub">questions solved</div>
         <div class="gt-bar"><i id="gtFill" style="width:0%"></i></div>
         <div class="gt-foot"><span id="gtPct">0% done</span><span id="gtLeft"></span></div>
+        <div class="gt-times" id="gtTimes" style="display:none;"></div>
       </div>
       <div class="card day-card c-day">
         <div class="ringbox"><svg viewBox="0 0 100 100"><circle class="rg-bg" cx="50" cy="50" r="42"/><circle id="dgRing" class="rg-fg" cx="50" cy="50" r="42" transform="rotate(-90 50 50)" stroke-dasharray="0 264"/></svg><span class="ring-pct"><b id="dgPct">0%</b></span></div>
@@ -961,11 +995,26 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
       <div><b id="pfStreak">0</b><small>Day streak</small></div>
       <div><b id="pfTests">0</b><small>Tests taken</small></div>
     </div>
-      <div style="margin-top:14px;"></div>
+      <div class="grp-h" style="margin-top:20px;">Revision</div>
+      <button class="lrow" onclick="pfOpen('revision')"><span>Revision method and days<small id="pfRevSub"></small></span><span class="chev">›</span></button>
+      <div class="card pf-card">
+        <label class="st-sw pf-r"><input type="checkbox" id="afwChk" class="sw" onchange="setAfw(this.checked)">Flag wrong answers automatically</label>
+        <label class="st-sw pf-r"><input type="checkbox" id="autoUnflagChk" class="sw" onchange="setAutoUnflag(this.checked)">Unflag after 2 right in a row</label>
+      </div>
+      <div class="grp-h">Test analysis</div>
+      <div class="card pf-card">
+        <label class="st-sw pf-r"><input type="checkbox" id="anCm" class="sw" onchange="setAn('cm',this.checked)">Confidence marking</label>
+        <label class="st-sw pf-r"><input type="checkbox" id="anCr" class="sw" onchange="setAn('cr',this.checked)">Confidence report</label>
+        <label class="st-sw pf-r"><input type="checkbox" id="anDa" class="sw" onchange="setAn('da',this.checked)">Detailed analysis</label>
+        <label class="st-sw pf-r"><input type="checkbox" id="anSf" class="sw" onchange="setAn('sf',this.checked)">Source-first ticks</label>
+      </div>
+      <div class="grp-h">Practice and look</div>
+      <div class="card pf-card">
+        <label class="st-sw pf-r"><input type="checkbox" id="shufToggle" class="sw" onchange="setShuffle(this.checked)">Shuffle options of repeated questions</label>
+      </div>
       <button class="lrow" onclick="pfOpen('appearance')"><span>Appearance<small id="pfThemeSub"></small></span><span class="chev">›</span></button>
-      <button class="lrow" onclick="pfOpen('revision')"><span>Revision &amp; flags<small id="pfRevSub"></small></span><span class="chev">›</span></button>
-      <div class="card" style="margin:10px 0 0;"><label class="st-sw" style="margin:0;"><input type="checkbox" id="shufToggle" class="sw" onchange="setShuffle(this.checked)">Shuffle the options of questions I have attempted before</label><p class="muted" style="margin:6px 0 0;font-size:12.5px;">Stops you learning the answer by its position. The option letters stay the same, so explanations still match. Off by default.</p></div>
-      <button class="lrow" onclick="dupOpen()"><span>Remove duplicate questions<small>Finds repeats and keeps all your progress</small></span><span class="chev">&#8250;</span></button>
+      <div class="grp-h">Questions and help</div>
+      <button class="lrow" onclick="dupOpen()"><span>Remove duplicate questions</span><span class="chev">&#8250;</span></button>
       <button class="lrow" onclick="showInfo('starttest')"><span>How Test Maker works</span><span class="chev">›</span></button>
       <button class="lrow danger" style="margin-top:30px;" onclick="deleteAllFromSettings()">Delete all my questions</button>
     </div>
@@ -975,7 +1024,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
     <p class="muted" style="margin:8px 4px;">Auto follows your device. Test screens keep a soft green tint to rest your eyes.</p>
     </div>
     <div id="pfSub-revision" style="display:none;">
-      <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>Revision &amp; flags</h2></div>
+      <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>Revision method</h2></div>
       <div class="grp-h">Revision method</div>
     <div class="seg"><button id="rm-smart" onclick="setRevMode('smart')">Smart revision</button><button id="rm-manual" onclick="setRevMode('manual')">Manual spaced repetition</button></div>
     <p class="muted" id="rmText" style="margin:8px 4px;"></p>
@@ -993,21 +1042,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
         <p class="muted" style="font-size:11.5px;margin:8px 0 0;">Days are counted from the day you got a question wrong or flagged it, so day 1 is the next day. A question you flagged by hand and never got wrong is reviewed only on the 1st and 3rd review days. Get both right and the flag is removed; get one wrong and it starts the full wrong-question cycle.</p>
       </div>
     </div>
-    <div class="grp-h">Test analysis</div>
-    <div class="card" style="margin-top:0;">
-      <label class="st-sw" style="margin-top:0;"><input type="checkbox" id="afwChk" class="sw" onchange="setAfw(this.checked)">Flag wrong answers automatically</label>
-      <p class="muted" style="font-size:11.5px;margin:8px 0 0;">On by default, as before. Turn it off to flag by hand only.</p>
-      <label class="st-sw"><input type="checkbox" id="anCm" class="sw" onchange="setAn('cm',this.checked)">Confidence marking</label>
-      <label class="st-sw"><input type="checkbox" id="anCr" class="sw" onchange="setAn('cr',this.checked)">Confidence report <span class="muted" style="font-size:11.5px;">(needs Confidence marking)</span></label>
-      <label class="st-sw"><input type="checkbox" id="anDa" class="sw" onchange="setAn('da',this.checked)">Detailed analysis</label>
-      <label class="st-sw"><input type="checkbox" id="anSf" class="sw" onchange="setAn('sf',this.checked)">Source-first ticks <span class="muted" style="font-size:11.5px;">(needs Detailed analysis)</span></label>
-      <p class="muted" style="font-size:11.5px;margin:8px 0 0;">The new features are off until you turn them on, and your choice is remembered.</p>
-    </div>
-    <div class="grp-h">Flagged questions</div>
-    <div class="card" style="margin-top:0;">
-      <label class="st-sw" style="margin-top:0;"><input type="checkbox" id="autoUnflagChk" class="sw" onchange="setAutoUnflag(this.checked)">Remove the flag after I get a question right 2 times in a row</label>
-      <p class="muted" style="font-size:11.5px;margin:8px 0 0;">Off by default. While it is off, a flagged question stays flagged until you remove the flag yourself.</p>
-    </div>
+
     </div>
   </section>
 
@@ -1017,6 +1052,8 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
       <div class="row pair"><button class="warn-btn" onclick="executeDelete()">Yes, delete</button><button class="secondary" onclick="cancelDelete()">Cancel</button></div>
     </div>
 
+    <div class="pl-vw" id="bkSeg" style="margin:0 0 12px;"><button class="on" data-v="add" onclick="bkSet('add')">Add</button><button data-v="lib" onclick="bkSet('lib')">Library</button></div>
+    <div id="bkAdd">
     <div class="card">
       <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Add new questions</h3><button class="info-btn" onclick="showInfo('add')">i</button></div>
       <div class="addtabs" id="addTabs">
@@ -1115,6 +1152,8 @@ Ans. (b)
       </div>
     </div>
 
+    </div>
+    <div id="bkLib" style="display:none;">
     <div class="card">
       <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">My questions</h3><button class="info-btn" onclick="showInfo('bank')">i</button></div>
       <p id="bkStatus" class="muted" style="font-size:12px;margin:0 0 6px;"></p>
@@ -1136,6 +1175,7 @@ Ans. (b)
     <div class="card">
       <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">My questions by subject</h3><button class="info-btn" onclick="showInfo('breakdown')">i</button></div>
       <div id="bankBreakdown"></div>
+    </div>
     </div>
   </section>
 
@@ -1170,27 +1210,13 @@ Ans. (b)
       </div>
       <div class="row" id="srcRow" style="margin:8px 0;display:none;align-items:center;gap:8px;"></div>
       <details class="adv" ontoggle="updateSimNote()"><summary>More options</summary>
+      <div class="muted" style="font-size:11px;margin:12px 0 0;">Which questions</div>
       <div class="row" style="margin:8px 0;align-items:center;">
         <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;cursor:pointer;"><input type="checkbox" id="simToggle" class="sw" checked onchange="setSimilar(this.checked)">Skip very similar questions</label>
         <div id="simNote" class="muted" style="flex:1 1 100%;font-size:11.5px;"></div>
       </div>
       <div class="row" style="margin:8px 0;align-items:center;">
         <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;cursor:pointer;"><input type="checkbox" id="unattToggle" class="sw" onchange="setUnatt(this.checked)">Only questions I have not attempted yet</label>
-      </div>
-      <div class="row" id="cfRow" style="margin:8px 0;align-items:center;display:none;">
-        <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;cursor:pointer;"><input type="checkbox" id="cfToggle" class="sw" checked onchange="setConfPref(this.checked)">Confidence analysis</label>
-        <div class="muted" style="flex:1 1 100%;font-size:11.5px;">Before each answer you say how sure you are. The options unlock after that.</div>
-      </div>
-      <div class="row" id="tlRow" style="margin:8px 0;align-items:center;flex-wrap:wrap;gap:8px;">
-        <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;cursor:pointer;"><input type="checkbox" id="tlToggle" class="sw" onchange="setTimeLimitOn(this.checked)">Time limit</label>
-        <span id="tlBox" style="display:none;align-items:center;gap:6px;"><input type="number" id="tlMin" class="num-input" min="1" max="1000" step="1" inputmode="numeric" style="width:72px;" oninput="setTimeLimitMin(this.value)"><span class="muted">minutes</span></span>
-        <div id="tlNote" class="muted" style="flex:1 1 100%;font-size:11.5px;display:none;">The test is submitted by itself when the time ends.</div>
-      </div>
-      <div class="row" id="maskRow" style="margin:8px 0;align-items:center;flex-wrap:wrap;gap:8px;">
-        <label class="muted" style="margin:0;">Hide options first:</label>
-        <span class="chips" id="maskModeChips"><button type="button" data-v="off" onclick="setMaskMode(this.dataset.v)">Off</button><button type="button" data-v="repeats" onclick="setMaskMode(this.dataset.v)">Repeats</button><button type="button" data-v="all" onclick="setMaskMode(this.dataset.v)">All</button></span>
-        <span class="chips" id="maskAttChips" style="display:none;"><button type="button" data-a="2" onclick="toggleMaskAtt(2)">2nd</button><button type="button" data-a="3" onclick="toggleMaskAtt(3)">3rd</button><button type="button" data-a="4" onclick="toggleMaskAtt(4)">4th</button><button type="button" data-a="5" onclick="toggleMaskAtt(5)">5th+</button></span>
-        <div class="muted" id="maskNote" style="flex:1 1 100%;font-size:11.5px;"></div>
       </div>
       <div id="examWrap">
         <div class="filterSummary" style="margin:8px 0;">
@@ -1208,6 +1234,21 @@ Ans. (b)
         <span class="chips" id="kwChips" style="display:none;"></span>
         <div class="muted" id="kwNote" style="font-size:11.5px;"></div>
       </div>
+      <div class="muted" style="font-size:11px;margin:12px 0 0;">How it runs</div>
+      <div class="row" id="tlRow" style="margin:8px 0;align-items:center;flex-wrap:wrap;gap:8px;">
+        <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;cursor:pointer;"><input type="checkbox" id="tlToggle" class="sw" onchange="setTimeLimitOn(this.checked)">Time limit</label>
+        <span id="tlBox" style="display:none;align-items:center;gap:6px;"><input type="number" id="tlMin" class="num-input" min="1" max="1000" step="1" inputmode="numeric" style="width:72px;" oninput="setTimeLimitMin(this.value)"><span class="muted">minutes</span></span>
+      </div>
+      <div class="row" id="maskRow" style="margin:8px 0;align-items:center;flex-wrap:wrap;gap:8px;">
+        <label class="muted" style="margin:0;">Hide options first:</label>
+        <span class="chips" id="maskModeChips"><button type="button" data-v="off" onclick="setMaskMode(this.dataset.v)">Off</button><button type="button" data-v="repeats" onclick="setMaskMode(this.dataset.v)">Repeats</button><button type="button" data-v="all" onclick="setMaskMode(this.dataset.v)">All</button></span>
+        <span class="chips" id="maskAttChips" style="display:none;"><button type="button" data-a="2" onclick="toggleMaskAtt(2)">2nd</button><button type="button" data-a="3" onclick="toggleMaskAtt(3)">3rd</button><button type="button" data-a="4" onclick="toggleMaskAtt(4)">4th</button><button type="button" data-a="5" onclick="toggleMaskAtt(5)">5th+</button></span>
+        <div class="muted" id="maskNote" style="flex:1 1 100%;font-size:11.5px;"></div>
+      </div>
+      <div class="row" id="cfRow" style="margin:8px 0;align-items:center;display:none;">
+        <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;cursor:pointer;"><input type="checkbox" id="cfToggle" class="sw" checked onchange="setConfPref(this.checked)">Confidence analysis</label>
+      </div>
+      <div class="muted" style="font-size:11px;margin:12px 0 0;">Marking</div>
       <div class="row" id="markingRow" style="margin:8px 0;align-items:center;">
         <select id="markPreset" style="display:none;" aria-hidden="true" tabindex="-1"></select>
         <div id="markList" style="flex:1 1 100%;display:flex;flex-direction:column;gap:6px;"></div>
@@ -1222,14 +1263,13 @@ Ans. (b)
         <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;cursor:pointer;"><input type="checkbox" id="sapToggle" class="sw" checked onchange="onSapChange()">Smart Adaptive Practice (SAP)</label>
         <button class="info-btn" onclick="showInfo('sap')">i</button>
       </div>
-      <p id="sapHint" class="sap-hint" style="display:none;">Tip: keep SAP on during practice for better questions.</p>
       </details>
       <div class="row pair lead">
         <button class="primary" onclick="startTest('all')">Start test</button>
         <button class="secondary" onclick="startTest('flagged')">Flagged for review (<span id="flagBtnCount">0</span>)</button>
         <button class="secondary" onclick="openTestNotes()"><svg class="nsvg" aria-hidden="true"><use href="#ico-notes"/></svg> Notes (<span id="notesTestCount">0</span>)</button>
       </div>
-      <p id="idleEmpty" class="empty" style="display:none;">Add some questions in the Questions tab first.</p>
+      <p id="idleEmpty" class="empty" style="display:none;">Add some questions first.</p>
     </div>
     <div id="testRunning" style="display:none;">
       <div class="navbar">
@@ -1876,7 +1916,7 @@ const INFO_TEXT = {
       ["Flag","Tap the flag, or press Space, to mark a question to come back to later. It'll show up under “Flagged for review”."],
       ["💡 Explanation","In Practice mode, tap the 💡 under the options (or press E) to open or close the explanation of the question. It is dimmed when that question has no explanation. Exam mode keeps explanations hidden until the end."],
       ["Green and red circles","The green circle on the left of ⚠ shows how many times you got this question right in earlier tests. The red circle shows how many times you got it wrong. A bigger red number means you should study that question more. 0 in both means you have not answered it in a test yet."],
-      ["⚠ Issue","Tap to mark a question that has a language, option or incomplete-question problem. It will show up under View issues in the Questions tab."],
+      ["⚠ Issue","Tap to mark a question that has a language, option or incomplete-question problem. It will show up under View issues in Library."],
       ["Notes","In Practice mode, tap the notes icon next to the explanation button (or press N) to read, add to or edit your notes for this question's topic."],
       ["Recall button","After you tap \"I recall it\" and answer correctly, a button with a thought bubble appears beside Notes. Tap it if what you had in mind was wrong and the options helped. The question is flagged and counts as half a miss."],
       ["Keyboard keys","1 to 5 answer · Left / Right arrows move · Space flag · E explanation · N notes · R / T when options are hidden · B bookmark (Exam mode)."],
@@ -3316,7 +3356,7 @@ window.addEventListener('pageshow',()=>setTimeout(ensureKeys,60));
 function switchTab(name){
   ['home','bank','test','history','planner','profile'].forEach(n=>{
     const sc=document.getElementById('screen-'+n); if(sc) sc.classList.toggle('active', n===name);
-    const tb=document.getElementById('tabbtn-'+n); if(tb) tb.classList.toggle('active', n===name || (n==='home' && name==='profile'));
+    const tb=document.getElementById('tabbtn-'+n); if(tb) tb.classList.toggle('active', n===name || (n==='home' && (name==='profile'||name==='bank')));
   });
   document.getElementById('footerBar').style.display = (name==='test' && session && !session.done) ? 'flex' : 'none';
   if(name==='bank') renderBank();
@@ -7198,7 +7238,7 @@ function srcTagHtml(str){
   if(tags.length<2) return '<div class="srctag">'+escH(str)+'</div>';
   return '<div class="srctag multi">'+tags.map((t,i)=>'<span class="tg t'+(i%4)+'">'+escH(t)+'</span>').join('')+'</div>';
 }
-function flaggedCardHtml(q){
+function flaggedCardHtml(q,always){
   const optsHtml = q.options.map(o=>{
     const cls = 'opt locked' + (o.key===q.correctKey ? ' correct' : '');
     return `<div class="${cls}">${escH(o.key.toUpperCase())}. ${escH(o.text)}</div>`;
@@ -7208,7 +7248,7 @@ function flaggedCardHtml(q){
   return `<div class="pq">
     <div class="muted" style="font-size:11px;margin-bottom:2px;">${escH(q.subject||'General')} › ${escH(q.topic||'General')}</div>
     <div class="qhead">${qHtml(q.text)}</div>
-    ${tagHtml}${disputedHtml}${optsHtml}${explBlock(q)}
+    ${tagHtml}${disputedHtml}${optsHtml}${explBlock(q)||(always?'<div class="expl"><div class="eh">\uD83D\uDCA1 Explanation</div><span class="muted">No explanation saved for this question.</span></div>':'')}
     <div class="pq-foot"><span></span><button class="del-x" onclick="unflagQ('${q.id}')" title="Remove from flagged">✕ Remove flag</button></div>
   </div>`;
 }
@@ -7335,6 +7375,8 @@ function bankActs(kind,s,tp){
       +'<button type="button" class="bkb w" onclick="event.stopPropagation();opPick('+sq+')" title="Add the finished one-pager (HTML, PDF or image) for this subject">'+ic('upload')+'<span class="bkl">'+(opHas(s)?'Replace one-pager':'Upload one-pager')+'</span></button>'; }
   return h+'</div>';
 }
+function subjNoteBtn(s){ const nc=notes.filter(n=>!n.del&&n.subject===s).length; if(!nc) return '';
+  return '<button type="button" class="bknote" onclick="event.stopPropagation();openNotes([{subject:\''+esc(s)+'\',topic:null}])" title="Notes for this subject" aria-label="Notes for '+escH(s)+'"><svg class="bico" aria-hidden="true"><use href="#ico-notes"/></svg>'+nc+'</button>'; }
 function renderBankBreakdown(){
   const el = document.getElementById('bankBreakdown');
   if(!opIdx) opIdxLoad();
@@ -7359,7 +7401,7 @@ function renderBankBreakdown(){
       }).join('');
     }
     return `<div class="hrow bkrow clickable" onclick="toggleBankSubject('${esc(s)}')">
-        <span class="bkn">${opIcon(s)}<strong>${escH(s)}</strong> <span class="muted">(${bySubj[s].count})</span></span>
+        <span class="bkn">${subjNoteBtn(s)}${opIcon(s)}<strong>${escH(s)}</strong> <span class="muted">(${bySubj[s].count})</span></span>
         <span class="bkr"><button type="button" class="bkdots${menu?' on':''}" onclick="event.stopPropagation();toggleBankMenu('${esc(s)}')" aria-label="Options for this subject" aria-expanded="${menu}" title="Notes, export, one-pager, delete"><svg class="bico" aria-hidden="true"><use href="#ico-dots"/></svg></button></span>
       </div>${menu?bankActs('subject',s):''}${topicsHtml}`;
   }).join('');
@@ -8171,7 +8213,7 @@ function kwRender(){
   const box=document.getElementById('kwChips'), note=document.getElementById('kwNote'); if(!box||!note) return;
   box.innerHTML=kwList.map((k,i)=>'<button type="button" class="on" data-i="'+i+'" onclick="kwRemove(+this.dataset.i)" title="Remove">'+escH(k)+' \u00d7</button>').join('');
   box.style.display=kwList.length?'flex':'none';
-  if(!kwActive()){ note.textContent='Only questions with these words in the question or an option are used. Explanations are not searched.'; return; }
+  if(!kwActive()){ note.textContent=''; return; }
   let base; try{ base=subjectPool(); if(examActive()) base=base.filter(examOk); }catch(e){ base=liveBank(); }
   const hit=kwFilter(base).length, miss=base.filter(q=>!kwArr(q)).length;
   note.textContent=hit+' of '+base.length+' question'+(base.length===1?'':'s')+' in your selection match.'+(miss?' '+miss+' cannot be searched yet \u2014 reopen the app once.':'');
@@ -8561,7 +8603,7 @@ function confRowHtml(idx){
   const cur=(session.conf||{})[idx], lock=!!session.answers[idx] && session.testMode!=='exam';
   return '<div id="cf-'+idx+'" style="display:flex;align-items:center;gap:6px;margin:0 0 '+(cur||session.answers[idx]?'8':'2')+'px;"><span class="muted" style="font-size:12px;white-space:nowrap;">How sure?</span>'
     + CONF.map(c=>'<button type="button" class="secondary" style="flex:1;padding:6px 4px;font-size:13px;'+(cur===c[0]?'outline:2px solid var(--accent);':'')+'"'+(lock?' disabled':'')+' onclick="setConf('+idx+',\''+c[0]+'\')">'+c[1]+'</button>').join('')+'</div>'
-    + ((cur||session.answers[idx]) ? '' : '<div id="cfh-'+idx+'" class="muted" style="font-size:11.5px;margin:0 0 8px;">Choose how sure you are. The options unlock after that.</div>');
+    + ((cur||session.answers[idx]) ? '' : '');
 }
 function setConf(idx,k){
   if(!session || (session.answers[idx] && session.testMode!=='exam')) return;
@@ -8583,7 +8625,7 @@ function renderSrcRow(){
   try{ renderCfRow(); }catch(e){}
   const el=document.getElementById('srcRow'); if(!el) return;
   const on=anOn('da')||anOn('cm'); el.style.display=on?'flex':'none'; if(!on) return;
-  el.innerHTML='<span class="muted" style="font-size:12px;">Source</span>'+[['practice','Practice'],['pyq','PYQ'],['series','Test Series']].map(c=>'<button type="button" class="modebtn'+(testSrc===c[0]?' active-mode':'')+'" style="flex:1;" onclick="setTestSrc(\''+c[0]+'\')">'+c[1]+'</button>').join('');
+  el.innerHTML=[['series','Test series'],['pyq','PYQ'],['practice','Combined']].map(c=>'<button type="button" class="modebtn'+(testSrc===c[0]?' active-mode':'')+'" style="flex:1;" onclick="setTestSrc(\''+c[0]+'\')">'+c[1]+'</button>').join('');
 }
 /* One compact record per answered question, kept inside the test's own history entry (the 8-attempt log is not used for this). c: s=sure, b=50-50, t=1 in 3, g=guess. */
 function addAnalysis(entry,sess,mk){
@@ -8617,7 +8659,7 @@ function anSummaryHtml(){
    +'<div style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--bg2,#eee);">'+seg('c',ANC[0][2])+seg('s',ANC[1][2])+seg('r',ANC[2][2])+seg('k',ANC[3][2])+seg('p','#9aa0a6')+'</div>'
    +'<div style="position:absolute;top:-4px;left:'+(2/AX*100)+'%;height:22px;width:2px;background:var(--text,#000);"></div></div>'
    +'<div style="font-size:12px;line-height:1.9;">'+dot(ANC[0][2],'Conceptual '+n.c)+dot(ANC[1][2],'Silly '+n.s)+dot(ANC[2][2],'Revision void '+n.r)+dot(ANC[3][2],'Knowledge gap '+n.k)+(n.p?dot('#9aa0a6','Pending '+n.p):'')+'</div>'
-   +'<div style="border-top:1px solid var(--line,#ddd);margin-top:10px;padding-top:10px;"><div class="muted" style="font-size:12px;">Conceptual + Silly</div><div style="font-size:22px;font-weight:600;">'+cs+' / '+tot+' = '+rate.toFixed(1)+'%</div>'
+   +'<div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px;"><div class="muted" style="font-size:12px;">Conceptual + Silly</div><div style="font-size:22px;font-weight:600;">'+cs+' / '+tot+' = '+rate.toFixed(1)+'%</div>'
    +'<div style="font-size:13px;margin-top:4px;">Target: below 2% of the test, five tests in a row.</div>'
    +'<div style="font-size:12px;margin-top:2px;color:'+(cut?'var(--red)':'var(--green)')+';">'+(cut?'Cut at least '+cut+' mistake'+(cut>1?'s':'')+'.':'Within target.')+(n.p?' '+n.p+' pending, so this is not final.':'')+'</div></div>'
    +(anOn('cm')?'<div class="muted" style="font-size:12px;margin-top:8px;">Right but unsure: '+unsure+'</div>':'');
@@ -8627,7 +8669,7 @@ function anCardInner(k){
   let ans='';
   try{ const o=ordOpts(q), g=key=>{ const x=o.find(z=>z.key===key); return x?key.toUpperCase()+'. '+escH(x.text):escH(String(key||'')); }; ans='You: '+g(r.a)+'<br>Correct: '+g(r.k); }catch(e){}
   const flagged=!!q.flagged;
-  return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span class="muted" style="font-size:11px;">'+escH(r.s)+' \u203a '+escH(r.t)+'</span>'+((anOn('cm') && conf)?'<span class="muted" style="font-size:11px;border:1px solid var(--line,#ddd);border-radius:6px;padding:1px 7px;">You marked: '+conf+'</span>':'')+'</div>'
+  return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span class="muted" style="font-size:11px;">'+escH(r.s)+' \u203a '+escH(r.t)+'</span>'+((anOn('cm') && conf)?'<span class="muted" style="font-size:11px;border:1px solid var(--border);border-radius:6px;padding:1px 7px;">You marked: '+conf+'</span>':'')+'</div>'
    +'<div class="qhead">'+qHtml(q.text||'',(k+1)+'. ')+'</div><div class="muted" style="font-size:12px;margin:6px 0;">'+ans+'</div>'
    +((anOn('cm') && r.c==='s')?'<div style="background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:7px 10px;font-size:12px;margin:6px 0;">Sure but wrong. Revise this from your own source, not from the explanation.</div>':'')
    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">'+ANC.map(c=>'<button type="button" class="secondary" style="min-height:44px;'+(r.g===c[0]?'background:'+c[2]+';color:'+c[3]+';border:2px solid '+c[2]+';':'')+'" onclick="anPick('+k+',\''+c[0]+'\')"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:'+c[2]+';margin-right:7px;vertical-align:-1px;"></span>'+c[1]+'</button>').join('')+'</div>'
@@ -8645,11 +8687,11 @@ function anGroup(recs){
 function anDom(c){ let k=0; for(let i=1;i<4;i++) if(c[i]>c[k]) k=i; return c[k]>0?k:-1; }
 function anBar(c){
   const tot=_anE.total||1, AX=25, col=[ANC[0][2],ANC[1][2],ANC[2][2],ANC[3][2],'#9aa0a6'];
-  return '<div style="position:relative;margin:8px 0;"><div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--bg2,#eee);">'+c.map((v,i)=>v?'<div style="width:'+(v/tot/(AX/100)*100)+'%;background:'+col[i]+';border-right:1.5px solid var(--card,#fff);box-sizing:border-box;"></div>':'').join('')+'</div><div style="position:absolute;top:-3px;left:'+(2/AX*100)+'%;height:16px;width:2px;background:var(--text,#000);"></div></div>';
+  return '<div style="position:relative;margin:8px 0;"><div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--bg2,#eee);">'+c.map((v,i)=>v?'<div style="width:'+(v/tot/(AX/100)*100)+'%;'+(i===4?'background:transparent;border:1.5px dashed var(--muted);border-radius:4px;box-sizing:border-box;':'background:'+col[i]+';border-right:1.5px solid var(--card,#fff);box-sizing:border-box;')+'"></div>':'').join('')+'</div><div style="position:absolute;top:-3px;left:'+(2/AX*100)+'%;height:16px;width:2px;background:var(--text,#000);"></div></div>';
 }
 function anCounts(c){
-  const col=[ANC[0][2],ANC[1][2],ANC[2][2],ANC[3][2],'#9aa0a6'], nm=['Conceptual','Silly','Revision void','Knowledge gap','Pending'];
-  return [0,1,2,3].sort((x,y)=>c[y]-c[x]||x-y).concat([4]).filter(i=>c[i]>0).map(i=>'<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;"><span style="width:9px;height:9px;border-radius:50%;background:'+col[i]+';display:inline-block;"></span>'+nm[i]+' '+c[i]+'</span>').join('');
+  const col=[ANC[0][2],ANC[1][2],ANC[2][2],ANC[3][2],'#9aa0a6'], nm=['Conceptual','Silly','Revision void','Knowledge gap','No reason yet'];
+  return [0,1,2,3].sort((x,y)=>c[y]-c[x]||x-y).concat([4]).filter(i=>c[i]>0).map(i=>'<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;"><span style="width:9px;height:9px;border-radius:50%;'+(i===4?'border:1.5px dashed var(--muted);box-sizing:border-box;':'background:'+col[i]+';')+'display:inline-block;"></span>'+nm[i]+' '+c[i]+'</span>').join('');
 }
 function anAction(k,n){ return k===2?'Revise '+escH(n)+' from your original source.':k===0?'Revisit the concept in your source, then practise MCQs.':k===3?'Pick the important facts for your notes.':k===1?'Read questions slowly, then practise MCQs.':'Classify the pending question first.'; }
 function anTicks(recs){
@@ -8661,8 +8703,8 @@ function anRankHtml(){
   _anG=[]; const gs=anGroup(_anW); _anSN=gs.map(g=>g.s);
   return gs.map((sj,si)=>{
     const open=!!_anOS[sj.s], d=anDom(sj.c);
-    let h='<div style="border-top:1px solid var(--line,#ddd);padding:6px 0;"><button type="button" onclick="anTogS('+si+')" aria-expanded="'+open+'" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:none;padding:8px 0;text-align:left;color:inherit;"><span><b style="font-size:15px;">'+escH(sj.s)+'</b><br><span class="muted" style="font-size:12px;">'+anSm(sj.c)+' mistakes</span></span><span style="display:flex;align-items:center;gap:8px;">'+(d>=0?'<span style="font-size:12px;font-weight:600;padding:2px 10px;border-radius:8px;background:'+ANC[d][2]+';color:'+ANC[d][3]+';">'+ANC[d][1]+'</span>':'')+'<span>'+(open?'\u25B4':'\u25BE')+'</span></span></button>';
-    if(open) h+=sj.t.map(t=>{ const k=anDom(t.c); return '<div style="border-top:1px solid var(--line,#ddd);padding:10px 0 2px;"><div style="display:flex;justify-content:space-between;"><b>'+escH(t.n)+'</b><span class="muted" style="font-size:12px;">'+anSm(t.c)+' mistakes</span></div>'+anBar(t.c)+'<div style="font-size:12px;line-height:1.8;">'+anCounts(t.c)+'</div><div style="background:var(--bg2,#eee);border-radius:8px;padding:7px 10px;font-size:13px;margin-top:6px;">Action: '+anAction(k,t.n)+'</div>'+anTicks(t.recs)+'</div>'; }).join('');
+    let h='<div style="border-top:1px solid var(--border);padding:6px 0;"><button type="button" onclick="anTogS('+si+')" aria-expanded="'+open+'" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:none;padding:8px 0;text-align:left;color:inherit;"><span><b style="font-size:15px;">'+escH(sj.s)+'</b><br><span class="muted" style="font-size:12px;">'+anSm(sj.c)+' mistakes</span></span><span style="display:flex;align-items:center;gap:8px;">'+(d>=0?'<span style="font-size:12px;font-weight:600;padding:2px 10px;border-radius:8px;background:'+ANC[d][2]+';color:'+ANC[d][3]+';">'+ANC[d][1]+'</span>':'')+'<span>'+(open?'\u25B4':'\u25BE')+'</span></span></button>';
+    if(open) h+=sj.t.map(t=>{ const k=anDom(t.c); return '<div style="border-top:1px solid var(--border);padding:10px 0 2px;"><div style="display:flex;justify-content:space-between;"><b>'+escH(t.n)+'</b><span class="muted" style="font-size:12px;">'+anSm(t.c)+' mistakes</span></div>'+anBar(t.c)+'<div style="font-size:12px;line-height:1.8;">'+anCounts(t.c)+'</div><div style="background:var(--bg2,#eee);border-radius:8px;padding:7px 10px;font-size:13px;margin-top:6px;">Action: '+anAction(k,t.n)+'</div>'+anTicks(t.recs)+'</div>'; }).join('');
     return h+'</div>';
   }).join('');
 }
@@ -8671,8 +8713,8 @@ function anUnsHtml(){
   const T={}; rs.forEach(r=>{ const k=r.s+'\u203a'+r.t; (T[k]=T[k]||{n:r.t,recs:[]}).recs.push(r); });
   const list=Object.values(T).sort((x,y)=>y.recs.length-x.recs.length), lab={b:'50\u201350',t:'1 in 3',g:'Guess'};
   let h='<div class="card"><button type="button" onclick="anTogQ()" aria-expanded="'+_anOQ+'" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;border:none;padding:4px 0;text-align:left;color:inherit;"><span><b style="font-size:15px;">Right but unsure \u00b7 '+rs.length+'</b><br><span class="muted" style="font-size:12px;">Revise from your source, then read the explanation. Not counted as mistakes.</span></span><span>'+(_anOQ?'\u25B4':'\u25BE')+'</span></button>';
-  if(_anOQ) h+=list.map((t,ti)=>{ const ch=['b','t','g'].map(c=>{ const n=t.recs.filter(r=>r.c===c).length; return n?'<span style="font-size:12px;padding:2px 9px;border:1px solid var(--line,#ddd);border-radius:8px;margin-right:6px;">'+lab[c]+' \u00d7'+n+'</span>':''; }).join(''), op=!!_anOT[ti];
-    return '<div style="border-top:1px solid var(--line,#ddd);padding:10px 0 2px;margin-top:6px;"><div style="display:flex;justify-content:space-between;"><b>'+escH(t.n)+'</b><button type="button" class="secondary" style="padding:3px 10px;font-size:12px;" onclick="anTogT('+ti+')">'+t.recs.length+' questions '+(op?'\u25B4':'\u25BE')+'</button></div><div style="margin:8px 0;">'+ch+'</div>'+anTicks(t.recs)+(op?t.recs.map((r,i)=>{ const q=qById(r.i)||{}; return '<div style="border-top:1px dashed var(--line,#ddd);margin-top:8px;padding-top:8px;">'+qHtml(q.text||'',(i+1)+'. ')+explBlock(q)+'</div>'; }).join(''):'')+'</div>'; }).join('');
+  if(_anOQ) h+=list.map((t,ti)=>{ const ch=['b','t','g'].map(c=>{ const n=t.recs.filter(r=>r.c===c).length; return n?'<span style="font-size:12px;padding:2px 9px;border:1px solid var(--border);border-radius:8px;margin-right:6px;">'+lab[c]+' \u00d7'+n+'</span>':''; }).join(''), op=!!_anOT[ti];
+    return '<div style="border-top:1px solid var(--border);padding:10px 0 2px;margin-top:6px;"><div style="display:flex;justify-content:space-between;"><b>'+escH(t.n)+'</b><button type="button" class="secondary" style="padding:3px 10px;font-size:12px;" onclick="anTogT('+ti+')">'+t.recs.length+' questions '+(op?'\u25B4':'\u25BE')+'</button></div><div style="margin:8px 0;">'+ch+'</div>'+anTicks(t.recs)+(op?t.recs.map((r,i)=>{ const q=qById(r.i)||{}; return '<div style="border-top:1px dashed var(--border);margin-top:8px;padding-top:8px;">'+qHtml(q.text||'',(i+1)+'. ')+explBlock(q)+'</div>'; }).join(''):'')+'</div>'; }).join('');
   return h+'</div>';
 }
 function anRefresh(){ const r=document.getElementById('anRank'), u=document.getElementById('anUns'), s=document.getElementById('anSum'); if(s) s.innerHTML=anSummaryHtml(); if(r) r.innerHTML=anRankHtml(); if(u) u.innerHTML=anUnsHtml(); }
@@ -8692,7 +8734,7 @@ function openAnalysis(){
 const CL=[['s','Sure'],['b','50\u201350'],['t','1 in 3'],['g','Guess']]; let _anCS={};
 function anRow(lab,n,c,sc){
   const acc=n?c/n*100:0, g=c*sc.r, l=(n-c)*sc.w, net=g-l, be=(sc.r+sc.w)?sc.w/(sc.r+sc.w)*100:0, pos=net>=0, f=x=>x.toFixed(2);
-  return '<div style="border-top:1px solid var(--line,#ddd);padding:9px 0;"><div style="display:flex;justify-content:space-between;"><b>'+lab+'</b><span class="muted" style="font-size:12px;">'+c+' of '+n+' correct \u00b7 '+acc.toFixed(1)+'%'+(n<10?' \u00b7 small sample':'')+'</span></div>'
+  return '<div style="border-top:1px solid var(--border);padding:9px 0;"><div style="display:flex;justify-content:space-between;"><b>'+lab+'</b><span class="muted" style="font-size:12px;">'+c+' of '+n+' correct \u00b7 '+acc.toFixed(1)+'%'+(n<10?' \u00b7 small sample':'')+'</span></div>'
    +'<div style="position:relative;margin:8px 0;height:10px;"><div style="height:10px;border-radius:5px;background:var(--bg2,#eee);overflow:hidden;"><div style="width:'+acc+'%;height:10px;background:'+(pos?'#00C853':'var(--red)')+';"></div></div><div style="position:absolute;top:-3px;left:'+be+'%;height:16px;width:2px;background:var(--text,#000);"></div></div>'
    +'<div style="font-size:12px;">+'+f(g)+' \u2212'+f(l)+' = <b style="color:'+(pos?'var(--green)':'var(--red)')+';">'+(pos?'+':'\u2212')+f(Math.abs(net))+' marks</b></div></div>';
 }
@@ -8703,17 +8745,17 @@ function anConfCard(){
   const subs={}; qrC.forEach(r=>{ (subs[r.s]=subs[r.s]||[]).push(r); });
   let h='<div class="card"><h3 style="margin:0 0 2px;">How sure vs how right</h3><div class="muted" style="font-size:12px;">Marking: +'+sc.r+' right, \u2212'+sc.w+' wrong (this test). Black tick = break-even accuracy.</div>'+tally(qrC).map(t=>anRow(t[0],t[1],t[2],sc)).join('');
   const G=qrC.filter(r=>r.o).length*sc.r-qrC.filter(r=>!r.o).length*sc.w;
-  h+='<div style="border-top:1px solid var(--line,#ddd);padding-top:8px;font-size:13px;">All marked answers: net <b>'+(G>=0?'+':'\u2212')+Math.abs(G).toFixed(2)+'</b> marks</div><h3 style="margin:14px 0 2px;font-size:14px;">By subject, this test only</h3>';
+  h+='<div style="border-top:1px solid var(--border);padding-top:8px;font-size:13px;">All marked answers: net <b>'+(G>=0?'+':'\u2212')+Math.abs(G).toFixed(2)+'</b> marks</div><h3 style="margin:14px 0 2px;font-size:14px;">By subject, this test only</h3>';
   Object.keys(subs).forEach(n=>{ const t=tally(subs[n]), open=!!_anCS[n];
-    h+='<div style="border-top:1px solid var(--line,#ddd);"><button type="button" onclick="anTogC(this.dataset.n)" data-n="'+escH(n)+'" style="width:100%;background:transparent;border:none;padding:9px 0;text-align:left;color:inherit;"><div style="display:flex;justify-content:space-between;"><b>'+escH(n)+'</b><span>'+(open?'\u25B4':'\u25BE')+'</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px;font-size:12px;">'+t.map(x=>'<span><b style="font-size:14px;">'+(x[1]?Math.round(x[2]/x[1]*100):0)+'%</b><br><span class="muted">'+x[0]+'</span></span>').join('')+'</div></button>'+(open?t.map(x=>anRow(x[0],x[1],x[2],sc)).join(''):'')+'</div>'; });
+    h+='<div style="border-top:1px solid var(--border);"><button type="button" onclick="anTogC(this.dataset.n)" data-n="'+escH(n)+'" style="width:100%;background:transparent;border:none;padding:9px 0;text-align:left;color:inherit;"><div style="display:flex;justify-content:space-between;"><b>'+escH(n)+'</b><span>'+(open?'\u25B4':'\u25BE')+'</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px;font-size:12px;">'+t.map(x=>'<span><b style="font-size:14px;">'+(x[1]?Math.round(x[2]/x[1]*100):0)+'%</b><br><span class="muted">'+x[0]+'</span></span>').join('')+'</div></button>'+(open?t.map(x=>anRow(x[0],x[1],x[2],sc)).join(''):'')+'</div>'; });
   return h+'</div>';
 }
 function anTogC(n){ _anCS[n]=!_anCS[n]; const el=document.getElementById('anConf'); if(el) el.innerHTML=anConfCard(); }
 /* Progress history: latest test per topic; earlier tests only when you ask. Built from history entries that carry qr. */
 let _anSrc='all', _anHS={}, _anHP={}, _anHQ={};
-const AN_SRC=[['all','Combined'],['practice','Practice'],['pyq','PYQ'],['series','Test Series']], AN_SL={practice:'Practice',pyq:'PYQ',series:'Test Series'};
-function anDL(e){ const d=new Date(e.date); return (isNaN(d)?String(e.date||''):d.toLocaleDateString(undefined,{day:'numeric',month:'short'}))+' \u00b7 '+(AN_SL[e.src]||'No source'); }
-function anBarT(c,tot){ const col=[ANC[0][2],ANC[1][2],ANC[2][2],ANC[3][2],'#9aa0a6'], AX=25; return '<div style="position:relative;margin:7px 0;"><div style="display:flex;height:9px;border-radius:5px;overflow:hidden;background:var(--bg2,#eee);">'+c.map((v,i)=>v?'<div style="width:'+(v/(tot||1)/(AX/100)*100)+'%;background:'+col[i]+';border-right:1.5px solid var(--card,#fff);box-sizing:border-box;"></div>':'').join('')+'</div><div style="position:absolute;top:-3px;left:'+(2/AX*100)+'%;height:15px;width:2px;background:var(--text,#000);"></div></div>'; }
+const AN_SRC=[['series','Test series'],['pyq','PYQ'],['all','Combined']], AN_SL={practice:'Combined',pyq:'PYQ',series:'Test series'};
+function anDL(e){ const d=new Date(e.date); return (isNaN(d)?String(e.date||''):d.toLocaleDateString(undefined,{day:'numeric',month:'short'}))+' \u00b7 '+(AN_SL[e.src]||'Combined'); }
+function anBarT(c,tot){ const col=[ANC[0][2],ANC[1][2],ANC[2][2],ANC[3][2],'#9aa0a6'], AX=25; return '<div style="position:relative;margin:7px 0;"><div style="display:flex;height:9px;border-radius:5px;overflow:hidden;background:var(--bg2,#eee);">'+c.map((v,i)=>v?'<div style="width:'+(v/(tot||1)/(AX/100)*100)+'%;'+(i===4?'background:transparent;border:1.5px dashed var(--muted);border-radius:4px;box-sizing:border-box;':'background:'+col[i]+';border-right:1.5px solid var(--card,#fff);box-sizing:border-box;')+'"></div>':'').join('')+'</div><div style="position:absolute;top:-3px;left:'+(2/AX*100)+'%;height:15px;width:2px;background:var(--text,#000);"></div></div>'; }
 function renderAnHist(){
   const host=document.getElementById('anHistCard'); if(!host) return;
   if(!anOn('da')){ host.style.display='none'; return; }
@@ -8721,21 +8763,22 @@ function renderAnHist(){
   const S={}; es.forEach(e=>{ const per={}; e.qr.filter(r=>!r.o).forEach(r=>{ const k=r.s+'\u0001'+r.t, x=per[k]||(per[k]={s:r.s,t:r.t,c:[0,0,0,0,0],recs:[]}); x.c[r.g?'csrk'.indexOf(r.g):4]++; x.recs.push(r); });
     Object.values(per).forEach(x=>{ const sj=S[x.s]||(S[x.s]={s:x.s,T:{}}); (sj.T[x.t]=sj.T[x.t]||{n:x.t,tests:[]}).tests.push({e:e,c:x.c,recs:x.recs}); }); });
   const subs=Object.values(S).map(sj=>{ const T=Object.values(sj.T), c=[0,0,0,0,0]; T.forEach(t=>t.tests[0].c.forEach((v,i)=>{ c[i]+=v; })); T.sort((a,b)=>anCmp({c:b.tests[0].c},{c:a.tests[0].c})); return {s:sj.s,T:T,c:c,last:T.map(t=>t.tests[0].e).sort((a,b)=>new Date(b.date)-new Date(a.date))[0]}; }).sort(anCmp);
-  let h='<h3 style="margin:0 0 6px;">Test analysis history</h3><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;">'+AN_SRC.map(c=>'<button type="button" class="secondary" style="padding:6px 2px;font-size:12px;'+(_anSrc===c[0]?'outline:2px solid var(--accent);':'')+'" onclick="anSetSrc(\''+c[0]+'\')">'+c[1]+'</button>').join('')+'</div><div class="muted" style="font-size:12px;">Latest test per topic. The black line is the 2% goal.</div>';
+  const legend=ANC.map(c=>'<span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+c[2]+';"></i>'+c[1]+'</span>').join('')+'<span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px dashed var(--muted);box-sizing:border-box;"></i>No reason yet</span>';
+  let h='<h3 style="margin:0 0 10px;">Test analysis</h3><div class="pl-vw" style="margin-bottom:10px;">'+AN_SRC.map(c=>'<button type="button" class="'+(_anSrc===c[0]?'on':'')+'" onclick="anSetSrc(\''+c[0]+'\')">'+c[1]+'</button>').join('')+'</div><div class="muted" style="display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;">'+legend+'</div><div class="muted" style="font-size:11.5px;margin-top:6px;">Latest test per topic. The line on each bar marks the 2% goal.</div>';
   if(!subs.length) h+='<p class="muted">No analysed tests yet.</p>';
   subs.forEach((sj,si)=>{ const open=!!_anHS[sj.s];
-    h+='<div style="border-top:1px solid var(--line,#ddd);margin-top:8px;"><button type="button" onclick="anHTogS('+si+')" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;border:none;padding:9px 0;text-align:left;color:inherit;"><span><b style="font-size:15px;">'+escH(sj.s)+'</b><br><span class="muted" style="font-size:12px;">'+sj.T.length+' topic'+(sj.T.length>1?'s':'')+' \u00b7 '+anDL(sj.last)+'</span></span><span>'+anSm(sj.c)+' mistakes '+(open?'\u25B4':'\u25BE')+'</span></button>';
+    h+='<div style="border:1px solid var(--border);border-radius:14px;padding:2px 12px;margin-top:10px;"><button type="button" onclick="anHTogS('+si+')" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:none;padding:10px 0;min-height:0;text-align:left;color:inherit;"><span><b style="font-size:15px;">'+escH(sj.s)+'</b><br><span class="muted" style="font-size:12px;">'+sj.T.length+' topic'+(sj.T.length>1?'s':'')+' \u00b7 '+anDL(sj.last)+'</span></span><span style="display:flex;align-items:center;gap:8px;flex:none;"><span class="muted" style="font-size:12px;">'+anSm(sj.c)+' wrong</span><span aria-hidden="true" style="display:inline-block;transition:transform .2s;'+(open?'transform:rotate(180deg);':'')+'">\u2304</span></span></button>';
     if(open) h+=sj.T.map((t,ti)=>{ const L=t.tests[0], key=si+'-'+ti, po=!!_anHP[key], n=t.tests.length-1;
-      let x='<div style="border-top:1px solid var(--line,#ddd);padding:8px 0;"><div style="display:flex;justify-content:space-between;"><b>'+escH(t.n)+'</b><span class="muted" style="font-size:12px;">'+anDL(L.e)+'</span></div>'+anBarT(L.c,L.e.total)+'<div style="font-size:12px;line-height:1.8;">'+anCounts(L.c)+'</div>';
+      let x='<div style="border-top:1px solid var(--border);padding:8px 0;"><div style="display:flex;justify-content:space-between;"><b>'+escH(t.n)+'</b><span class="muted" style="font-size:12px;">'+anDL(L.e)+'</span></div>'+anBarT(L.c,L.e.total)+'<div style="font-size:12px;line-height:1.8;">'+anCounts(L.c)+'</div>';
       if(n>0) x+='<button type="button" class="secondary" style="width:100%;margin-top:8px;font-size:12px;" onclick="anHTogP(\''+key+'\')">'+(po?'Hide past tests':'Show past tests ('+n+')')+'</button>';
       if(po) x+=t.tests.slice(1).map((p,j)=>{ const qk=key+'-'+j, qo=!!_anHQ[qk];
-        return '<div style="border-top:1px solid var(--line,#ddd);margin-top:8px;padding-top:6px;"><div style="display:flex;justify-content:space-between;font-size:12px;"><span class="muted">'+anDL(p.e)+'</span><button type="button" class="secondary" style="padding:2px 9px;font-size:12px;" onclick="anHTogQ(\''+qk+'\')">'+anSm(p.c)+' mistakes \u00b7 questions '+(qo?'\u25B4':'\u25BE')+'</button></div>'+anBarT(p.c,p.e.total)+'<div style="font-size:12px;line-height:1.8;">'+anCounts(p.c)+'</div>'+(qo?anRecs(p.recs):'')+'</div>'; }).join('');
+        return '<div style="border-top:1px solid var(--border);margin-top:8px;padding-top:6px;"><div style="display:flex;justify-content:space-between;font-size:12px;"><span class="muted">'+anDL(p.e)+'</span><button type="button" class="secondary" style="padding:2px 9px;font-size:12px;" onclick="anHTogQ(\''+qk+'\')">'+anSm(p.c)+' mistakes \u00b7 questions '+(qo?'\u25B4':'\u25BE')+'</button></div>'+anBarT(p.c,p.e.total)+'<div style="font-size:12px;line-height:1.8;">'+anCounts(p.c)+'</div>'+(qo?anRecs(p.recs):'')+'</div>'; }).join('');
       return x+'</div>'; }).join('');
     h+='</div>'; });
   host.style.display=''; host.innerHTML=h; window._anHSubs=subs;
 }
 function anRecs(recs){ const nm={c:'Conceptual',s:'Silly',r:'Revision void',k:'Knowledge gap'}, cf={s:'Sure',b:'50\u201350',t:'1 in 3',g:'Guess'};
-  return recs.map(r=>{ const q=qById(r.i)||{}; return '<div style="border-top:1px dashed var(--line,#ddd);margin-top:6px;padding-top:6px;font-size:12px;">'+qHtml(q.text||'(question no longer in bank)','')+'<div class="muted">You: '+escH(String(r.a||''))+' \u00b7 Correct: '+escH(String(r.k||''))+' \u00b7 '+(cf[r.c]?cf[r.c]+' \u00b7 ':'')+(nm[r.g]||'Pending')+(r.sr?' \u00b7 source revised':'')+(r.er?' \u00b7 explanation read':'')+'</div></div>'; }).join(''); }
+  return recs.map(r=>{ const q=qById(r.i)||{}; return '<div style="border-top:1px dashed var(--border);margin-top:6px;padding-top:6px;font-size:12px;">'+qHtml(q.text||'(question no longer in bank)','')+'<div class="muted">You: '+escH(String(r.a||''))+' \u00b7 Correct: '+escH(String(r.k||''))+' \u00b7 '+(cf[r.c]?cf[r.c]+' \u00b7 ':'')+(nm[r.g]||'Pending')+(r.sr?' \u00b7 source revised':'')+(r.er?' \u00b7 explanation read':'')+'</div></div>'; }).join(''); }
 function anSetSrc(k){ _anSrc=k; renderAnHist(); }
 function anHTogS(i){ const n=window._anHSubs[i].s; _anHS[n]=!_anHS[n]; renderAnHist(); }
 function anHTogP(k){ _anHP[k]=!_anHP[k]; renderAnHist(); }
@@ -8828,7 +8871,8 @@ function toggleLog(key){ expandedLogKey = (expandedLogKey===key)?null:key; rende
 function inlineFlagListHtml(filterFn){
   const items = bank.filter(q=>q.flagged && filterFn(q));
   if(!items.length) return '<p class="empty">Nothing flagged here yet.</p>';
-  return '<div style="margin:2px 0 10px;">' + items.map(flaggedCardHtml).join('') + '</div>';
+  if(leanGuard(items, renderHistory)) return '<p class="muted" style="margin:6px 2px;">Loading flagged questions\u2026</p>';   // explanations load with the questions, then they stay open
+  return '<div style="margin:2px 0 10px;">' + items.map(q=>flaggedCardHtml(q,true)).join('') + '</div>';
 }
 function logListHtml(log){
   if(!log.length) return '<p class="empty">No attempts yet.</p>';
@@ -8845,19 +8889,27 @@ function logListHtml(log){
   }).join('') + '</div>';
 }
 /* Every finished test, newest first: nothing is cut off, however long the history grows */
+var _atOpen=new Set();
+function atToggle(k){ if(_atOpen.has(k)) _atOpen.delete(k); else _atOpen.add(k); renderAllTests(); }
 function renderAllTests(){
   const el = document.getElementById('allTestsList'), cnt = document.getElementById('allTestsCount'); if(!el) return;
   const list = (history||[]).filter(h=>h && h.date).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   if(cnt) cnt.textContent = list.length ? list.length+' test'+(list.length===1?'':'s') : '';
   if(!list.length){ el.innerHTML = '<p class="empty">No tests yet.</p>'; return; }
   el.innerHTML = list.map(h=>{
-    const c = h.correct||0, i = h.incorrect||0, tot = h.total||(c+i+(h.unattempted||0)), ans = c+i;
-    const acc = ans ? Math.round(c/ans*100) : 0;
-    const d = new Date(h.date), ts = isNaN(d) ? String(h.date) : d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+    const c = h.correct||0, i = h.incorrect||0, tot = h.total||(c+i+(h.unattempted||0)), ans = c+i, un = Math.max(0,tot-ans);
+    const acc = ans ? Math.round(c/ans*100) : 0, key = String(h.date), open = _atOpen.has(key);
+    const d = new Date(h.date), ds = isNaN(d) ? String(h.date) : d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}), tm = isNaN(d) ? '' : d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
     const sec = Math.floor(h.timeSec||0), mm = String(Math.floor(sec/60)).padStart(2,'0'), ss = String(sec%60).padStart(2,'0');
-    const tags = [h.tm==='exam'?'Exam':'', h.mode==='flagged'?'Flagged':'', h.mode==='retest'?'Retest':'', h.mode==='review'?'Review':'', h.mode==='smart'?'Today':''].filter(Boolean).join(' · ');
-    const marks = (h.maxMarks>0) ? '<br>'+marksHtml(h.marks||0,h.maxMarks) : '';
-    return '<div class="hrow"><span class="muted">'+ts+(tags?' · <b>'+tags+'</b>':'')+'<br><b style="color:var(--green);">'+c+'</b> | <b style="color:var(--red);">'+i+'</b> of '+tot+' · '+mm+':'+ss+'</span><span class="metrics"><b style="color:'+accColor(acc)+'">'+acc+'%</b>'+marks+'</span></div>';
+    const tags = [h.tm==='exam'?'Exam':'', h.mode==='flagged'?'Flagged':'', h.mode==='retest'?'Retest':'', h.mode==='review'?'Review':'', h.mode==='smart'?'Today':'', AN_SL[h.src]||''].filter(Boolean).join(' \u00b7 ');
+    const avg = ans ? Math.round(sec/ans) : 0;
+    const marks = (h.maxMarks>0) ? '<div style="grid-column:1/4;text-align:center;font-size:13px;">'+marksHtml(h.marks||0,h.maxMarks)+'</div>' : '';
+    const stat = (n,l,col)=>'<div style="background:var(--ink-bg);border-radius:10px;padding:8px 0;"><div style="font-size:18px;font-weight:700;'+(col?'color:'+col+';':'')+'">'+n+'</div><div class="muted" style="font-size:11px;">'+l+'</div></div>';
+    return '<div class="atrow" style="border-bottom:1px solid var(--border);"><button type="button" class="atsum" onclick="atToggle(\''+esc(key)+'\')" aria-expanded="'+open+'" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:none;padding:11px 2px;min-height:0;text-align:left;color:inherit;">'
+      +'<span><span style="font-size:14px;">'+ds+(tags?' \u00b7 '+escH(tags):'')+'</span><br><span class="muted" style="font-size:12px;">'+tm+' \u00b7 '+tot+' questions \u00b7 '+mm+':'+ss+'</span></span>'
+      +'<span style="display:flex;align-items:center;gap:8px;flex:none;"><b style="color:'+accColor(acc)+'">'+acc+'%</b><span aria-hidden="true" style="display:inline-block;transition:transform .2s;'+(open?'transform:rotate(180deg);':'')+'">\u2304</span></span></button>'
+      +(open?'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;padding:2px 0 12px;">'+stat(c,'Correct','var(--green)')+stat(i,'Wrong','var(--red)')+stat(un,'Skipped','')+'<div class="muted" style="grid-column:1/4;font-size:12px;">About '+avg+' s per question</div>'+marks+'</div>':'')
+      +'</div>';
   }).join('');
 }
 function renderHistory(){
@@ -8950,6 +9002,29 @@ function weakTopics(n,maxAcc){
   });
   return Object.values(m).map(o=>({s:o.s,t:o.t,a:o.a,acc:Math.round((o.a-o.w)/o.a*100)})).sort((x,y)=>x.acc-y.acc||y.a-x.a).filter(x=>maxAcc==null||x.acc<maxAcc).slice(0,n||9999);
 }
+/* Needs more practice: topics with the most conceptual + silly mistakes (reasons ticked in Detailed analysis), most recently practised first.
+   Topics with no reasons yet fall back to the old low-accuracy ranking. */
+function weakView(){
+  const m={}, last={};
+  (history||[]).forEach(e=>{ if(!e||!e.date) return; const t=+new Date(e.date)||0;
+    Object.keys(e.topicBreakdown||{}).forEach(k=>{ const p=k.split('|||'); const kk=(p[0]||'General')+'\u0001'+(p[1]||'General'); if(t>(last[kk]||0)) last[kk]=t; });
+    (e.qr||[]).forEach(r=>{ if(!r||r.o||(r.g!=='c'&&r.g!=='s')) return; const kk=r.s+'\u0001'+r.t, o=m[kk]||(m[kk]={s:r.s,t:r.t,c:0,z:0,last:0}); if(r.g==='c') o.c++; else o.z++; if(t>o.last) o.last=t; }); });
+  const rows=Object.keys(m).map(k=>{ const o=m[k]; o.last=last[k]||o.last; return o; }).sort((a,b)=>b.last-a.last);
+  if(rows.length) return {mode:'m',rows:rows};
+  return {mode:'a',rows:weakTopics(0,60)};
+}
+function wkAgo(t){ if(!t) return ''; const d=Math.max(0,Math.round((Date.now()-t)/864e5)); return d===0?'today':(d===1?'yesterday':d+' days ago'); }
+function wkRowHtml(w,mode,full){
+  if(mode==='m') return '<button class="wk-row" data-s="'+escH(w.s)+'" data-t="'+escH(w.t)+'"><span><b>'+escH(w.t)+'</b><small>'+escH(w.s)+(w.last?' \u00b7 '+wkAgo(w.last):'')+'</small></span><span style="display:flex;gap:6px;flex:none;"><span class="pct y">Conceptual '+w.c+'</span><span class="pct r">Silly '+w.z+'</span></span></button>';
+  return '<button class="wk-row" data-s="'+escH(w.s)+'" data-t="'+escH(w.t)+'"><span><b>'+escH(w.t)+'</b><small>'+escH(w.s)+(full?' \u00b7 '+w.a+' attempt'+(w.a===1?'':'s'):'')+'</small></span><span class="pct '+(w.acc<60?'r':(w.acc<80?'y':'g'))+'">'+w.acc+'%</span></button>';
+}
+function gtCounts(){ const c=[0,0,0,0]; liveBank().forEach(q=>{ const n=q.attemptCount||0; if(n>0) c[Math.min(n,4)-1]++; }); return c; }
+function gtDraw(){
+  const box=$h('gtTimes'); if(!box) return; const c=gtCounts(), mx=Math.max(1,c[0]+c[1]+c[2]+c[3]);
+  box.innerHTML=[['Once',c[0]],['Twice',c[1]],['Thrice',c[2]],['More than thrice',c[3]]].map(r=>'<div class="gt-tr"><span>'+r[0]+'</span><div class="gt-tb"><i style="width:'+Math.round(r[1]/mx*100)+'%"></i></div><b>'+fmtN(r[1])+'</b></div>').join('')
+    +'<div style="font-size:11.5px;color:#C9CCEE;">Questions practised this many times</div>';
+}
+function gtToggle(){ const t=$h('gtTile'), b=$h('gtTimes'); if(!t||!b) return; const o=!t.classList.contains('open'); t.classList.toggle('open',o); b.style.display=o?'':'none'; if(o) gtDraw(); }
 function renderHome(){
   const g=$h('hmGreet'); if(!g) return;
   try{ srEnsure(); }catch(e){}
@@ -8967,13 +9042,14 @@ function renderHome(){
   $h('gtDone').textContent=fmtN(done); $h('gtTarget').textContent=fmtN(target);
   $h('gtFill').style.width=pct+'%'; $h('gtPct').textContent=pct+'% done';
   $h('gtLeft').textContent = done>=target ? 'Goal reached' : fmtN(target-done)+' to go';
+  try{ if($h('gtTile').classList.contains('open')) gtDraw(); }catch(e){}
   const dg=dayGoal(), td=todayCount(), dp=Math.min(100,Math.round(td/dg*100)), left=Math.max(0,dg-td);
   $h('dgRing').setAttribute('stroke-dasharray', (dp/100*263.9).toFixed(1)+' 264');
   $h('dgPct').textContent=dp+'%';
   $h('dgText').textContent=td+' of '+dg+' questions';
   $h('dgBtn').textContent = left ? 'Practise '+left+' more' : 'Goal reached · practise more';
-  const wk=weakTopics(4), box=$h('hmWeak');
-  box.innerHTML = wk.length ? wk.map(w=>'<button class="wk-row" data-s="'+escH(w.s)+'" data-t="'+escH(w.t)+'"><span><b>'+escH(w.t)+'</b><small>'+escH(w.s)+'</small></span><span class="pct '+(w.acc<60?'r':(w.acc<80?'y':'g'))+'">'+w.acc+'%</span></button>').join('')
+  const wv=weakView(), wk=wv.rows.slice(0,4), box=$h('hmWeak');
+  box.innerHTML = wk.length ? wk.map(w=>wkRowHtml(w,wv.mode,false)).join('')
     : '<p class="wk-empty">Finish a test and your weakest topics will show up here.</p>';
   try{ plRenderHome(); }catch(e){ console.warn(e); }
   $h('hmChallenge').style.display = (typeof EDITION!=='undefined' && EDITION==='full') ? '' : 'none';
@@ -9297,11 +9373,10 @@ function plRender(){
   box.innerHTML=h;
 }
 /* ---- Calendar: month grid and long-term timeline (build index-35). Reads the same blocks as the cards below; breaks and off days live in P.brk and P.off. ---- */
-var plVw='m', plYM=null, plSel=null, plTSel=null, plBrkType='Rest', plCalNames=[];
+var plVw='m', plYM=null, plSel=null, plSelZ=null, plTSel=null, plBrkType='Rest', plCalNames=[];
 var PL_DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], PL_MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-function plSetVw(v){ plVw=v; plRender(); }
 function plNav(k){ if(!plYM){ const n=new Date(); plYM=[n.getFullYear(),n.getMonth()+1]; } plYM[1]+=k; if(plYM[1]<1){ plYM[1]=12; plYM[0]--; } if(plYM[1]>12){ plYM[1]=1; plYM[0]++; } plRender(); }
-function plPick(d){ plSel=d; plRender(); }
+function plPick(d){ plSelOpen(d,d); }
 function plPickSub(i){ plTSel=plCalNames[i]; plRender(); }
 function plBar(a,z,lane,st,lb){ return '<div class="pl-br" style="left:calc('+(a*100/7)+'% + 1px);width:calc('+((z-a+1)*100/7)+'% - 2px);top:'+(24+lane*17)+'px;'+st+'">'+lb+'</div>'; }
 function plWeekHtml(ws,M,cf,blocks,tn,ex,brks){
@@ -9325,7 +9400,7 @@ function plWeekHtml(ws,M,cf,blocks,tn,ex,brks){
   for(let i=0;i<7;i++){
     const d=ws+i, dd=new Date(d*864e5), inM=dd.getUTCMonth()===M-1;
     const bg=plInBrk(d,cf)?'rgba(128,128,128,.2)':(cf.off.has(dd.getUTCDay())?'var(--ink-bg)':'');
-    cells+='<div class="pl-cl'+(d===tn?' t':'')+'" onclick="plPick('+d+')" style="'+(bg?'background:'+bg+';':'')+(d===plSel?'outline:1.5px solid var(--brand);outline-offset:-1.5px;':'')+(inM?'':'opacity:.45;')+'"><span class="pl-dn">'+dd.getUTCDate()+'</span>'+(d===ex?'<span class="pl-exm">Exam</span>':'')+'</div>';
+    cells+='<div class="pl-cl'+(d===tn?' t':'')+((plSel!=null&&d>=plSel&&d<=(plSelZ==null?plSel:plSelZ))?' sel':'')+'" data-d="'+d+'" onclick="plPick('+d+')" style="'+(bg?'background:'+bg+';':'')+(inM?'':'opacity:.45;')+'"><span class="pl-dn">'+dd.getUTCDate()+'</span>'+(d===ex?'<span class="pl-exm">Exam</span>':'')+'</div>';
   }
   return '<div class="pl-wk"><div class="pl-wg" style="height:'+(24+17*(mx+1)+3)+'px">'+cells+'</div>'+bars+'</div>';
 }
@@ -9334,10 +9409,10 @@ function plMonthHtml(P,cf,blocks,tn,ex){
   if(!plYM){ const n=new Date(); plYM=[n.getFullYear(),n.getMonth()+1]; }
   const Y=plYM[0], M=plYM[1], first=Math.floor(Date.UTC(Y,M-1,1)/864e5), last=Math.floor(Date.UTC(Y,M,1)/864e5)-1, brks=plBrkRanges(P);
   let ws=first-((plDow(first)+6)%7);   // weeks start on Monday
-  let h='<div class="pl-mn"><button onclick="plNav(-1)" aria-label="Previous month">\u2039</button><b>'+PL_MN[M-1]+' '+Y+'</b><button onclick="plNav(1)" aria-label="Next month">\u203a</button></div>';
+  let h='<div class="pl-tile"><div class="pl-mn"><b>'+PL_MN[M-1]+' '+Y+'</b><span style="display:flex;gap:6px;"><button class="rd" onclick="plNav(-1)" aria-label="Previous month">\u2039</button><button class="rd" onclick="plNav(1)" aria-label="Next month">\u203a</button></span></div>';
   h+='<div class="pl-wd">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<span>'+x+'</span>').join('')+'</div>';
   for(;ws<=last;ws+=7) h+=plWeekHtml(ws,M,cf,blocks,tn,ex,brks);
-  h+='<div class="pl-cap" style="margin-top:8px;"><span>Solid bar: reading. Outlined: review. Dashed line: paused by a break. Grey: break. Tinted: weekly off day.</span></div>';
+  h+='</div><div class="pl-cap" style="margin-top:8px;"><span>Press and hold a day, then drag to pick dates.</span></div>';
   return h;
 }
 function plDayHtml(P,cf,blocks,tn,ex){
@@ -9350,33 +9425,7 @@ function plDayHtml(P,cf,blocks,tn,ex){
     return '<div><span style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:'+b.c+';"></span>'+escH(b.s)+' \u00b7 '+plStageName(o)+' \u00b7 day '+n+' of '+o.total+' \u00b7 about '+fmtN(per)+' questions</div>'; }).join('');
   else s2='<div>Nothing is planned for this day.</div>';
   if(d===ex) s2+='<div style="color:var(--red);font-weight:600;">Your exam day.</div>';
-  return '<div class="pl-det"><b>'+PL_DN[dw]+' '+plFmt(plDS(d))+'</b>'+s2+'<div style="margin-top:8px;"><button class="secondary sm" onclick="plBrkOpen('+d+')">Add break from this day</button></div></div>';
-}
-function plTimelineHtml(P,cf,blocks,tn,ex,names){
-  if(!blocks.length) return '<p class="pl-note">Set dates for a subject (open it below) to see it here.</p>';
-  const brks=plBrkRanges(P); let a0=tn, z0=tn+30;
-  blocks.forEach(b=>{ a0=Math.min(a0,b.a); z0=Math.max(z0,b.z); }); if(ex!=null) z0=Math.max(z0,ex); brks.forEach(b=>{ z0=Math.max(z0,b.z); });
-  const sd=new Date(a0*864e5), ed=new Date(z0*864e5);
-  const T0=Math.floor(Date.UTC(sd.getUTCFullYear(),sd.getUTCMonth(),1)/864e5);
-  let T1=Math.floor(Date.UTC(ed.getUTCFullYear(),ed.getUTCMonth()+1,1)/864e5); if(T1-T0<92) T1=T0+92;
-  const sp=T1-T0, p=d=>((d-T0)/sp*100), W=Math.round(sp*2.6)+78;
-  let ticks='';
-  for(let t=new Date(T0*864e5); t.getTime()/864e5<T1; t=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,1))) ticks+='<span style="position:absolute;left:'+p(t.getTime()/864e5).toFixed(2)+'%;font-size:11px;color:var(--muted);">'+PL_MN[t.getUTCMonth()]+(t.getUTCMonth()===0?' '+String(t.getUTCFullYear()).slice(2):'')+'</span>';
-  let over=''; brks.forEach(b=>{ over+='<div style="position:absolute;top:0;bottom:0;left:'+p(b.a).toFixed(2)+'%;width:'+Math.max(.8,p(b.z+1)-p(b.a)).toFixed(2)+'%;background:rgba(128,128,128,.25);"></div>'; });
-  over+='<div style="position:absolute;top:0;bottom:0;left:'+p(tn).toFixed(2)+'%;border-left:1.5px solid var(--brand);"></div>';
-  if(ex!=null) over+='<div style="position:absolute;top:0;bottom:0;left:'+p(ex).toFixed(2)+'%;border-left:2px solid var(--red);"></div>';
-  let h='<div class="pl-tlw"><div style="position:relative;width:max(100%,'+W+'px);"><div style="position:absolute;left:78px;right:0;top:16px;bottom:0;pointer-events:none;">'+over+'</div>';
-  h+='<div style="display:flex;position:relative;"><div class="pl-tll"></div><div style="position:relative;flex:1;height:16px;">'+ticks+'</div></div>';
-  names.forEach((s,i)=>{
-    const bs=blocks.filter(b=>b.s===s); if(!bs.length) return;
-    h+='<div style="display:flex;position:relative;margin-bottom:5px;cursor:pointer;" onclick="plPickSub('+i+')"><div class="pl-tll"'+(plTSel===s?' style="font-weight:700;"':'')+'>'+escH(s)+'</div><div style="position:relative;flex:1;height:20px;">'
-      +bs.map(b=>'<div style="position:absolute;top:2px;height:16px;box-sizing:border-box;border-radius:3px;left:'+p(b.a).toFixed(2)+'%;width:'+Math.max(.9,p(b.z+1)-p(b.a)).toFixed(2)+'%;'+(b.o.k===0?'background:'+b.c:'background:'+b.c+'26;border:1.5px solid '+b.c)+(b.o.complete?';opacity:.5':'')+'"></div>').join('')+'</div></div>';
-  });
-  h+='</div></div>';
-  h+='<div class="pl-cap" style="margin-top:6px;"><span>Solid: reading. Outlined: review. Grey band: break. Line: today'+(ex!=null?'; red line: exam':'')+'. Tap a subject for its dates.</span></div>';
-  const sel=blocks.find(b=>b.s===plTSel)?plTSel:blocks[0].s, sb=blocks.filter(b=>b.s===sel);
-  h+='<div class="pl-det"><b>'+escH(sel)+'</b>'+sb.map(b=>'<div style="display:flex;justify-content:space-between;gap:8px;"><span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:'+b.c+(b.o.k?'66':'')+';"></span>'+plStageName(b.o)+(b.o.complete?' \u00b7 done':'')+'</span><span style="color:var(--muted);">'+plFmt(b.o.s)+' to '+plFmt(b.o.e)+'</span></div>').join('')+'</div>';
-  return h;
+  return '<div class="pl-det"><b>'+PL_DN[dw]+' '+plFmt(plDS(d))+'</b>'+s2+'</div>';
 }
 function plCalHtml(P,items,names){
   plCalNames=names;
@@ -9385,15 +9434,120 @@ function plCalHtml(P,items,names){
   blocks.sort((x,y)=>x.a-y.a||x.o.k-y.o.k);
   const ex=(settings.examDate&&/^\d{4}-\d\d-\d\d$/.test(settings.examDate))?dayStrN(settings.examDate):null;
   let end=0; blocks.forEach(b=>{ if(!b.o.complete&&b.z>end) end=b.z; });
-  let h='<div class="card pl-card"><div class="pl-calh"><div class="pl-vw"><button class="'+(plVw==='m'?'on':'')+'" onclick="plSetVw(\'m\')">Month</button><button class="'+(plVw==='t'?'on':'')+'" onclick="plSetVw(\'t\')">Timeline</button></div><button class="secondary sm" onclick="plBrkOpen()">Breaks</button></div>';
+  let h='<div class="card pl-card"><div class="pl-calh"><b style="flex:1;align-self:center;">Calendar</b><button class="secondary sm" onclick="plBrkOpen()">Off days and breaks</button></div>';
   if(end){
     const sp=ex!=null?ex-end:null;
     if(sp==null) h+='<div class="pl-sub" style="margin:0 0 10px;">Plan runs to '+plFmt(plDS(end))+'. Set your exam date on Home to see how many days are spare.</div>';
     else h+='<div class="'+(sp<0?'pl-warn':'pl-ok')+'" style="margin-bottom:10px;">Plan runs to '+plFmt(plDS(end))+' \u00b7 exam '+plFmt(settings.examDate)+' \u00b7 '+(sp>=0?sp+' day'+(sp===1?'':'s')+' spare':'short by '+(-sp)+' day'+(sp===-1?'':'s')+'. Add fewer breaks or raise your daily goal.')+'</div>';
   }
-  h+=plVw==='m'?plMonthHtml(P,cf,blocks,tn,ex)+plDayHtml(P,cf,blocks,tn,ex):plTimelineHtml(P,cf,blocks,tn,ex,names);
+  h+=plMonthHtml(P,cf,blocks,tn,ex)+plDayHtml(P,cf,blocks,tn,ex);
   return h+'</div>';
 }
+
+/* ---- Pick days on the calendar: tap a day, or press and hold then drag. The sheet offers Break or a subject. ---- */
+function plSelRange(){ const a=plSel, z=plSelZ==null?plSel:plSelZ; return [Math.min(a,z),Math.max(a,z)]; }
+function plSelLabel(){ const r=plSelRange(), n=r[1]-r[0]+1; return (r[0]===r[1]?plFmt(plDS(r[0])):plFmt(plDS(r[0]))+' to '+plFmt(plDS(r[1])))+' \u00b7 '+n+' day'+(n===1?'':'s'); }
+function plSelOpen(a,z){
+  const P=plP(); if(!P) return;
+  plSel=Math.min(a,z); plSelZ=Math.max(a,z);
+  $h('plSelTitle').textContent=plSelLabel();
+  const cols=Object.keys(P.subs);
+  $h('plSelPick').innerHTML='<button class="primary" onclick="plSelBreak()">Break</button>'
+    +cols.map(n=>'<button class="secondary" style="border-color:'+plCol(P,n)+';" onclick="plSelSub(\''+escH(n).replace(/'/g,'\\\'')+'\')">'+escH(n)+'</button>').join('')
+    +'<button class="secondary" style="border-style:dashed;" onclick="plSelClose();plOpenSetup()">New subject</button>';
+  $h('plSelOverlay').classList.add('open');
+  plRender();
+}
+function plSelClose(){ $h('plSelOverlay').classList.remove('open'); plSel=null; plSelZ=null; plRender(); }
+function plSelBreak(){
+  const r=plSelRange(), f=plDS(r[0]), t=plDS(r[1]);
+  const n=plBrkApply(Q=>{ Q.brk=(Q.brk||[]).concat([{id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:'Break',s:f,e:t}]); });
+  $h('plSelOverlay').classList.remove('open'); plSel=null; plSelZ=null; plRender();
+  showToast(n?'Break saved. '+n+' plan block'+(n>1?'s':'')+' moved.':'Break saved','info');
+}
+function plSelSub(name){
+  const P=plP(), pl=P&&P.subs[name]; if(!pl) return;
+  const r=plSelRange(), f=plDS(r[0]), t=plDS(r[1]);
+  pl.blocks=pl.blocks||[];
+  let b=pl.blocks.find(x=>x.t==='r');
+  if(b){ b.s=f; b.e=t; } else { pl.blocks.unshift({t:'r',s:f,e:t,from:'',to:'',done:null}); }
+  P.today=null; persistSettings();
+  $h('plSelOverlay').classList.remove('open'); plSel=null; plSelZ=null; plRender(); try{ renderHome(); }catch(e){}
+  showToast(name+': '+plFmt(f)+(f!==t?' to '+plFmt(t):''),'info');
+}
+var plDrag=null;
+function plCellAt(x,y){ const el=document.elementFromPoint(x,y), c=el&&el.closest?el.closest('#plBody .pl-cl[data-d]'):null; return c?+c.dataset.d:null; }
+function plPaint(a,z){
+  const lo=Math.min(a,z), hi=Math.max(a,z);
+  document.querySelectorAll('#plBody .pl-cl[data-d]').forEach(c=>{ const d=+c.dataset.d; c.classList.toggle('sel',d>=lo&&d<=hi); });
+}
+document.addEventListener('touchstart',function(e){
+  const c=e.target.closest&&e.target.closest('#plBody .pl-cl[data-d]'); if(!c||e.touches.length!==1) return;
+  const t=e.touches[0], d=+c.dataset.d; if(plDrag) clearTimeout(plDrag.timer);
+  const g={a:d,z:d,x:t.clientX,y:t.clientY,on:false}; plDrag=g;
+  g.timer=setTimeout(function(){ if(plDrag===g){ g.on=true; plPaint(g.a,g.z); try{ navigator.vibrate&&navigator.vibrate(15); }catch(_){} } },350);
+},{passive:true});
+document.addEventListener('touchmove',function(e){
+  const g=plDrag; if(!g) return; const t=e.touches[0];
+  if(!g.on){ if(Math.abs(t.clientX-g.x)>8||Math.abs(t.clientY-g.y)>8){ clearTimeout(g.timer); plDrag=null; } return; }
+  e.preventDefault(); const d=plCellAt(t.clientX,t.clientY); if(d!=null&&d!==g.z){ g.z=d; plPaint(g.a,d); }
+},{passive:false});
+function plTouchEnd(e){
+  const g=plDrag; if(!g) return; clearTimeout(g.timer); plDrag=null;
+  if(g.on){ if(e.cancelable) e.preventDefault(); if(e.type==='touchend') plSelOpen(g.a,g.z); else plPaint(-1,-1); }
+}
+document.addEventListener('touchend',plTouchEnd,{passive:false});
+document.addEventListener('touchcancel',plTouchEnd,{passive:false});
+document.addEventListener('contextmenu',function(e){ if(plDrag&&plDrag.on) e.preventDefault(); });
+/* mouse: press on a day and drag to another day */
+document.addEventListener('mousedown',function(e){
+  if(e.button!==0) return; const c=e.target.closest&&e.target.closest('#plBody .pl-cl[data-d]'); if(!c) return;
+  const d=+c.dataset.d; plDrag={a:d,z:d,mouse:true,on:false};
+});
+document.addEventListener('mousemove',function(e){
+  const g=plDrag; if(!g||!g.mouse) return; const d=plCellAt(e.clientX,e.clientY);
+  if(d!=null&&d!==g.z){ g.z=d; g.on=true; plPaint(g.a,d); }
+});
+document.addEventListener('mouseup',function(){
+  const g=plDrag; if(!g||!g.mouse) return; plDrag=null;
+  if(g.on&&g.a!==g.z) plSelOpen(g.a,g.z);
+});
+
+/* ---- Subject over its planned days: shown once a day, on the first open of that day ---- */
+function plOverList(){
+  const P=plP(); if(!P||!plHas()) return [];
+  const cf=plCfg(P), tn=dayStrN(localDayStr()), cov=plCover(), used={}, out=[];
+  Object.keys(P.subs).forEach(n=>{ used[n]=new Set(); });
+  (history||[]).forEach(h=>{
+    if(!h||!h.date) return; const dt=new Date(h.date); if(isNaN(dt.getTime())) return;
+    const ds=localDayStr(dt), n=dayStrN(ds);
+    const subs=h.subSec?Object.keys(h.subSec).filter(x=>h.subSec[x]>0):(h.topicBreakdown?Object.keys(h.topicBreakdown).map(k=>k.split('|||')[0]):[]);
+    subs.forEach(x=>{ if(!used[x]||!plIsStudy(n,cf)) return; const rb=(P.subs[x].blocks||[]).find(b=>b.t==='r'), from=rb&&rb.s?dayStrN(rb.s):tn-29; if(n>=from) used[x].add(ds); });
+  });
+  Object.keys(P.subs).forEach(x=>{
+    const rb=(P.subs[x].blocks||[]).find(b=>b.t==='r'); if(!rb||!rb.s||!rb.e) return;
+    const plan=Math.max(1,plStudyCount(dayStrN(rb.s),dayStrN(rb.e),cf)), given=used[x].size, inf=plInfo(P,x,P.subs[x],cov[x]||plEC());
+    if(inf&&!inf.stg.readDone&&given>plan) out.push({s:x,by:given-plan,plan:plan,given:given});
+  });
+  return out;
+}
+function plOverShow(L){
+  $h('plOverTitle').textContent=L.length===1?(L[0].s+' is over its days'):(L.length+' subjects are over their days');
+  $h('plOverBody').innerHTML=L.map(o=>'<div class="pl-ovr"><div><b>'+escH(o.s)+'</b> \u00b7 '+o.by+' day'+(o.by===1?'':'s')+' over<small>Planned '+o.plan+' day'+(o.plan===1?'':'s')+', practised on '+o.given+'</small></div><button class="primary sm" onclick="plOverShift(\''+escH(o.s).replace(/'/g,"\\'")+'\')">Shift plan</button></div>').join('');
+  $h('plOverOverlay').classList.add('open');
+}
+function plOverClose(){ $h('plOverOverlay').classList.remove('open'); }
+function plOverShift(name){ plOverClose(); plList=[name]; plShift(0); }
+function plOverMaybe(){
+  try{
+    const td=localDayStr(); if(localStorage.getItem('gc_overday')===td) return;
+    if(session&&!session.done&&document.body.classList.contains('t-run')) return;
+    if(!plHas()) return;
+    plSeenLoad().then(()=>{ const L=plOverList(); if(!L.length) return; try{ localStorage.setItem('gc_overday',td); }catch(e){} plOverShow(L); });
+  }catch(e){ console.warn(e); }
+}
+setTimeout(plOverMaybe,5000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(plOverMaybe,1500); });
 /* ---- Breaks sheet ---- */
 function plBrkOpen(d){
   plEnsure();
@@ -9686,7 +9840,7 @@ function plSubjectNames(){
 }
 function plOpenSetup(){
   const P=plP()||{min:PL_MIN,pass:PL_PASS,style:'one',split:60,subs:{}}, cov=plCover(), names=plSubjectNames();
-  if(!names.length){ showToast('Add some questions in Library first.','warn'); return; }
+  if(!names.length){ showToast('Add some questions first.','warn'); return; }
   $h('plBud').textContent=fmtN(plBud());
   $h('plStyle').innerHTML=PL_STYLES.map(x=>'<option value="'+x[0]+'"'+((P.style||'one')===x[0]?' selected':'')+'>'+x[1]+'</option>').join('');
   $h('plSplit').value=P.split||60; $h('plFrom').value=localDayStr(); $h('plAdvSet').style.display=plSimple(P)?'none':'grid';
@@ -9733,12 +9887,15 @@ function plSaveSetup(){
 })();
 
 
-function goAdd(){ switchTab('bank'); setTimeout(()=>{ const c=$h('addTabs'); if(c) c.scrollIntoView({behavior:'smooth',block:'center'}); },80); }
+var bkSegV='add';
+function bkSet(v){ bkSegV=v==='lib'?'lib':'add'; const a=$h('bkAdd'), l=$h('bkLib'); if(a) a.style.display=bkSegV==='add'?'':'none'; if(l) l.style.display=bkSegV==='lib'?'':'none';
+  document.querySelectorAll('#bkSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===bkSegV)); try{ updateSaveFab(); }catch(e){} if(bkSegV==='lib') try{ renderBank(); }catch(e){} }
+function goAdd(){ switchTab('bank'); bkSet('add'); setTimeout(()=>{ const c=$h('addTabs'); if(c) c.scrollIntoView({behavior:'smooth',block:'center'}); },80); }
 
 /* Starting practice from Home / Smart Practice */
 function startPractice(source){
   if(session && !session.done){ switchTab('test'); showToast('Finish your current test first.','warn'); return; }
-  if(!source || !source.length){ showToast('Add some questions in Library first.','warn'); switchTab('bank'); return; }
+  if(!source || !source.length){ showToast('Add some questions first.','warn'); switchTab('bank'); return; }
   testMode='practice'; try{ setTestMode('practice'); }catch(e){}
   switchTab('test'); beginSession(source,'all');
 }
@@ -9844,7 +10001,7 @@ function renderThemeSeg(){
   ['light','auto','dark'].forEach(k=>{ const b=$h('thm-'+k); if(b) b.classList.toggle('on',k===cur); });
 }
 function setThemePref(k){ settings.theme=k; persistSettings(); applyTheme(); renderThemeSeg(); try{ renderProfile(); }catch(e){} }
-function deleteAllFromSettings(){ switchTab('bank'); window.scrollTo(0,0); requestDelete('all'); }
+function deleteAllFromSettings(){ switchTab('bank'); bkSet('lib'); window.scrollTo(0,0); requestDelete('all'); }
 
 /* ===== Spaced repetition screens: Home tile, start pop-up, review test, Profile settings ===== */
 /* Which questions are compared for repeats during revision: the questions of the topics that `seed` belongs to, plus exact repeats of them filed in
@@ -10064,15 +10221,15 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden && isHome
 
 /* See all: every topic under 60% */
 function openWeak(){
-  const w=weakTopics(0,60), box=$h('weakList');
-  box.innerHTML = w.length ? w.map(x=>'<button class="wk-row" data-s="'+escH(x.s)+'" data-t="'+escH(x.t)+'"><span><b>'+escH(x.t)+'</b><small>'+escH(x.s)+' \u00b7 '+x.a+' attempt'+(x.a===1?'':'s')+'</small></span><span class="pct r">'+x.acc+'%</span></button>').join('')
-    : '<p class="wk-empty">Nothing under 60% right now. Keep it up.</p>';
+  const wv=weakView(), w=wv.rows, box=$h('weakList');
+  box.innerHTML = w.length ? w.map(x=>wkRowHtml(x,wv.mode,true)).join('')
+    : '<p class="wk-empty">Nothing here right now. Keep it up.</p>';
   $h('weakGo').style.display = w.length ? '' : 'none';
   $h('weakOverlay').classList.add('open');
 }
 function closeWeak(){ $h('weakOverlay').classList.remove('open'); }
 function practiseWeakAll(){
-  const keys=new Set(weakTopics(0,60).map(x=>x.s+'\u0001'+x.t));
+  const keys=new Set(weakView().rows.map(x=>x.s+'\u0001'+x.t));
   const pool=uniqQs(liveBank().filter(q=>keys.has((q.subject||'General')+'\u0001'+(q.topic||'General'))));
   closeWeak(); startPractice(pool.length?pickSmart(pool,Math.min(20,pool.length)):[]);
 }
@@ -10288,8 +10445,8 @@ function updateSimNote(){
   const t=document.getElementById('simToggle'), n=document.getElementById('simNote'); if(!t||!n) return;
   t.checked=simOn();
   const det=n.closest?n.closest('details'):null; if(det && !det.open) return;   // nothing is calculated while this panel is closed
-  const skipped=simGroups(simScope()).reduce((s,a)=>s+a.length-1,0), lead=simOn()?'':'Off: only exact repeats are skipped. ';
-  n.innerHTML = skipped ? lead+'<span role="button" tabindex="0" onclick="simOpen()" style="text-decoration:underline;color:var(--accent);cursor:pointer;font-weight:600;">'+skipped+' similar question'+(skipped===1?'':'s')+' found \u2013 tap to review</span>' : lead+'No similar questions found in the topics you selected.';
+  const skipped=simGroups(simScope()).reduce((s,a)=>s+a.length-1,0), lead='';
+  n.innerHTML = skipped ? lead+'<span role="button" tabindex="0" onclick="simOpen()" style="text-decoration:underline;color:var(--accent);cursor:pointer;font-weight:600;">'+skipped+' similar question'+(skipped===1?'':'s')+' found \u2013 tap to review</span>' : '';
 }
 /* ===== Review of similar questions: groups of at most 50 questions at a time. Ticked = archived; the unticked copy stays and receives every exam / year tag ===== */
 let SIM=null;
@@ -10710,9 +10867,7 @@ function renderMaskControls(){
   const ac=$h('maskAttChips');
   if(ac){ ac.style.display = (m==='repeats') ? '' : 'none'; ac.querySelectorAll('button').forEach(b=>b.classList.toggle('on', at.includes(+b.dataset.a))); }
   const n=$h('maskNote'); if(!n) return;
-  n.textContent = m==='off' ? 'Options are always visible.'
-    : (m==='repeats' ? 'Questions you have seen before start with the options hidden, on the attempts you pick. ' : 'Every question that can be answered from memory starts with the options hidden. ')
-      + (m==='repeats' ? 'Flagged questions and due reviews are always hidden. ' : '') + 'Questions whose correct answer is "none / all / more than one of the above" always show their options. Practice mode only, never in Exam mode. Keyboard: R = I recall it, T = not recalled (show options).';
+  n.textContent = '';
 }
 function setMaskMode(v){ settings.maskMode=(v==='repeats'||v==='all')?v:'off'; persistSettings(); renderMaskControls(); try{ updateFilterSummary(); }catch(e){} }
 function toggleMaskAtt(a){
