@@ -382,7 +382,7 @@ button.fab{bottom:calc(78px + env(safe-area-inset-bottom,0px));}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .tile{border:none;border-radius:16px;padding:16px 14px;text-align:left;min-height:84px;display:flex;align-items:flex-end;font-size:15px;font-weight:700;color:var(--text);}
 .tile .ti{font-size:22px;}
-.tile.add{background:var(--brand-bg);} .tile.fight{background:var(--accent-bg);}
+.tile.add{background:var(--brand-bg);} .tile.fight{background:var(--accent-bg);} .tile.map{background:var(--green-bg);}
 /* edit goals sheet */
 #goalsOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:none;align-items:flex-end;justify-content:center;}
 #goalsOverlay.open{display:flex;}
@@ -975,6 +975,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
       <div class="c-quick tiles">
         <button class="tile add" onclick="goAdd()"><span class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span>Add questions</span></button>
         <button id="hmChallenge" class="tile fight" onclick="Duel.open()"><span class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/><path d="M5 9V5h4M19 9V5h-4"/></svg></span><span>Challenge a friend</span><span id="dlDot"></span></button>
+        <button id="hmMap" class="tile map" onclick="mapOpen()"><span class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4z"/><path d="M9 4v13M15 7v13"/></svg></span><span>Mapping</span></button>
       </div>
     </div>
   </section>
@@ -5007,7 +5008,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-38';
+const APP_BUILD = 'index-39';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -9884,6 +9885,10 @@ var bkSegV='add';
 function bkSet(v){ bkSegV=v==='lib'?'lib':'add'; const a=$h('bkAdd'), l=$h('bkLib'); if(a) a.style.display=bkSegV==='add'?'':'none'; if(l) l.style.display=bkSegV==='lib'?'':'none';
   document.querySelectorAll('#bkSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===bkSegV)); try{ updateSaveFab(); }catch(e){} if(bkSegV==='lib') try{ renderBank(); }catch(e){} }
 function goAdd(){ switchTab('bank'); bkSet('add'); setTimeout(()=>{ const c=$h('addTabs'); if(c) c.scrollIntoView({behavior:'smooth',block:'center'}); },80); }
+/* ---------- Mapping (build index-39): mapping.html opens on top of the app; its own cross button closes it. Data: mapping-data.js ---------- */
+function mapOpen(){ if($h('mapOv')) return; const ov=document.createElement('div'); ov.id='mapOv'; ov.style.cssText='position:fixed;inset:0;z-index:9000;background:var(--bg);'; const fr=document.createElement('iframe'); fr.src='mapping.html'; fr.title='Mapping'; fr.style.cssText='border:0;width:100%;height:100%;display:block;'; ov.appendChild(fr); document.body.appendChild(ov); }
+function mapClose(){ const o=$h('mapOv'); if(o) o.remove(); }
+window.addEventListener('message', e=>{ if(e.origin===location.origin && e.data && e.data.gcMap==='close') mapClose(); });
 
 /* Starting practice from Home / Smart Practice */
 function startPractice(source){

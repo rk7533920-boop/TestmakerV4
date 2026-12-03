@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapping</title>
+<script>try{var _s=JSON.parse(localStorage.getItem("gc_settings")||"{}"),_t=_s&&_s.theme;if(!_t||_t==="auto")_t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",_t==="dark"?"dark":"light")}catch(e){}</script>
+<style>
+:root{--bg:#F5F5FA;--card:#fff;--text:#14183B;--muted:#6B6F8D;--border:#E4E5F1;--ink:#14183B;--ink-text:#fff;--brand-bg:#EDEEFB;--accent-bg:#FFF3C4;--green-bg:#DDF5EC;--land:#E9E6DA;--sea:#DCE9FB;--wtr:#9DBDEF;--line:#9A9EBB;--c-warn:#D9730D;--c-danger:#E23E4A;--c-acc:#2F6FDE;--c-pri:#14183B;--c-ok:#0F9D7F}
+:root[data-theme="dark"]{--bg:#0D1024;--card:#171B3A;--text:#F1F2FF;--muted:#A2A6C8;--border:#2A2F58;--ink:#FFD84D;--ink-text:#0D1024;--brand-bg:#2B2F5E;--accent-bg:#3A3420;--green-bg:#0F2F2B;--land:#262B52;--sea:#13214A;--wtr:#4F7FD0;--line:#5A6090;--c-warn:#FFA94D;--c-danger:#FF6B73;--c-acc:#7FA8FF;--c-pri:#FFD84D;--c-ok:#3DD6A8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(18px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.top h1{font-size:19px;margin:0;font-weight:800}
+.top .sub{font-size:12px;color:var(--muted);margin-left:auto}
+.x{width:38px;height:38px;flex:none;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);display:flex;align-items:center;justify-content:center;padding:0}
+button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:12px;padding:7px 11px;min-height:36px;cursor:pointer}
+button.on{background:var(--ink);color:var(--ink-text);border-color:var(--ink);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.seg button{flex:1}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:10px}
+.mp{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;min-height:140px}
+.mp svg{display:block;width:100%;height:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ld{font-size:13px;color:var(--muted);padding:56px 12px;text-align:center}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-top:8px;min-height:52px}
+.fc .t{font-weight:800}.fc .m{font-size:12px;color:var(--muted)}.fc .n{margin-top:4px}
+.dot{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.hint{font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Mapping</h1><span class="sub" id="bd">India</span><button class="x" id="x" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="row seg"><button id="t1" class="on">India</button><button id="t2">World</button></div>
+  <div class="row" id="cr" style="display:none"></div>
+  <div class="row"><button id="bp" class="on">Political</button><button id="bh">Physical</button><button id="bl" class="on">Labels</button><button id="un" disabled>Undo (0)</button></div>
+  <div class="row" id="ly"></div>
+  <div class="mp" id="mp"><div class="ld">Loading map…</div></div>
+  <div class="fc" id="fc"></div>
+  <div class="hint">★ = in your notes. Tap a marker for its fact. Double-tap a marker to hide it; Undo brings it back.</div>
+</div>
+<script src="mapping-data.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),W=340;
+const LN={mt:'Mountains',pk:'Peaks',pl:'Plateaus',rg:'Regions',ds:'Deserts',gl:'Grasslands',rv:'Rivers',lk:'Lakes',st:'Straits & seas',is:'Islands & channels',dm:'Dams',ps:'Passes',pt:'Ports',pa:'Protected areas',ci:'Places',ex:'Extremes',cb:'Countries',nw:'In the news'};
+const SH={mt:['tri','warn'],pk:['tri','danger'],pl:['sq','warn'],rg:['sq','danger'],ds:['cir','warn'],gl:['cir','ok'],rv:['cir','acc'],lk:['dia','acc'],st:['dia','pri'],is:['dia','warn'],dm:['sq','pri'],ps:['dia','ok'],pt:['sq','ok'],pa:['tri','ok'],ci:['sq','acc'],ex:['dia','danger'],cb:['cir','pri'],nw:['tri','danger']};
+const PD={tri:'M0,-6L5.5,4.5L-5.5,4.5Z',sq:'M-4.5,-4.5h9v9h-9Z',dia:'M0,-6L6,0L0,6L-6,0Z',cir:'M-5,0a5,5 0 1,0 10,0a5,5 0 1,0 -10,0'};
+const CP={tri:'polygon(50% 0,100% 100%,0 100%)',sq:'none',dia:'polygon(50% 0,100% 50%,50% 100%,0 50%)',cir:'circle(50%)'};
+const REG={IN:['India',[67.5,6,98,37.5]],SA:['S. America',[-82,-56,-34,13]],AF:['Africa',[-19,-36,52,38]],NA:['N. America',[-168,8,-52,72]],EU:['Europe',[-12,34,45,71]],AS:['Asia',[26,-11,146,58]],AU:['Australia',[110,-45,156,-9]]};
+const AL={ganga:'ganges',kaveri:'cauvery',yangtze:'chang',hwang:'huang'};
+const SLUGS=['andhra-pradesh','arunachal-pradesh','assam','bihar','chhattisgarh','goa','gujarat','haryana','himachal-pradesh','jharkhand','karnataka','kerala','madhya-pradesh','maharashtra','manipur','meghalaya','mizoram','nagaland','odisha','punjab','rajasthan','sikkim','tamil-nadu','telangana','tripura','uttarakhand','uttar-pradesh','west-bengal','andaman-and-nicobar-islands','dnh-and-dd','jammu-and-kashmir','ladakh'];
+const U={d3:'https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js',tj:'https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js',
+ ind:['https://cdn.jsdelivr.net/gh/udit-001/india-maps-data@2884453/topojson/india.json','https://cdn.jsdelivr.net/gh/udit-001/india-maps-data@main/topojson/india.json'],
+ st:s=>'https://cdn.jsdelivr.net/gh/udit-001/india-maps-data@2884453/topojson/states/'+s+'.json',
+ wd:['https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json','https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'],
+ ne:'https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/'};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+/* ---- data ---- */
+const IT=(window.MAPDATA||'').trim().split('\n').filter(Boolean).map(l=>{const a=l.split('|');return{k:a[0],r:a[1],s:a[2][0]==='*',n:a[2].replace('*',''),x:+a[3],y:+a[4],f:a[5]||'',h:a[6]||'',gone:false,id:a[0]+'|'+a[2]}});
+/* ---- saved on this device: hidden places (in hiding order) and the last view ---- */
+const GK='gc_map_gone',UK='gc_map_ui';
+let gone=[];LS.get(GK,[]).forEach(id=>{const i=IT.find(z=>z.id===id);if(i){i.gone=true;gone.push(i)}});
+const saved=LS.get(UK,{});
+let top=saved.top==='W'?'W':'I',wr=REG[saved.wr]&&saved.wr!=='IN'?saved.wr:'SA',rg=top==='I'?'IN':wr,mode=saved.mode==='ph'?'ph':'po',lab=saved.lab!==false,on=new Set(Array.isArray(saved.on)?saved.on:['mt','rv']);
+const saveUI=()=>LS.set(UK,{top,wr,mode,lab,on:[...on]});
+let IND=null,CW=null,PH=null,SS=null,pr,pa,gp,gh,HH=300,lt=0,lastTap=null,CF=[],CIDX={},NB=[],CN=[];
+const regItems=()=>{const b=REG[rg][1];return IT.filter(i=>!i.gone&&(rg==='IN'?i.r==='I':i.r==='W'&&i.x>=b[0]&&i.x<=b[2]&&i.y>=b[1]&&i.y<=b[3]))};
+/* ---- loading (kept on the device after the first time, so the maps also open offline) ---- */
+async function cacheOpen(){try{return 'caches' in window?await caches.open('gc-map-v1'):null}catch(e){return null}}
+async function getText(url){const C=await cacheOpen();try{if(C){const m=await C.match(url);if(m)return await m.text()}const r=await fetch(url);if(!r.ok)throw 0;if(C)C.put(url,r.clone()).catch(()=>{});return await r.text()}catch(e){return null}}
+async function J(urls){for(const u of urls){const t=await getText(u);if(t){try{return JSON.parse(t)}catch(e){}}}return null}
+async function loadLib(url){const t=await getText(url);if(!t)return false;const s=document.createElement('script');s.textContent=t;document.head.appendChild(s);return true}
+/* ---- helpers ---- */
+function tx(g,x,y,t,o){o=o||{};const e=g.append('text').attr('x',x).attr('y',y).attr('font-size',11).attr('text-anchor',o.a||'start').style('fill',o.c||'var(--text)').style('paint-order','stroke').style('stroke','var(--card)').style('stroke-width','3px').style('stroke-linejoin','round').style('pointer-events','none').text(t);if(o.i)e.attr('font-style','italic');return e}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function upd(){$('un').textContent='Undo ('+gone.length+')';$('un').disabled=!gone.length}
+function note(t){$('fc').innerHTML='<div class="m">'+esc(t)+'</div>'}
+/* ---- physical layers (ranges, lakes, rivers) ---- */
+async function loadPh(){if(PH)return PH;const [rv,lk,rr]=await Promise.all([J([U.ne+'ne_50m_rivers_lake_centerlines.geojson']),J([U.ne+'ne_50m_lakes.geojson']),J([U.ne+'ne_50m_geography_regions_polys.geojson'])]);
+PH={rv,lk,rf:rr?rr.features.filter(f=>String(f.properties.featurecla||'').indexOf('Range')===0):[]};
+if(rv)IT.filter(i=>i.k==='rv').forEach(it=>{const kk=norm(it.n).split(/[ –\-(]/)[0],key=AL[kk]||kk;let best=null,bd=64;rv.features.forEach(f=>{if(norm(f.properties.name||'').indexOf(key)<0)return;const ls=f.geometry.type==='LineString'?[f.geometry.coordinates]:f.geometry.coordinates;ls.forEach(c=>c.forEach(p=>{const d=(p[0]-it.x)**2+(p[1]-it.y)**2;if(d<bd){bd=d;best=p}}))});if(best){it.x=best[0];it.y=best[1]}});
+return PH}
+/* ---- India: STATE boundaries (the data file is district-level, so districts are joined up by state) ---- */
+async function stateShapes(){if(SS)return SS;SS=[];const o=IND.objects[Object.keys(IND.objects)[0]],g=o.geometries||[];let key=null;
+if(g.length>=60){const ks={};g.forEach(x=>{const p=x.properties||{};Object.keys(p).forEach(k=>{if(typeof p[k]==='string')(ks[k]=ks[k]||new Set()).add(p[k])})});
+Object.keys(ks).forEach(k=>{const n=ks[k].size;if(n>=25&&n<=45&&n<g.length/3&&[...ks[k]].every(v=>/[A-Za-z]/.test(v))&&(!key||n>ks[key].size))key=k})}
+if(key){const by={};g.forEach(x=>{const n=x.properties[key];(by[n]=by[n]||[]).push(x)});Object.keys(by).forEach(n=>{try{SS.push({name:n,geo:topojson.merge(IND,by[n])})}catch(e){}})}
+else if(g.length<60){g.forEach((x,i)=>{const p=x.properties||{},n=Object.keys(p).map(k=>p[k]).find(v=>typeof v==='string'&&/[A-Za-z]/.test(v))||('State '+(i+1));try{SS.push({name:n,geo:topojson.merge(IND,[x])})}catch(e){}})}
+else{const fs=await Promise.all(SLUGS.map(s=>J([U.st(s)])));fs.forEach((t,i)=>{if(!t)return;const o2=t.objects[Object.keys(t.objects)[0]];try{SS.push({name:SLUGS[i].replace(/-and-/g,' & ').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),geo:topojson.merge(t,o2.geometries||[o2])})}catch(e){}})}
+return SS}
+/* ---- fact card and highlights ---- */
+function hl(i){gh.selectAll('*').remove();if(rg==='IN'||!CF.length)return[];let main=null,names=[];
+if(i.k==='cb'){main=i.h;const ix=CIDX[main];if(ix!==undefined)names=NB[ix].map(j=>CN[j])}else if(i.h)names=i.h.split(';');
+const sel=new Set(names),feats=CF.filter(f=>sel.has(f.properties.name)||f.properties.name===main);
+gh.selectAll('path').data(feats).join('path').attr('d',pa).style('fill',d=>d.properties.name===main?'var(--c-warn)':'var(--c-ok)').style('fill-opacity',d=>d.properties.name===main?0.55:0.4).style('stroke','var(--text)').style('stroke-width','0.6px').style('pointer-events','none');
+feats.forEach(f=>{if(f.properties.name===main)return;const p=pa.centroid(f);if(p&&isFinite(p[0])&&p[0]>8&&p[0]<W-8&&p[1]>10&&p[1]<HH-6&&pa.area(f)>30)tx(gh,p[0],p[1],f.properties.name,{a:'middle'})});
+return names}
+function show(i,g){const names=hl(i);let h='<div><span class="t">'+esc(i.n)+'</span> <span class="m">'+LN[i.k]+' · '+(i.s?'In your notes':'Added by Claude, check it')+'</span></div>';
+if(i.f)h+='<div class="n">'+esc(i.f)+'</div>';
+if(names.length)h+='<div class="n"><b>'+(i.k==='cb'?'Borders':'Countries')+':</b> '+esc(names.join(', '))+'</div>';
+else if(i.k==='cb')h+='<div class="n"><b>Borders:</b> none by land (island country)</div>';
+$('fc').innerHTML=h;gp.selectAll('.rg').remove();g.append('circle').attr('class','rg').attr('r',10).style('fill','none').style('stroke','var(--text)').style('stroke-width','1.5px')}
+function pins(){gp.selectAll('*').remove();regItems().filter(i=>on.has(i.k)).forEach(i=>{const p=pr([i.x,i.y]);if(!p||p[0]<3||p[0]>W-3||p[1]<3||p[1]>HH-3)return;const s=SH[i.k],g=gp.append('g').attr('transform','translate('+p[0]+','+p[1]+')').attr('role','button').attr('aria-label',i.n).style('cursor','pointer');
+g.append('path').attr('d',PD[s[0]]).style('fill','var(--c-'+s[1]+')').style('stroke','var(--card)').style('stroke-width','1.2px');g.append('circle').attr('r',11).style('fill','transparent');if(lab)tx(g,8,4,i.n);
+g.on('click',()=>{const t=Date.now();if(lastTap===i&&t-lt<400){i.gone=true;gone.push(i);LS.set(GK,gone.map(z=>z.id));lastTap=null;lt=0;gh.selectAll('*').remove();note('Hidden: '+i.n+'. Tap Undo to bring it back.');upd();chips();pins()}else{lastTap=i;lt=t;show(i,g)}})})}
+function chips(){const av=new Set(regItems().map(i=>i.k));const keep=[...on].filter(k=>av.has(k));on=new Set(keep.length?keep:['mt','rv'].filter(k=>av.has(k)));$('ly').innerHTML='';
+Object.keys(LN).filter(k=>av.has(k)).forEach(k=>{const b=document.createElement('button');b.className=on.has(k)?'on':'';const s=SH[k];b.innerHTML='<i class="dot" style="background:var(--c-'+s[1]+');clip-path:'+CP[s[0]]+';border-radius:'+(s[0]==='cir'?'50%':'0')+'"></i>'+LN[k];b.onclick=()=>{on.has(k)?on.delete(k):on.add(k);b.className=on.has(k)?'on':'';saveUI();pins()};$('ly').appendChild(b)})}
+/* ---- drawing ---- */
+async function render(){const ph=mode==='ph';if(ph)await loadPh();if(rg==='IN'&&!ph)await stateShapes();
+const b=REG[rg][1],geo={type:'MultiPoint',coordinates:[[b[0],b[1]],[b[2],b[3]]]};
+pr=d3.geoMercator().fitWidth(W-12,geo);const bb=d3.geoPath(pr).bounds(geo),t=pr.translate();pr.translate([t[0]+6,t[1]+6]);HH=Math.ceil(bb[1][1])+12;pa=d3.geoPath(pr);
+const mp=$('mp');mp.innerHTML='';const svg=d3.select(mp).append('svg').attr('viewBox','0 0 '+W+' '+HH).attr('role','img').attr('aria-label','Map with selectable layers');
+svg.append('rect').attr('width',W).attr('height',HH).style('fill',ph?'var(--sea)':'var(--card)');
+if(ph){svg.append('path').datum(topojson.feature(CW,CW.objects.land)).attr('d',pa).style('fill','var(--land)').style('stroke','var(--line)').style('stroke-width','0.5px');
+if(PH.rf.length)svg.append('g').selectAll('path').data(PH.rf).join('path').attr('d',pa).style('fill','var(--c-warn)').style('fill-opacity',0.35);
+if(PH.lk)svg.append('g').selectAll('path').data(PH.lk.features).join('path').attr('d',pa).style('fill','var(--wtr)').style('stroke','var(--c-acc)').style('stroke-width','0.5px');
+if(PH.rv)svg.append('g').selectAll('path').data(PH.rv.features).join('path').attr('d',pa).style('fill','none').style('stroke','var(--c-acc)').style('stroke-width',d=>Math.max(0.6,1.8-0.25*(+d.properties.scalerank||6))+'px').style('stroke-linecap','round')}
+else if(rg!=='IN'){const o=CW.objects.countries;svg.append('path').datum(topojson.feature(CW,o)).attr('d',pa).style('fill','var(--land)');svg.append('path').datum(topojson.mesh(CW,o,(a,c)=>a!==c)).attr('d',pa).style('fill','none').style('stroke','var(--line)').style('stroke-width','0.5px')}
+if(rg==='IN'){const o=IND.objects[Object.keys(IND.objects)[0]];
+if(!ph){svg.append('path').datum(topojson.feature(IND,o)).attr('d',pa).style('fill','var(--land)');
+svg.append('g').selectAll('path').data(SS).join('path').attr('d',d=>pa(d.geo)).style('fill','none').style('stroke','var(--line)').style('stroke-width','0.7px').style('stroke-linejoin','round')}
+svg.append('path').datum(topojson.mesh(IND,o,(a,c)=>a===c)).attr('d',pa).style('fill','none').style('stroke','var(--text)').style('stroke-width','1.1px')}
+gh=svg.append('g');
+if(rg==='IN'&&!ph&&lab){const gs=svg.append('g');SS.forEach(s=>{const ar=pa.area(s.geo);if(ar>650){const c=pa.centroid(s.geo);if(isFinite(c[0]))tx(gs,c[0],c[1],s.name,{a:'middle',c:'var(--muted)'})}})}
+gp=svg.append('g');pins()}
+function markReg(){[...$('cr').children].forEach(c=>c.className=c.dataset.k===rg?'on':'');$('t1').className=top==='I'?'on':'';$('t2').className=top==='W'?'on':'';$('cr').style.display=top==='W'?'flex':'none';$('bd').textContent=REG[rg][0];$('bp').className=mode==='po'?'on':'';$('bh').className=mode==='ph'?'on':'';$('bl').className=lab?'on':''}
+async function go(){markReg();chips();upd();saveUI();await render()}
+function ui(){Object.keys(REG).filter(k=>k!=='IN').forEach(k=>{const b=document.createElement('button');b.textContent=REG[k][0];b.dataset.k=k;b.onclick=()=>{rg=wr=k;note('');go()};$('cr').appendChild(b)});
+$('t1').onclick=()=>{top='I';rg='IN';note('');go()};
+$('t2').onclick=()=>{top='W';rg=wr;note('');go()};
+$('bp').onclick=()=>{mode='po';go()};
+$('bh').onclick=async()=>{$('bh').textContent='Loading…';mode='ph';await go();$('bh').textContent='Physical'};
+$('bl').onclick=()=>{lab=!lab;saveUI();$('bl').className=lab?'on':'';render()};
+$('un').onclick=()=>{const i=gone.pop();if(!i)return;i.gone=false;LS.set(GK,gone.map(z=>z.id));note('Restored: '+i.n+'.');upd();chips();pins()};
+$('x').onclick=()=>{try{if(window.parent&&window.parent!==window){window.parent.postMessage({gcMap:'close'},location.origin);return}}catch(e){}location.href='./'}}
+function countries(){const o=CW.objects.countries;CF=topojson.feature(CW,o).features;CN=CF.map(f=>f.properties.name);CF.forEach((f,i)=>{CIDX[f.properties.name]=i});NB=topojson.neighbors(o.geometries)}
+(async()=>{
+const ok=await Promise.all([loadLib(U.d3),loadLib(U.tj)]);
+if(!ok[0]||!ok[1]){$('mp').innerHTML='<div class="ld">The map tools could not load. Open Mapping once while online, then it works offline too.</div>';return}
+const [a,c]=await Promise.all([J(U.ind),J(U.wd)]);
+if(!a||!c){$('mp').innerHTML='<div class="ld">The map data could not load. Open Mapping once while online, then it works offline too.</div>';return}
+IND=a;CW=c;countries();ui();note('');await go()})();
+})();
+</script>
+</body>
+</html>
