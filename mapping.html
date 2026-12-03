@@ -23,7 +23,11 @@ button:disabled{opacity:.45;cursor:default}
 .seg button{flex:1}
 .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:10px}
 .mp{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;min-height:140px}
-.mp svg{display:block;width:100%;height:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mp svg{display:block;width:100%;height:auto;-webkit-tap-highlight-color:transparent}
+.gz path{vector-effect:non-scaling-stroke}
+.mpw{position:relative}
+.zb{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px}
+.zb button{width:36px;height:36px;min-height:36px;padding:0;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center}
 .ld{font-size:13px;color:var(--muted);padding:56px 12px;text-align:center}
 .fc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-top:8px;min-height:52px}
 .fc .t{font-weight:800}.fc .m{font-size:12px;color:var(--muted)}.fc .n{margin-top:4px}
@@ -38,9 +42,9 @@ button:disabled{opacity:.45;cursor:default}
   <div class="row" id="cr" style="display:none"></div>
   <div class="row"><button id="bp" class="on">Political</button><button id="bh">Physical</button><button id="bl" class="on">Labels</button><button id="un" disabled>Undo (0)</button></div>
   <div class="row" id="ly"></div>
-  <div class="mp" id="mp"><div class="ld">Loading map…</div></div>
+  <div class="mpw"><div class="mp" id="mp"><div class="ld">Loading map…</div></div><div class="zb"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="Reset the view">⤢</button></div></div>
   <div class="fc" id="fc"></div>
-  <div class="hint">★ = in your notes. Tap a marker for its fact. Double-tap a marker to hide it; Undo brings it back.</div>
+  <div class="hint">★ = in your notes. Pinch or use + and − to zoom: names keep their size and more of them appear. Tap a marker for its fact. Double-tap a marker to hide it; Undo brings it back.</div>
 </div>
 <script src="mapping-data.js"></script>
 <script>
@@ -69,7 +73,7 @@ let gone=[];LS.get(GK,[]).forEach(id=>{const i=IT.find(z=>z.id===id);if(i){i.gon
 const saved=LS.get(UK,{});
 let top=saved.top==='W'?'W':'I',wr=REG[saved.wr]&&saved.wr!=='IN'?saved.wr:'SA',rg=top==='I'?'IN':wr,mode=saved.mode==='ph'?'ph':'po',lab=saved.lab!==false,on=new Set(Array.isArray(saved.on)?saved.on:['mt','rv']);
 const saveUI=()=>LS.set(UK,{top,wr,mode,lab,on:[...on]});
-let IND=null,CW=null,PH=null,SS=null,pr,pa,gp,gh,HH=300,lt=0,lastTap=null,CF=[],CIDX={},NB=[],CN=[];
+let IND=null,CW=null,PH=null,SS=null,pr,pa,gp,gh,gz,SV,zoomB,T=null,selId=null,HLL=[],SL=[],raf=0,HH=300,lt=0,lastTap=null,CF=[],CIDX={},NB=[],CN=[];
 const regItems=()=>{const b=REG[rg][1];return IT.filter(i=>!i.gone&&(rg==='IN'?i.r==='I':i.r==='W'&&i.x>=b[0]&&i.x<=b[2]&&i.y>=b[1]&&i.y<=b[3]))};
 /* ---- loading (kept on the device after the first time, so the maps also open offline) ---- */
 async function cacheOpen(){try{return 'caches' in window?await caches.open('gc-map-v1'):null}catch(e){return null}}
@@ -94,41 +98,64 @@ if(key){const by={};g.forEach(x=>{const n=x.properties[key];(by[n]=by[n]||[]).pu
 else if(g.length<60){g.forEach((x,i)=>{const p=x.properties||{},n=Object.keys(p).map(k=>p[k]).find(v=>typeof v==='string'&&/[A-Za-z]/.test(v))||('State '+(i+1));try{SS.push({name:n,geo:topojson.merge(IND,[x])})}catch(e){}})}
 else{const fs=await Promise.all(SLUGS.map(s=>J([U.st(s)])));fs.forEach((t,i)=>{if(!t)return;const o2=t.objects[Object.keys(t.objects)[0]];try{SS.push({name:SLUGS[i].replace(/-and-/g,' & ').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),geo:topojson.merge(t,o2.geometries||[o2])})}catch(e){}})}
 return SS}
-/* ---- fact card and highlights ---- */
-function hl(i){gh.selectAll('*').remove();if(rg==='IN'||!CF.length)return[];let main=null,names=[];
+/* ---- labels: placed on screen at a fixed size, never over a marker or another name, never outside the map ---- */
+const cvx=document.createElement('canvas').getContext('2d');cvx.font='11px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';const TW={};
+const tw=t=>TW[t]||(TW[t]=cvx.measureText(t).width+2);
+function overlaps(b,occ){return b[0]<2||b[2]>W-2||b[1]<2||b[3]>HH-2||occ.some(c=>b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1])}
+/* tries right, left, above, below of a marker (above/below are slid back inside the map); returns [boxLeft,boxTop,anchor,textX] or null */
+function fit(x,y,w,h,occ){const L=Math.min(Math.max(x-w/2,2),W-2-w),c=[[x+8,y-h/2,'start',x+8],[x-8-w,y-h/2,'end',x-8],[L,y-9-h,'start',L],[L,y+9,'start',L]];for(const q of c){if(!overlaps([q[0],q[1],q[0]+w,q[1]+h],occ))return q}return null}
+/* ---- fact card and highlights (highlights live in the zoomed layer, so they grow with the map) ---- */
+function hl(i){gh.selectAll('*').remove();HLL=[];if(rg==='IN'||!CF.length)return[];let main=null,names=[];
 if(i.k==='cb'){main=i.h;const ix=CIDX[main];if(ix!==undefined)names=NB[ix].map(j=>CN[j])}else if(i.h)names=i.h.split(';');
 const sel=new Set(names),feats=CF.filter(f=>sel.has(f.properties.name)||f.properties.name===main);
 gh.selectAll('path').data(feats).join('path').attr('d',pa).style('fill',d=>d.properties.name===main?'var(--c-warn)':'var(--c-ok)').style('fill-opacity',d=>d.properties.name===main?0.55:0.4).style('stroke','var(--text)').style('stroke-width','0.6px').style('pointer-events','none');
-feats.forEach(f=>{if(f.properties.name===main)return;const p=pa.centroid(f);if(p&&isFinite(p[0])&&p[0]>8&&p[0]<W-8&&p[1]>10&&p[1]<HH-6&&pa.area(f)>30)tx(gh,p[0],p[1],f.properties.name,{a:'middle'})});
+feats.forEach(f=>{if(f.properties.name===main)return;const c=pa.centroid(f),ar=pa.area(f);if(c&&isFinite(c[0])&&ar>4)HLL.push({n:f.properties.name,x:c[0],y:c[1],a:ar})});
 return names}
-function show(i,g){const names=hl(i);let h='<div><span class="t">'+esc(i.n)+'</span> <span class="m">'+LN[i.k]+' · '+(i.s?'In your notes':'Added by Claude, check it')+'</span></div>';
+function show(i){selId=i.id;const names=hl(i);let h='<div><span class="t">'+esc(i.n)+'</span> <span class="m">'+LN[i.k]+' · '+(i.s?'In your notes':'Added by Claude, check it')+'</span></div>';
 if(i.f)h+='<div class="n">'+esc(i.f)+'</div>';
 if(names.length)h+='<div class="n"><b>'+(i.k==='cb'?'Borders':'Countries')+':</b> '+esc(names.join(', '))+'</div>';
 else if(i.k==='cb')h+='<div class="n"><b>Borders:</b> none by land (island country)</div>';
-$('fc').innerHTML=h;gp.selectAll('.rg').remove();g.append('circle').attr('class','rg').attr('r',10).style('fill','none').style('stroke','var(--text)').style('stroke-width','1.5px')}
-function pins(){gp.selectAll('*').remove();regItems().filter(i=>on.has(i.k)).forEach(i=>{const p=pr([i.x,i.y]);if(!p||p[0]<3||p[0]>W-3||p[1]<3||p[1]>HH-3)return;const s=SH[i.k],g=gp.append('g').attr('transform','translate('+p[0]+','+p[1]+')').attr('role','button').attr('aria-label',i.n).style('cursor','pointer');
-g.append('path').attr('d',PD[s[0]]).style('fill','var(--c-'+s[1]+')').style('stroke','var(--card)').style('stroke-width','1.2px');g.append('circle').attr('r',11).style('fill','transparent');if(lab)tx(g,8,4,i.n);
-g.on('click',()=>{const t=Date.now();if(lastTap===i&&t-lt<400){i.gone=true;gone.push(i);LS.set(GK,gone.map(z=>z.id));lastTap=null;lt=0;gh.selectAll('*').remove();note('Hidden: '+i.n+'. Tap Undo to bring it back.');upd();chips();pins()}else{lastTap=i;lt=t;show(i,g)}})})}
+$('fc').innerHTML=h;layNow()}
+function tap(i){const t=Date.now();if(lastTap===i&&t-lt<400){i.gone=true;gone.push(i);LS.set(GK,gone.map(z=>z.id));lastTap=null;lt=0;selId=null;gh.selectAll('*').remove();HLL=[];note('Hidden: '+i.n+'. Tap Undo to bring it back.');upd();chips();layNow()}else{lastTap=i;lt=t;show(i)}}
+function lay(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;layNow()})}
+function layNow(){if(!gp||!T)return;gp.selectAll('*').remove();const k=T.k,occ=[],vis=[];
+regItems().filter(i=>on.has(i.k)).forEach(i=>{const p=pr([i.x,i.y]);if(!p)return;const sx=T.applyX(p[0]),sy=T.applyY(p[1]);if(sx<3||sx>W-3||sy<3||sy>HH-3)return;vis.push({i,sx,sy})});
+vis.forEach(o=>{const s=SH[o.i.k],g=gp.append('g').attr('transform','translate('+o.sx+','+o.sy+')').attr('role','button').attr('aria-label',o.i.n).style('cursor','pointer');
+g.append('path').attr('d',PD[s[0]]).style('fill','var(--c-'+s[1]+')').style('stroke','var(--card)').style('stroke-width','1.2px');
+if(o.i.id===selId)g.append('circle').attr('r',10).style('fill','none').style('stroke','var(--text)').style('stroke-width','1.5px');
+g.append('circle').attr('r',11).style('fill','transparent');g.on('click',()=>tap(o.i));occ.push([o.sx-7,o.sy-7,o.sx+7,o.sy+7])});
+/* names of the countries around a tapped place are always shown; they are the answer */
+HLL.forEach(e=>{if(e.a*k*k<30)return;const x=T.applyX(e.x),y=T.applyY(e.y),w=tw(e.n),b=[x-w/2,y-7,x+w/2,y+7];if(!overlaps(b,occ)){occ.push(b);tx(gp,x,y+4,e.n,{a:'middle'})}});
+if(lab){
+vis.slice().sort((a,b)=>(b.i.id===selId)-(a.i.id===selId)||(b.i.s-a.i.s)).forEach(o=>{const w=tw(o.i.n),q=fit(o.sx,o.sy,w,13,occ);
+if(q){occ.push([q[0],q[1],q[0]+w,q[1]+13]);tx(gp,q[3],q[1]+10,o.i.n,{a:q[2]})}
+else if(o.i.id===selId){tx(gp,Math.min(Math.max(2,o.sx+8),W-2-w),Math.min(Math.max(12,o.sy+4),HH-4),o.i.n,{a:'start'})}});
+if(rg==='IN'&&mode==='po')SL.forEach(s=>{if(s.a*k*k<650)return;const x=T.applyX(s.x),y=T.applyY(s.y),w=tw(s.name),b=[x-w/2,y-7,x+w/2,y+7];if(!overlaps(b,occ)){occ.push(b);tx(gp,x,y+4,s.name,{a:'middle',c:'var(--muted)'})}})}}
 function chips(){const av=new Set(regItems().map(i=>i.k));const keep=[...on].filter(k=>av.has(k));on=new Set(keep.length?keep:['mt','rv'].filter(k=>av.has(k)));$('ly').innerHTML='';
-Object.keys(LN).filter(k=>av.has(k)).forEach(k=>{const b=document.createElement('button');b.className=on.has(k)?'on':'';const s=SH[k];b.innerHTML='<i class="dot" style="background:var(--c-'+s[1]+');clip-path:'+CP[s[0]]+';border-radius:'+(s[0]==='cir'?'50%':'0')+'"></i>'+LN[k];b.onclick=()=>{on.has(k)?on.delete(k):on.add(k);b.className=on.has(k)?'on':'';saveUI();pins()};$('ly').appendChild(b)})}
+Object.keys(LN).filter(k=>av.has(k)).forEach(k=>{const b=document.createElement('button');b.className=on.has(k)?'on':'';const s=SH[k];b.innerHTML='<i class="dot" style="background:var(--c-'+s[1]+');clip-path:'+CP[s[0]]+';border-radius:'+(s[0]==='cir'?'50%':'0')+'"></i>'+LN[k];b.onclick=()=>{on.has(k)?on.delete(k):on.add(k);b.className=on.has(k)?'on':'';saveUI();layNow()};$('ly').appendChild(b)})}
 /* ---- drawing ---- */
 async function render(){const ph=mode==='ph';if(ph)await loadPh();if(rg==='IN'&&!ph)await stateShapes();
 const b=REG[rg][1],geo={type:'MultiPoint',coordinates:[[b[0],b[1]],[b[2],b[3]]]};
 pr=d3.geoMercator().fitWidth(W-12,geo);const bb=d3.geoPath(pr).bounds(geo),t=pr.translate();pr.translate([t[0]+6,t[1]+6]);HH=Math.ceil(bb[1][1])+12;pa=d3.geoPath(pr);
-const mp=$('mp');mp.innerHTML='';const svg=d3.select(mp).append('svg').attr('viewBox','0 0 '+W+' '+HH).attr('role','img').attr('aria-label','Map with selectable layers');
-svg.append('rect').attr('width',W).attr('height',HH).style('fill',ph?'var(--sea)':'var(--card)');
-if(ph){svg.append('path').datum(topojson.feature(CW,CW.objects.land)).attr('d',pa).style('fill','var(--land)').style('stroke','var(--line)').style('stroke-width','0.5px');
-if(PH.rf.length)svg.append('g').selectAll('path').data(PH.rf).join('path').attr('d',pa).style('fill','var(--c-warn)').style('fill-opacity',0.35);
-if(PH.lk)svg.append('g').selectAll('path').data(PH.lk.features).join('path').attr('d',pa).style('fill','var(--wtr)').style('stroke','var(--c-acc)').style('stroke-width','0.5px');
-if(PH.rv)svg.append('g').selectAll('path').data(PH.rv.features).join('path').attr('d',pa).style('fill','none').style('stroke','var(--c-acc)').style('stroke-width',d=>Math.max(0.6,1.8-0.25*(+d.properties.scalerank||6))+'px').style('stroke-linecap','round')}
-else if(rg!=='IN'){const o=CW.objects.countries;svg.append('path').datum(topojson.feature(CW,o)).attr('d',pa).style('fill','var(--land)');svg.append('path').datum(topojson.mesh(CW,o,(a,c)=>a!==c)).attr('d',pa).style('fill','none').style('stroke','var(--line)').style('stroke-width','0.5px')}
+const mp=$('mp');mp.innerHTML='';const svg=SV=d3.select(mp).append('svg').attr('viewBox','0 0 '+W+' '+HH).attr('role','img').attr('aria-label','Map with selectable layers');
+gz=svg.append('g').attr('class','gz');
+gz.append('rect').attr('width',W).attr('height',HH).style('fill',ph?'var(--sea)':'var(--card)');
+if(ph){gz.append('path').datum(topojson.feature(CW,CW.objects.land)).attr('d',pa).style('fill','var(--land)').style('stroke','var(--line)').style('stroke-width','0.5px');
+if(PH.rf.length)gz.append('g').selectAll('path').data(PH.rf).join('path').attr('d',pa).style('fill','var(--c-warn)').style('fill-opacity',0.35);
+if(PH.lk)gz.append('g').selectAll('path').data(PH.lk.features).join('path').attr('d',pa).style('fill','var(--wtr)').style('stroke','var(--c-acc)').style('stroke-width','0.5px');
+if(PH.rv)gz.append('g').selectAll('path').data(PH.rv.features).join('path').attr('d',pa).style('fill','none').style('stroke','var(--c-acc)').style('stroke-width',d=>Math.max(0.6,1.8-0.25*(+d.properties.scalerank||6))+'px').style('stroke-linecap','round')}
+else if(rg!=='IN'){const o=CW.objects.countries;gz.append('path').datum(topojson.feature(CW,o)).attr('d',pa).style('fill','var(--land)');gz.append('path').datum(topojson.mesh(CW,o,(a,c)=>a!==c)).attr('d',pa).style('fill','none').style('stroke','var(--line)').style('stroke-width','0.5px')}
+SL=[];
 if(rg==='IN'){const o=IND.objects[Object.keys(IND.objects)[0]];
-if(!ph){svg.append('path').datum(topojson.feature(IND,o)).attr('d',pa).style('fill','var(--land)');
-svg.append('g').selectAll('path').data(SS).join('path').attr('d',d=>pa(d.geo)).style('fill','none').style('stroke','var(--line)').style('stroke-width','0.7px').style('stroke-linejoin','round')}
-svg.append('path').datum(topojson.mesh(IND,o,(a,c)=>a===c)).attr('d',pa).style('fill','none').style('stroke','var(--text)').style('stroke-width','1.1px')}
-gh=svg.append('g');
-if(rg==='IN'&&!ph&&lab){const gs=svg.append('g');SS.forEach(s=>{const ar=pa.area(s.geo);if(ar>650){const c=pa.centroid(s.geo);if(isFinite(c[0]))tx(gs,c[0],c[1],s.name,{a:'middle',c:'var(--muted)'})}})}
-gp=svg.append('g');pins()}
+if(!ph){gz.append('path').datum(topojson.feature(IND,o)).attr('d',pa).style('fill','var(--land)');
+gz.append('g').selectAll('path').data(SS).join('path').attr('d',d=>pa(d.geo)).style('fill','none').style('stroke','var(--line)').style('stroke-width','0.7px').style('stroke-linejoin','round');
+SS.forEach(s=>{const c=pa.centroid(s.geo);if(isFinite(c[0]))SL.push({name:s.name,x:c[0],y:c[1],a:pa.area(s.geo)})})}
+gz.append('path').datum(topojson.mesh(IND,o,(a,c)=>a===c)).attr('d',pa).style('fill','none').style('stroke','var(--text)').style('stroke-width','1.1px')}
+gh=gz.append('g');gp=svg.append('g');
+T=d3.zoomIdentity;selId=null;HLL=[];
+zoomB=d3.zoom().scaleExtent([1,14]).extent([[0,0],[W,HH]]).translateExtent([[0,0],[W,HH]]).on('zoom',e=>{T=e.transform;gz.attr('transform',T.toString());lay()});
+svg.call(zoomB).on('dblclick.zoom',null);
+layNow()}
 function markReg(){[...$('cr').children].forEach(c=>c.className=c.dataset.k===rg?'on':'');$('t1').className=top==='I'?'on':'';$('t2').className=top==='W'?'on':'';$('cr').style.display=top==='W'?'flex':'none';$('bd').textContent=REG[rg][0];$('bp').className=mode==='po'?'on':'';$('bh').className=mode==='ph'?'on':'';$('bl').className=lab?'on':''}
 async function go(){markReg();chips();upd();saveUI();await render()}
 function ui(){Object.keys(REG).filter(k=>k!=='IN').forEach(k=>{const b=document.createElement('button');b.textContent=REG[k][0];b.dataset.k=k;b.onclick=()=>{rg=wr=k;note('');go()};$('cr').appendChild(b)});
@@ -136,8 +163,11 @@ $('t1').onclick=()=>{top='I';rg='IN';note('');go()};
 $('t2').onclick=()=>{top='W';rg=wr;note('');go()};
 $('bp').onclick=()=>{mode='po';go()};
 $('bh').onclick=async()=>{$('bh').textContent='Loading…';mode='ph';await go();$('bh').textContent='Physical'};
-$('bl').onclick=()=>{lab=!lab;saveUI();$('bl').className=lab?'on':'';render()};
-$('un').onclick=()=>{const i=gone.pop();if(!i)return;i.gone=false;LS.set(GK,gone.map(z=>z.id));note('Restored: '+i.n+'.');upd();chips();pins()};
+$('bl').onclick=()=>{lab=!lab;saveUI();$('bl').className=lab?'on':'';layNow()};
+$('zi').onclick=()=>{if(SV)SV.transition().duration(180).call(zoomB.scaleBy,1.7)};
+$('zo').onclick=()=>{if(SV)SV.transition().duration(180).call(zoomB.scaleBy,1/1.7)};
+$('zr').onclick=()=>{if(SV)SV.transition().duration(180).call(zoomB.transform,d3.zoomIdentity)};
+$('un').onclick=()=>{const i=gone.pop();if(!i)return;i.gone=false;LS.set(GK,gone.map(z=>z.id));note('Restored: '+i.n+'.');upd();chips();layNow()};
 $('x').onclick=()=>{try{if(window.parent&&window.parent!==window){window.parent.postMessage({gcMap:'close'},location.origin);return}}catch(e){}location.href='./'}}
 function countries(){const o=CW.objects.countries;CF=topojson.feature(CW,o).features;CN=CF.map(f=>f.properties.name);CF.forEach((f,i)=>{CIDX[f.properties.name]=i});NB=topojson.neighbors(o.geometries)}
 (async()=>{
