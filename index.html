@@ -132,6 +132,11 @@ button:disabled{opacity:0.4;}
 .mgrid .mk{flex:none;font-weight:700;}
 .mgrid .mt{min-width:0;overflow-wrap:anywhere;}
 .mgrid .mh{font-size:.88em;color:var(--muted);font-weight:700;padding-bottom:3px;border-bottom:1px solid var(--border);margin-bottom:2px;}
+/* Tables inside questions and explanations (rows written as | a | b | c |) */
+.qtw{overflow-x:auto;max-width:100%;margin:8px 0;white-space:normal;-webkit-overflow-scrolling:touch;}
+.qtbl{border-collapse:collapse;font-size:.86em;font-weight:500;line-height:1.4;min-width:min(100%,280px);}
+.qtbl th,.qtbl td{border:1px solid var(--border);padding:5px 8px;text-align:left;vertical-align:top;overflow-wrap:normal;word-break:normal;hyphens:manual;}
+.qtbl th{background:var(--ink-bg,rgba(127,127,127,.12));font-weight:700;}
 .qhead{font-size:14.5px;font-weight:600;margin-bottom:4px;white-space:pre-wrap;}
 .srctag{color:var(--accent);font-size:12px;font-weight:600;margin-bottom:8px;}
 .expl{border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:8px 11px;margin:10px 0 4px;font-size:13.5px;line-height:1.55;background:var(--ink-bg,transparent);white-space:pre-line;overflow-wrap:anywhere;}
@@ -208,6 +213,9 @@ button:disabled{opacity:0.4;}
 .filter-subj input[type=checkbox]{width:18px;height:18px;flex-shrink:0;accent-color:var(--ink);}
 .filter-subj .sname{flex:1;font-weight:600;font-size:13.5px;cursor:pointer;}
 .filter-expand{background:none;border:none;color:var(--muted);font-size:13px;padding:4px 6px;cursor:pointer;}
+.pyq-sub{padding:4px 12px;margin:0 0 8px;} .pyq-h{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;padding:10px 0;color:var(--text);font-size:14.5px;font-weight:700;text-align:left;}
+.pyq-h .pyq-t{flex:1;min-width:0;} .pyq-h .pyq-tot{color:var(--muted);font-weight:700;} .pyq-h .chev{color:var(--muted);font-size:16px;}
+.pyq-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border);} .pyq-row .pyq-t{flex:1;min-width:0;font-size:13.5px;overflow-wrap:anywhere;} .pyq-row .num-input{width:76px;flex:none;text-align:center;}
 .pyqn{width:44px;text-align:right;font-size:12.5px;color:var(--muted);flex:none;} .pyqn.y{width:48px;color:var(--text);font-weight:700;}
 .filter-topic{display:flex;align-items:center;gap:8px;padding:6px 0 6px 26px;font-size:13px;}
 .filter-topic input[type=checkbox]{width:16px;height:16px;flex-shrink:0;accent-color:var(--ink);}
@@ -1017,6 +1025,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
       </div>
       <button class="lrow" onclick="pfOpen('appearance')"><span>Appearance<small id="pfThemeSub"></small></span><span class="chev">›</span></button>
       <div class="grp-h">Questions and help</div>
+      <button class="lrow" onclick="pfOpen('pyq')"><span>Previous year questions<small id="pfPyqSub"></small></span><span class="chev">&#8250;</span></button>
       <button class="lrow" onclick="dupOpen()"><span>Remove duplicate questions</span><span class="chev">&#8250;</span></button>
       <button class="lrow" onclick="showInfo('starttest')"><span>How Test Maker works</span><span class="chev">›</span></button>
       <button class="lrow danger" style="margin-top:30px;" onclick="deleteAllFromSettings()">Delete all my questions</button>
@@ -1024,6 +1033,12 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
     <div id="pfSub-appearance" style="display:none;">
       <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>Appearance</h2></div>
       <div class="seg"><button id="thm-light" onclick="setThemePref('light')">☀️ Light</button><button id="thm-auto" onclick="setThemePref('auto')">Auto</button><button id="thm-dark" onclick="setThemePref('dark')">🌙 Dark</button></div>
+    </div>
+    <div id="pfSub-pyq" style="display:none;">
+      <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>Previous year questions</h2></div>
+      <p class="muted" style="margin:4px 4px 10px;font-size:12.5px;">How many questions were asked from each topic in the past 10 years (<span id="pyqYears"></span>). Type a number; an empty box uses the count found in your own questions.</p>
+      <div id="pyqList"></div>
+      <button class="lrow danger" id="pyqClear" style="margin-top:14px;display:none;" onclick="pyqClearAll()">Clear my numbers</button>
     </div>
     <div id="pfSub-revision" style="display:none;">
       <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>Revision method</h2></div>
@@ -3495,6 +3510,54 @@ function pdfDropSlanted(items){
   if(!sl || sl>tot*0.25) return items;
   return items.filter((it,k)=>!flag[k]);
 }
+/* ---------- Tables in PDFs (build index-41) ----------
+   While a page is read, every line also remembers its cells: pieces of text separated by a clearly wide gap (more than 1.2 times the font size; a normal
+   word space is about a quarter of that). Two or more consecutive lines with the same number of cells (2 to 8) whose columns sit under each other are a
+   table. The line text l.t is NEVER changed (heading detection, repeated-line removal and everything else read exactly what they read before). A table row
+   only gets l.tb = "| cell | cell |", and a wrapped second line of a cell is folded into its row (l.tbx = true, left out when the text is joined).
+   Rows that start an option "(a) .. (b) .." and match-the-following rows "A. ..  1. .." are never table rows: they keep their own layouts. */
+function pdfCellAdd(cur, it, x, gap, fs){
+  const t=it.str.trim(); if(!t) return;
+  const cs=cur.cells, last=cs[cs.length-1], sp=/\s$/.test(cur.t) || /^\s/.test(it.str) || gap>fs*0.1;
+  if(!last || cur.brk || gap>fs*1.2){ cs.push({x:x, e:x+(it.width||0), t:t}); cur.brk=false; }
+  else { last.t+=(sp?' ':'')+t; last.e=x+(it.width||0); }
+}
+function pdfMarkTables(lines){
+  try{
+    const MK=/^\(?[a-eA-E]\)/, LET=/^[A-Za-z]\.\s/, NUM=/^(?:\d{1,2}|[ivxIVX]{1,4})[.)]\s/;
+    const KEYC=/^(?:\d{1,3}|\(?[A-Ea-e*]\)?|\d{1,3}\s*\(?[A-Ea-e*]\)?|Q\.?\s*(?:No\.?)?|Que\.?\s*No\.?|Ans(?:wer)?\.?|Key|Sl\.?\s*No\.?|Qs?\.?\s*No\.?)$/i;
+    const ok=l=>{ const c=l.cells; if(!c || c.length<2 || c.length>8 || l.edge || l.rot) return false;
+      if(c.some(z=>MK.test(z.t))) return false;
+      if(c.every(z=>KEYC.test(z.t))) return false;   // an answer grid (\"1 B   31 A\" / \"Q. No.  Ans.\") is read by keyTables, never turned into a table
+      if(LET.test(c[0].t) && NUM.test(c[1].t)) return false;
+      return true; };
+    const ov=(a,b,fs)=>Math.min(a.e,b.e)-Math.max(a.x,b.x)>0 || Math.abs(a.x-b.x)<=fs*1.5;
+    const fsOf=l=>l.size||10, clean=t=>String(t).replace(/\|/g,'/').replace(/\s+/g,' ').trim();
+    for(let i=0;i<lines.length;i++){
+      if(!ok(lines[i])) continue;
+      const rows=[{l:lines[i], c:lines[i].cells.map(z=>({x:z.x,e:z.e,t:clean(z.t)}))}], n=lines[i].cells.length, cont=[]; let j=i+1;
+      while(j<lines.length){
+        const nx=lines[j], prev=rows[rows.length-1], fs=fsOf(prev.l), dy=prev.l.y-nx.y;
+        if(ok(nx) && nx.cells.length===n && dy>0 && dy<=fs*3 && nx.cells.every((z,k)=>ov(prev.c[k],z,fs))){ rows.push({l:nx, c:nx.cells.map(z=>({x:z.x,e:z.e,t:clean(z.t)}))}); j++; continue; }
+        if(nx.cells && nx.cells.length>=1 && nx.cells.length<n && !nx.edge && !nx.rot && dy>0 && dy<=fs*2.2 && !MK.test(nx.cells[0].t) && !NUM.test(nx.cells[0].t) && !/[?:]$/.test(nx.cells[nx.cells.length-1].t)){
+          // a wrapped second line of a cell starts at its column's left edge and is no wider than that cell; a question line printed under the table is wider
+          const at=nx.cells.map(z=>prev.c.findIndex(q=>Math.abs(q.x-z.x)<=fs && z.e<=q.e+fs*0.5));
+          if(at.every(k=>k>=0)){
+            nx.cells.forEach((z,m)=>{ const q=prev.c[at[m]]; q.t=(q.t+' '+clean(z.t)).trim(); });
+            cont.push(nx); j++; continue; }
+        }
+        break;
+      }
+      if(rows.length>=3){   // a header and at least two rows: shorter runs are far more often layout than tables
+        rows.forEach(r=>{ r.l.tb='| '+r.c.map(z=>z.t).join(' | ')+' |'; });
+        cont.forEach(l=>{ l.tbx=true; });
+        i=j-1;
+      }
+    }
+  }catch(e){ /* tables are a refinement: never let one stop a PDF from loading */ }
+}
+/* the text of a line when pages are joined: a table row is written with pipes, the folded-in second line of a cell is left out */
+function pdfLineOut(pg){ return pg.filter(l=>!l.tbx).map(l=>(l.tb!==undefined?l.tb:l.t)); }
 async function pdfBuildPages(pdf, startP, endP, setStatus){
   const pages=[];
   for(let p=startP; p<=endP; p++){
@@ -3513,15 +3576,17 @@ async function pdfBuildPages(pdf, startP, endP, setStatus){
       const y=it.transform[5], x=it.transform[4];
       if(cur && lastY!==null && Math.abs(y-lastY)<=2){
         if(!it.str) return;                                   // empty fragment: nothing to add
-        if(!it.str.trim()){ if(!/\s$/.test(cur.t)) cur.t+=' '; lastEnd=x+(it.width||0); return; }   // explicit space fragment
+        if(!it.str.trim()){ if(!/\s$/.test(cur.t)) cur.t+=' '; if((it.width||0)>(Math.abs(it.transform[0])||it.height||10)*1.2) cur.brk=true; lastEnd=x+(it.width||0); return; }   // explicit space fragment (a very wide one is a column gap)
         note(it);
         const fs=Math.abs(it.transform[0])||it.height||10, gap=x-lastEnd;
+        pdfCellAdd(cur, it, x, gap, fs);
         if(/\s$/.test(cur.t) || /^\s/.test(it.str) || gap>fs*0.1) cur.t+=(/\s$/.test(cur.t)||/^\s/.test(it.str)?'':' ')+it.str;
         else cur.t+=it.str;                                   // touching/overlapping fragments = same word
-      } else { cur={t:it.str, y, x, sz:{}, rot:false}; lines.push(cur); if(it.str.trim()) note(it); }
+      } else { cur={t:it.str, y, x, sz:{}, rot:false, cells:[], brk:false}; lines.push(cur); if(it.str.trim()){ note(it); cur.cells.push({x:x, e:x+(it.width||0), t:it.str.trim()}); } }
       lastY=y; lastEnd=x+(it.width||0);
     });
     lines.forEach(l=>{ l.edge = l.y > v[1]+H*0.92 || l.y < v[1]+H*0.08; let best=0, bc=-1; for(const k in l.sz) if(l.sz[k]>bc){ bc=l.sz[k]; best=+k; } l.size=best; });
+    pdfMarkTables(lines);
     pages.push(lines);
   }
   return pages;
@@ -4171,7 +4236,7 @@ function learnNoteText(r){
 }
 async function pdfPagesToText(pdf, startP, endP, setStatus){
   const pages=pdfDropRunning(await pdfBuildPages(pdf, startP, endP, setStatus));
-  return pages.map(pg=>pg.map(l=>l.t).join('\n')).join('\n\n');
+  return pages.map(pg=>pdfLineOut(pg).join('\n')).join('\n\n');
 }
 /* ---------- Heading detection (multi-topic import) ----------
    A heading is a short, upright, mostly-letters line printed clearly BIGGER than the body text of the chosen pages (>= 1.3x the
@@ -4231,7 +4296,7 @@ function pdfSegmentPages(pages){
         if(cur.kind==='chapter' && cur.page===pi-1 && cur.title.toLowerCase().replace(/[^a-z0-9]/g,'')===t.toLowerCase().replace(/[^a-z0-9]/g,'')){ return; }   // the same chapter title printed again on the very next page: the chapter goes on, it does not start again
         flush(); cur={title:t,subject,lines:[],kind:'chapter',page:pi,pgi:pi,h0:t}; parent=t; lastHead=true; return;
       }
-      lastHead=false; romanOnly=false; cur.lines.push(l.t);
+      lastHead=false; romanOnly=false; if(!l.tbx) cur.lines.push(l.tb!==undefined?l.tb:l.t);
     });
   });
   flush();
@@ -4389,7 +4454,7 @@ async function repairSplitWords(){
    it joins soft line breaks into spaces and keeps a break only where the text is really structured -- blank lines,
    numbered/lettered/roman list items, bullets, match-the-following rows, Assertion/Reason/Statement/Codes lines, and
    a line that follows one ending in ":" or "?". */
-const REFLOW_KEEP=/^(?:\(?(?:[ivxIVX]{1,4}|[a-eA-E]|\d{1,2})[.)]\s|\((?:[ivxIVX]{1,4}|\d{1,2})\)|[A-Z]\.\s|[\u2022\u25CF\u25AA\-\u2013]\s|(?:Assertion|Reason|Statement|Codes?|Select|Choose|Consider|Match|List|Column|Read|Which|How many|Identify|Arrange|In (?:the )?(?:context|light|view)|In respect|With (?:reference|regard)|On the basis|Based on|Given below|Of the (?:above|statements?)|Using the|Use the|What)\b)/;
+const REFLOW_KEEP=/^(?:\||\(?(?:[ivxIVX]{1,4}|[a-eA-E]|\d{1,2})[.)]\s|\((?:[ivxIVX]{1,4}|\d{1,2})\)|[A-Z]\.\s|[\u2022\u25CF\u25AA\-\u2013]\s|(?:Assertion|Reason|Statement|Codes?|Select|Choose|Consider|Match|List|Column|Read|Which|How many|Identify|Arrange|In (?:the )?(?:context|light|view)|In respect|With (?:reference|regard)|On the basis|Based on|Given below|Of the (?:above|statements?)|Using the|Use the|What)\b)/;
 const AR_LEADIN=/^(?:Assertion|Statement)\s*\(?[A-Za-z]?\)?\s+and\s+(?:the\s+)?(?:other|another)\b/i;
 function reflowQ(t){
   return String(t==null?'':t).split(/\n{2,}/).map(par=>{
@@ -4397,7 +4462,7 @@ function reflowQ(t){
     par.split('\n').forEach(raw=>{
       const line=raw.trim(); if(!line) return;
       const prev=out.length?out[out.length-1]:null;
-      if(prev===null || (REFLOW_KEEP.test(line) && !AR_LEADIN.test(line)) || /[:?]$/.test(prev) || /\s{3,}/.test(line) || /\s{3,}/.test(prev)) out.push(line);
+      if(prev===null || (REFLOW_KEEP.test(line) && !AR_LEADIN.test(line)) || prev.charAt(0)==='|' || /[:?]$/.test(prev) || /\s{3,}/.test(line) || /\s{3,}/.test(prev)) out.push(line);
       else out[out.length-1]=prev+' '+line;
     });
     return out.join('\n');
@@ -4411,6 +4476,28 @@ function reflowQ(t){
    returned exactly as reflowQ() gives it. */
 const MROW_RE=/^([A-Za-z])\.\s*(.+?)\s{3,}(\d{1,2}|[ivxIVX]{1,4})\.\s*(.+)$/;
 const MHEAD_RE=/^(.*?)[\s\-\u2013:]*\b((?:List|Schedule|Column|Group|Set)[\s\-\u2013.]*(?:I|1|A))\s+((?:List|Schedule|Column|Group|Set)[\s\-\u2013.]*(?:II|2|B))\s*$/i;
+/* ===== Tables (build index-41) =====
+   A table is written as pipe rows, one row per line:  | Column I | Column II |   (the first row is the header; a row like |---|---| is optional and ignored).
+   The PDF reader writes detected tables this way, the AI prompt asks for it, and it can be typed by hand when editing a question.
+   Questions, explanations, flagged review and duel review all show it as a real table. */
+const TBL_ROW=/^\s*\|.*\|\s*$/, TBL_SEP=/^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+function tblIsRow(l){ return TBL_ROW.test(l) && !/^\s*\|\s*\|?\s*$/.test(l); }
+function tblCells(l){ let t=String(l).trim(); t=t.replace(/^\|/,'').replace(/\|$/,''); return t.split('|').map(c=>c.trim()); }
+function tblHtml(rows){
+  const body=rows.filter(r=>!TBL_SEP.test(r.join('|'))); if(!body.length) return '';
+  const n=Math.max.apply(null,body.map(r=>r.length)), cell=(tag,t)=>'<'+tag+'>'+escH(t||'')+'</'+tag+'>';
+  const row=(r,tag)=>{ let h=''; for(let i=0;i<n;i++) h+=cell(tag,r[i]); return '<tr>'+h+'</tr>'; };
+  return '<div class="qtw"><table class="qtbl"><thead>'+row(body[0],'th')+'</thead><tbody>'+body.slice(1).map(r=>row(r,'td')).join('')+'</tbody></table></div>';
+}
+/* Plain text (an explanation) with table rows shown as tables; text without any table row comes out exactly as escH() gave it. */
+function tblText(text){
+  const t=String(text==null?'':text); if(t.indexOf('|')<0) return escH(t);
+  const L=t.split('\n'); if(!L.some(tblIsRow)) return escH(t);
+  let out='', txt=[], rows=null;
+  const flushT=()=>{ if(txt.length){ out+=escH(txt.join('\n')); txt=[]; } }, flushR=()=>{ if(rows){ out+=tblHtml(rows); rows=null; } };
+  L.forEach(l=>{ if(tblIsRow(l)){ flushT(); (rows=rows||[]).push(tblCells(l)); } else { flushR(); txt.push(l); } });
+  flushT(); flushR(); return out;
+}
 function qHtml(text, prefix){
   try{ return qHtmlCore(text, prefix); }
   catch(e){ logIssue('render-question', errBrief(e), String(e&&e.message).slice(0,60)); return (prefix||'')+escH(String(text==null?'':text)); }   // a layout bug must never hide a question
@@ -4418,12 +4505,13 @@ function qHtml(text, prefix){
 function qHtmlCore(text, prefix){
   prefix=prefix||'';
   if(/Assertion\s*\(A\)\s*:/i.test(text)) text=String(text).replace(/([.?!;])[ \t]+(Reason\s*\(R\)\s*:)/g,'$1\n$2');   // "Assertion (A): ... Reason (R): ..." run together: Reason goes on its own line
-  const L=reflowQ(text).split('\n'), segs=[]; let txt=null, grid=null;
-  const endGrid=()=>{ grid=null; }, addTxt=l=>{ if(!txt){ txt={t:'txt',lines:[]}; segs.push(txt); } txt.lines.push(escH(l)); };
+  const L=reflowQ(text).split('\n'), segs=[]; let txt=null, grid=null, tbl=null;
+  const endGrid=()=>{ grid=null; }, addTxt=l=>{ tbl=null; if(!txt){ txt={t:'txt',lines:[]}; segs.push(txt); } txt.lines.push(escH(l)); };
   const cell=(mk,t)=>'<div class="mc"><span class="mk">'+escH(mk)+'</span><span class="mt">'+escH(t)+'</span></div>';
   let any=false;
   for(let i=0;i<L.length;i++){
     let line=L[i], m=line.match(MROW_RE);
+    if(tblIsRow(line)){ endGrid(); txt=null; if(!tbl){ tbl={t:'tbl',rows:[]}; segs.push(tbl); } tbl.rows.push(tblCells(line)); any=true; continue; }
     if(!m){
       const h=line.match(MHEAD_RE), nx=L[i+1]||'';
       if(h && MROW_RE.test(nx)){
@@ -4433,7 +4521,7 @@ function qHtmlCore(text, prefix){
       }
     }
     if(m){
-      txt=null; if(!grid){ grid={t:'grid',cells:[]}; segs.push(grid); }
+      txt=null; tbl=null; if(!grid){ grid={t:'grid',cells:[]}; segs.push(grid); }
       grid.cells.push(cell(m[1]+'.',m[2].trim()), cell(m[3]+'.',m[4].trim())); grid.last=m[4].trim(); grid.mk=m[3]+'.'; any=true; continue;
     }
     if(grid && line.trim() && !REFLOW_KEEP.test(line) && !/^[A-E](?:\s+[A-E]){2,}\s*$/.test(line.trim()) && line.length<=80 && !/[:?]$/.test(line.trim()) && grid.last!==undefined){
@@ -4443,7 +4531,7 @@ function qHtmlCore(text, prefix){
   }
   if(!any) return prefix+escH(reflowQ(text));
   if(segs[0].t==='txt') segs[0].lines[0]=prefix+segs[0].lines[0]; else segs.unshift({t:'txt',lines:[prefix]});
-  return segs.map(g=>g.t==='grid'?'<div class="mgrid">'+g.cells.join('')+'</div>':'<div>'+g.lines.join('\n')+'</div>').join('');
+  return segs.map(g=>g.t==='grid'?'<div class="mgrid">'+g.cells.join('')+'</div>':(g.t==='tbl'?tblHtml(g.rows):'<div>'+g.lines.join('\n')+'</div>')).join('');
 }
 /* Finds the option run a,b,c,(d,e) in ANY marker style: "(a)", "a)", "A." (line start) or "(A)". The LAST complete run wins,
    so a "match the following" list (A. B. C. D.) before "a) b) c) d)" options is left in the question text. */
@@ -4521,7 +4609,8 @@ function reflowExpl(lines){
   let t='';
   lines.forEach(l=>{
     if(!t){ t=l; return; }
-    if(/[A-Za-z]-$/.test(t) && /^[a-z]/.test(l)) t=t.slice(0,-1)+l;
+    if(l.charAt(0)==='|' || t.slice(t.lastIndexOf('\n')+1).charAt(0)==='|') t+='\n'+l;   // table rows (| a | b |) keep their own lines
+    else if(/[A-Za-z]-$/.test(t) && /^[a-z]/.test(l)) t=t.slice(0,-1)+l;
     else if(EX_BRK.test(l) || (EX_SENT.test(l) && /[.!?:]$/.test(t)) || /(?:^|\n)(?:Key Concept|Fact Box:?|Page Reference:?)$/.test(t)) t+='\n'+l;   // a heading line such as "Key Concept" keeps its paragraph on the next line
     else t+=' '+l;
   });
@@ -5024,7 +5113,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-40';
+const APP_BUILD = 'index-41';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -5707,7 +5796,7 @@ RULES:
 5a. Explanations: give an Explanation line for EVERY question that has one printed, copied as one paragraph. If the paper says something like "See the explanation of above question", copy the full text of that earlier explanation instead of the sentence.
 6. If the paper is bilingual (English and Hindi), output the English version only.
 7. Skip headers, footers, watermarks, page numbers, instructions, advertisements and social-media handles.
-8. If a question depends on a figure, table or map, describe it briefly in square brackets, e.g. [Figure: ...], and write tables as plain text rows.
+8. If a question depends on a figure or map, describe it briefly in square brackets, e.g. [Figure: ...]. Write every TABLE as pipe rows, one row per line, header row first, placed in the question text before the options, e.g.\n| Column I | Column II |\n| A. Aihole | 1. Karnataka |\nDo not describe a table in words and do not turn it into a list.
 9. Put your whole answer in ONE plain-text code block so I can copy it with one tap. No greeting, no comments outside the block.
 10. If the paper has more than 30 questions, give the first 30, then stop. When I reply "continue", carry on from the next question number in a new code block in the same format.
 
@@ -7297,7 +7386,7 @@ async function pyqBookUpload(ev){
   try{
     st.textContent='Loading PDF engine\u2026'; const lib=await ensurePdfJs(); const buf=await file.arrayBuffer();
     const pdf=await lib.getDocument({data:buf, verbosity:0}).promise, pages=[];
-    for(let s=1;s<=pdf.numPages;s+=20){ const e=Math.min(pdf.numPages,s+19); const part=await pdfBuildPages(pdf,s,e,m=>{ st.textContent=m; }); part.forEach(pl=>pages.push(pl.map(l=>l.t))); }
+    for(let s=1;s<=pdf.numPages;s+=20){ const e=Math.min(pdf.numPages,s+19); const part=await pdfBuildPages(pdf,s,e,m=>{ st.textContent=m; }); part.forEach(pl=>pages.push(pdfLineOut(pl))); }
     const res=pbParse(pages,m=>{ st.textContent=m; }); pbParsed=res;
     const subs={}; res.items.forEach(q=>{ subs[q.subject]=(subs[q.subject]||0)+1; });
     if(!res.items.length){ st.textContent='No questions found. This reader is made for the PW OnlyIAS PYQ book.'; return; }
@@ -7498,6 +7587,7 @@ function renderIssueList(){
       </div>`).join('');
       return `<div class="pq">
         <textarea style="min-height:70px;width:100%;" oninput="setDraftText(this.value)">${editDraft.text}</textarea>
+        <div class="muted" style="font-size:11.5px;margin:2px 0 4px;">Table: one row per line, like | Dam | River |. The first row is the header.</div>
         ${optsHtml}
         <div class="row" style="margin-top:6px;">
           <input type="text" id="editSubjInput" class="tag-input" value="${editDraft.subject}" oninput="setDraftField('subject',this.value)" placeholder="Subject *">
@@ -8060,6 +8150,9 @@ function pyqStats(){
     o.all++; so.all++;
     if(q.sourceTag && maxY) examEntries(q.sourceTag).forEach(e=>{ if(ok(e) && e.year>maxY-10){ o.pyq++; so.pyq++; has=true; } });
   });
+  /* Numbers the student typed in Profile > Previous year questions (settings.pyqN, 'subject\u0001topic' -> count asked 2017 to 2026) replace the automatic count of that topic. */
+  const man=(typeof settings!=='undefined' && settings && settings.pyqN) || {};
+  Object.keys(t).forEach(s=>{ let tot=0, au=0; Object.keys(t[s]).forEach(tp=>{ const o=t[s][tp], v=man[s+'\u0001'+tp]; o.auto=o.pyq; au+=o.pyq; if(typeof v==='number' && v>=0){ o.pyq=v; o.man=true; has=true; } tot+=o.pyq; }); sj[s].pyq=tot; sj[s].auto=au; });
   return {t:t, sj:sj, has:has};
 }
 function hyCoverage(st){
@@ -8470,7 +8563,7 @@ function startRetest(ids){ beginSession(bank.filter(q=>!q.arch && ids.includes(q
    Stored for every question. Hidden during tests: exam mode never shows them, practice mode has the 💡 button under the options (or the E key).
    After a test they are shown, with no button, under each wrong question, and under flagged questions. */
 let explOpen = {};
-function explBlock(q){ return q && q.explanation ? '<div class="expl"><div class="eh">\uD83D\uDCA1 Explanation</div>'+escH(q.explanation)+'</div>' : ''; }
+function explBlock(q){ return q && q.explanation ? '<div class="expl"><div class="eh">\uD83D\uDCA1 Explanation</div>'+tblText(q.explanation)+'</div>' : ''; }
 /* ===== Spaced repetition: DATA ONLY (screens come later) =====
    Every flagged question carries  sr = {o, k, d, w}:
      o = the day it entered review (the day it was marked wrong or flagged); review days are counted from this day
@@ -10205,8 +10298,8 @@ function enhanceResults(total,correct,incorrect,unattempted,accuracy){
 /* Profile and Settings */
 function openProfile(){ try{ pfBack(); }catch(e){} switchTab('profile'); }
 /* Profile is a short menu; Appearance and Revision & flags open as their own page and the back arrow returns to the menu */
-function pfOpen(k){ const h=$h('pfHome'); if(h) h.style.display='none'; ['appearance','revision'].forEach(x=>{ const e=$h('pfSub-'+x); if(e) e.style.display = x===k ? '' : 'none'; }); window.scrollTo(0,0); }
-function pfBack(){ ['appearance','revision'].forEach(x=>{ const e=$h('pfSub-'+x); if(e) e.style.display='none'; }); const h=$h('pfHome'); if(h) h.style.display=''; window.scrollTo(0,0); }
+function pfOpen(k){ const h=$h('pfHome'); if(h) h.style.display='none'; ['appearance','revision','pyq'].forEach(x=>{ const e=$h('pfSub-'+x); if(e) e.style.display = x===k ? '' : 'none'; }); if(k==='pyq'){ try{ pyqEditRender(); }catch(e){ logIssue('pyq-screen', errBrief(e), String(e&&e.message).slice(0,60)); } } window.scrollTo(0,0); }
+function pfBack(){ try{ pyqFlush(); }catch(e){} ['appearance','revision','pyq'].forEach(x=>{ const e=$h('pfSub-'+x); if(e) e.style.display='none'; }); const h=$h('pfHome'); if(h) h.style.display=''; try{ renderProfile(); }catch(e){} window.scrollTo(0,0); }
 function accountState(){
   if(typeof inClaudeViewer==='function' && inClaudeViewer()) return 'viewer';
   let u=null;
@@ -10225,7 +10318,47 @@ function renderProfile(){
   renderThemeSeg(); renderSrSettings(); { const ch=$h('autoUnflagChk'); if(ch) ch.checked=autoUnflagOn(); }
   { const m={afwChk:afwOn(),anCm:anOn('cm'),anCr:anOn('cr'),anDa:anOn('da'),anSf:anOn('sf')}; Object.keys(m).forEach(id=>{ const e=$h(id); if(e) e.checked=m[id]; }); const c=$h('anCr'); if(c) c.disabled=!anOn('cm'); const f=$h('anSf'); if(f) f.disabled=!anOn('da'); }
   { const t=(settings.theme==='dark'||settings.theme==='light')?settings.theme:'auto'; const e=$h('pfThemeSub'); if(e) e.textContent=t==='auto'?'Auto':(t==='dark'?'Dark':'Light'); const r=$h('pfRevSub'); if(r) r.textContent=smartOn()?'Smart revision':'Manual spaced repetition'; }
+  { const e=$h('pfPyqSub'); if(e){ const n=Object.keys(pyqManual()).length; e.textContent = n ? n+' topic'+(n===1?'':'s')+' filled in' : 'Past 10 years, '+PYQ_FROM+' to '+PYQ_TO; } }
   $h('pfSolved').textContent=fmtN(totalAttempted()); $h('pfStreak').textContent=($h('streakN')||{}).textContent||'0'; $h('pfTests').textContent=(history||[]).length;
+}
+/* ===== Profile > Previous year questions (build index-41) =====
+   The student types, for every topic, how many questions were asked from it in the past 10 years (PYQ_FROM to PYQ_TO, counted back from 2026).
+   Stored in settings.pyqN = {'subject\u0001topic': number} (a normal synced setting). A typed number replaces the automatic count (questions in the bank
+   tagged with an exam year) of that topic in the topic picker, the "Asked at least N times" shortcut and the "% covered" line (see pyqStats). An empty box = automatic. */
+const PYQ_TO=2026, PYQ_FROM=PYQ_TO-9;
+let pyqOpenSub=new Set(), pyqAuto=null, pyqTimer=null;
+function pyqManual(){ const m=settings && settings.pyqN; return (m && typeof m==='object') ? m : {}; }
+function pyqKey(s,t){ return s+'\u0001'+t; }
+function pyqEditRender(){
+  const box=$h('pyqList'); if(!box) return;
+  const yr=$h('pyqYears'); if(yr) yr.textContent=PYQ_FROM+' to '+PYQ_TO;
+  const map=getSubjectTopicsMap(), subs=Object.keys(map), st=pyqStats(), man=pyqManual();
+  pyqAuto={}; subs.forEach(s=>map[s].forEach(tp=>{ pyqAuto[pyqKey(s,tp)]=((st.t[s]||{})[tp]||{auto:0}).auto||0; }));
+  if(!subs.length){ box.innerHTML='<p class="empty">Add some questions first. Their topics will be listed here.</p>'; const c=$h('pyqClear'); if(c) c.style.display='none'; return; }
+  box.innerHTML=subs.map(s=>{
+    const open=pyqOpenSub.has(s), tot=map[s].reduce((a,tp)=>{ const v=man[pyqKey(s,tp)]; return a+(typeof v==='number'?v:pyqAuto[pyqKey(s,tp)]); },0);
+    const rows=open ? map[s].map(tp=>{ const v=man[pyqKey(s,tp)];
+      return '<label class="pyq-row"><span class="pyq-t">'+escH(tp)+'</span><input type="number" class="num-input" inputmode="numeric" min="0" max="999" data-s="'+escH(s)+'" data-t="'+escH(tp)+'" value="'+(typeof v==='number'?v:'')+'" placeholder="'+pyqAuto[pyqKey(s,tp)]+'" oninput="pyqSet(this)" aria-label="Questions asked in the past 10 years: '+escH(tp)+'"></label>'; }).join('') : '';
+    return '<div class="card pyq-sub"><button type="button" class="pyq-h" data-s="'+escH(s)+'" onclick="pyqToggle(this)"><span class="pyq-t">'+escH(s)+'</span><b class="pyq-tot">'+tot+'</b><span class="chev">'+(open?'\u25BE':'\u25B8')+'</span></button>'+rows+'</div>';
+  }).join('');
+  const c=$h('pyqClear'); if(c) c.style.display = Object.keys(man).length ? '' : 'none';
+}
+function pyqToggle(btn){ const s=btn.getAttribute('data-s'); if(pyqOpenSub.has(s)) pyqOpenSub.delete(s); else pyqOpenSub.add(s); pyqEditRender(); }
+function pyqSet(inp){
+  const s=inp.getAttribute('data-s'), t=inp.getAttribute('data-t'), k=pyqKey(s,t), raw=String(inp.value).trim();
+  const m=settings.pyqN=Object.assign({}, pyqManual());
+  if(raw===''){ delete m[k]; } else { const n=Math.max(0,Math.min(999,Math.floor(+raw))); if(!isFinite(n)) return; m[k]=n; }
+  if(!Object.keys(m).length) delete settings.pyqN;
+  // this subject's total, without redrawing (the box being typed in keeps its focus)
+  try{ const map=getSubjectTopicsMap(); let tot=0; (map[s]||[]).forEach(tp=>{ const v=m[pyqKey(s,tp)]; tot+=(typeof v==='number')?v:((pyqAuto||{})[pyqKey(s,tp)]||0); });
+    document.querySelectorAll('#pyqList .pyq-h').forEach(b=>{ if(b.getAttribute('data-s')===s){ const e=b.querySelector('.pyq-tot'); if(e) e.textContent=tot; } });
+    const c=$h('pyqClear'); if(c) c.style.display = settings.pyqN ? '' : 'none'; }catch(e){}
+  clearTimeout(pyqTimer); pyqTimer=setTimeout(pyqFlush, 700);
+}
+function pyqFlush(){ if(pyqTimer){ clearTimeout(pyqTimer); pyqTimer=null; persistSettings(); try{ if(typeof renderFilterTree==='function' && $h('filterTree') && $h('filterTree').offsetParent) renderFilterTree(); if(typeof hyRender==='function') hyRender(); }catch(e){} } }
+function pyqClearAll(){
+  if(!confirm('Clear all the numbers you typed? The topics will use the count found in your own questions again.')) return;
+  delete settings.pyqN; persistSettings(); pyqEditRender(); try{ renderProfile(); }catch(e){}
 }
 function saveProfile(){
   settings.name=$h('pfName').value.trim().slice(0,30);
