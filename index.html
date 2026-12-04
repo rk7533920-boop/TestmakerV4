@@ -169,6 +169,7 @@ button:disabled{opacity:0.4;}
 .qpal .qlegend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25);}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;}
 .qgrid button{height:38px;min-height:0;padding:0;border-radius:8px;border:1.5px solid #c4c8d2;background:#e5e7eb;color:#4b5563;font-weight:700;font-size:13px;position:relative;}
+.qgrid button.u2{background:#9ca3af;border-color:#6b7280;color:#fff;} .qgrid button.u3{background:#ef4444;border-color:#b91c1c;color:#fff;}
 .qgrid button.ans{background:#22c55e;border-color:#16a34a;color:#fff;}
 .qgrid button.bm{background:#facc15;border-color:#d9a700;color:#3b2f00;}
 .qgrid button.bm.ans::after{content:"";position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#16a34a;}
@@ -207,6 +208,7 @@ button:disabled{opacity:0.4;}
 .filter-subj input[type=checkbox]{width:18px;height:18px;flex-shrink:0;accent-color:var(--ink);}
 .filter-subj .sname{flex:1;font-weight:600;font-size:13.5px;cursor:pointer;}
 .filter-expand{background:none;border:none;color:var(--muted);font-size:13px;padding:4px 6px;cursor:pointer;}
+.pyqn{width:44px;text-align:right;font-size:12.5px;color:var(--muted);flex:none;} .pyqn.y{width:48px;color:var(--text);font-weight:700;}
 .filter-topic{display:flex;align-items:center;gap:8px;padding:6px 0 6px 26px;font-size:13px;}
 .filter-topic input[type=checkbox]{width:16px;height:16px;flex-shrink:0;accent-color:var(--ink);}
 
@@ -776,7 +778,6 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 <div id="weakOverlay" onclick="if(event.target===this) closeWeak()">
   <div class="info-sheet" style="max-height:88vh;overflow-y:auto;">
     <div class="gs-head"><h4>Needs more practice</h4><button class="back" onclick="closeWeak()" aria-label="Close" style="font-size:16px;">✕</button></div>
-    <p class="muted" style="margin:4px 0 12px;">Topics where your accuracy is under 60%, weakest first.</p>
     <div id="weakList"></div>
     <button class="primary" id="weakGo" style="width:100%;margin-top:10px;" onclick="practiseWeakAll()">Practise these topics</button>
   </div>
@@ -788,8 +789,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
     <div id="srChoices" class="sr-choices"></div>
     <div id="srCustomRow" class="row" style="display:none;gap:8px;margin-top:10px;justify-content:stretch;"><input id="srCustomInput" type="number" min="1" inputmode="numeric" class="num-input" placeholder="How many questions?" style="flex:1;"><button class="primary" onclick="rvStartCustom()">Start</button></div>
     <div id="srBreakWrap"><div class="gs-lbl" style="margin-top:18px;">What is due</div><div id="srBreak"></div></div>
-    <p class="muted" style="font-size:11.5px;margin-top:8px;">Whatever you leave stays pending for next time.</p>
-  </div>
+    </div>
 </div>
 <div id="plOverlay" onclick="if(event.target===this) plCloseSetup()">
   <div class="info-sheet" style="max-height:92vh;overflow-y:auto;">
@@ -1024,7 +1024,6 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
     <div id="pfSub-appearance" style="display:none;">
       <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>Appearance</h2></div>
       <div class="seg"><button id="thm-light" onclick="setThemePref('light')">☀️ Light</button><button id="thm-auto" onclick="setThemePref('auto')">Auto</button><button id="thm-dark" onclick="setThemePref('dark')">🌙 Dark</button></div>
-    <p class="muted" style="margin:8px 4px;">Auto follows your device. Test screens keep a soft green tint to rest your eyes.</p>
     </div>
     <div id="pfSub-revision" style="display:none;">
       <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>Revision method</h2></div>
@@ -1042,8 +1041,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
           <button class="secondary" onclick="srAddStep()">Add day</button>
           <button class="secondary" onclick="srUseTemplate()">Use 1 · 7 · 30</button>
         </div>
-        <p class="muted" style="font-size:11.5px;margin:8px 0 0;">Days are counted from the day you got a question wrong or flagged it, so day 1 is the next day. A question you flagged by hand and never got wrong is reviewed only on the 1st and 3rd review days. Get both right and the flag is removed; get one wrong and it starts the full wrong-question cycle.</p>
-      </div>
+        </div>
     </div>
 
     </div>
@@ -1057,6 +1055,11 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 
     <div class="pl-vw" id="bkSeg" style="margin:0 0 12px;"><button class="on" data-v="add" onclick="bkSet('add')">Add</button><button data-v="lib" onclick="bkSet('lib')">Library</button></div>
     <div id="bkAdd">
+    <div class="card" id="pbCard">
+      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">PYQ book (PDF)</h3><button class="secondary sm" onclick="document.getElementById('pbFile').click()">Choose PDF</button><input id="pbFile" type="file" accept="application/pdf" style="display:none" onchange="pyqBookUpload(event)"></div>
+      <div id="pbStatus" class="muted" style="font-size:12.5px;margin-top:6px;"></div>
+      <button class="primary" id="pbGo" style="display:none;margin-top:8px;" onclick="pyqBookAdd()">Add these questions</button>
+    </div>
     <div class="card">
       <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Add new questions</h3><button class="info-btn" onclick="showInfo('add')">i</button></div>
       <div class="addtabs" id="addTabs">
@@ -1066,7 +1069,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
         <button type="button" data-m="series" onclick="setAddMode('series')">📝 Test series</button>
       </div>
       <div id="addPdfTop">
-        <p id="addSeriesNote" class="muted" style="display:none;font-size:12.5px;margin:0 0 8px;">Test series paper: add the question paper, then its answer key.</p>
+        <p id="addSeriesNote" class="muted" style="display:none;font-size:12.5px;margin:0 0 8px;"></p>
         <div class="row" style="margin-bottom:6px;align-items:center;">
           <button class="secondary" id="pdfPickBtn" onclick="document.getElementById('pdfInput').click()">Choose your PDF</button>
           <input type="file" id="pdfInput" accept="application/pdf" style="display:none;" onchange="handlePdfPick(event)">
@@ -1102,7 +1105,6 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
         <p class="muted" style="font-size:11px;margin:0;"><a href="#" onclick="parserSelfTestUi();return false;" style="color:inherit;">Run parser self-test</a> <span id="selfTestMsg"></span></p>
       </div>
       <div id="addPaste" style="display:none;">
-        <p class="muted" style="font-size:12.5px;margin:0 0 6px;">Paste your questions here. Number them 1, 2, 3 and write options as (a) (b) (c) (d).</p>
         <textarea id="pasteArea" placeholder="1. Question text?
 (a) option (b) option (c) option (d) option
 Ans. (b)
@@ -1126,7 +1128,6 @@ Ans. (b)
 
     <div id="chapterCard" class="card" style="display:none;">
       <h3 style="margin:0 0 4px;">Topics found</h3>
-      <p class="muted" style="font-size:11.5px;margin:0 0 6px;">Tick what to import. Edit any name or page range (from – to).</p>
       <div id="chapterList"></div>
       <div class="row pair" style="margin-top:12px;"><button class="primary" onclick="parseSelectedChapters()">Add selected</button><button class="secondary" onclick="acCancel()">Cancel</button></div>
     </div>
@@ -1135,7 +1136,6 @@ Ans. (b)
 
     <div id="msCard" class="card" style="display:none;">
       <h3 style="margin:0 0 4px;">Topics in these pages</h3>
-      <p class="muted" style="font-size:11.5px;margin:0 0 6px;">Found from the headings. Rename, untick, or tap ↑ to merge a topic into the one above.</p>
       <input type="text" id="msSubject" class="tag-input" style="width:100%;margin-bottom:6px;" placeholder="Subject (required)" oninput="syncMsBtn()">
       <div id="msList"></div>
       <div class="row pair" style="margin-top:12px;"><button class="primary" id="msAddBtn" onclick="msAdd()">Add to my questions</button><button class="secondary" onclick="msCancel()">Cancel</button></div>
@@ -1147,7 +1147,7 @@ Ans. (b)
         <input type="text" id="batchSubj" class="tag-input" placeholder="Subject (required)">
         <input type="text" id="batchTopic" class="tag-input" placeholder="Topic (optional)">
       </div>
-      <p id="batchTagHint" class="muted" style="font-size:11px;margin:0 0 6px;display:none;">Names are picked up from the PDF headings. You can change them here before saving.</p>
+      <p id="batchTagHint" class="muted" style="font-size:11px;margin:0 0 6px;display:none;"></p>
       <div id="previewList"></div>
       <div class="row" id="saveRow" style="margin-top:10px;">
         <button class="primary" id="saveBatchBtn" onclick="saveBatch()">Save questions</button>
@@ -1200,6 +1200,13 @@ Ans. (b)
           <button class="secondary sm" onclick="selectAllFilters()">Select all</button>
           <button class="secondary sm" onclick="clearAllFilters()">Clear all</button>
         </div>
+        <div class="row" id="hyRow" style="margin:6px 0;align-items:center;gap:8px;flex-wrap:nowrap;display:none;">
+          <span class="muted" style="font-size:12.5px;white-space:nowrap;">Asked at least</span>
+          <input type="number" id="hyMin" class="num-input" min="0" inputmode="numeric" style="width:64px;" oninput="applyHighYield()">
+          <span class="muted" style="font-size:12.5px;">times</span>
+          <b id="hyCover" style="margin-left:auto;font-size:14px;"></b>
+        </div>
+        <div class="muted" id="hyHead" style="display:none;justify-content:flex-end;font-size:11px;padding-right:30px;"><span style="width:44px;text-align:right;">All</span><span style="width:48px;text-align:right;">PYQ 10y</span></div>
         <div id="filterTree"></div>
       </div>
       <div class="row" style="margin:8px 0;">
@@ -1234,6 +1241,14 @@ Ans. (b)
       <div class="card pf-card">
         <div class="pf-rw" id="tlRow"><label class="st-sw"><input type="checkbox" id="tlToggle" class="sw" onchange="setTimeLimitOn(this.checked)">Time limit</label>
           <span id="tlBox" style="display:none;align-items:center;gap:6px;flex:1 1 100%;"><input type="number" id="tlMin" class="num-input" min="1" max="1000" step="1" inputmode="numeric" style="width:84px;" oninput="setTimeLimitMin(this.value)"><span class="muted">minutes</span></span>
+        </div>
+        <div class="pf-rw" id="rdRow" style="display:none;"><label class="st-sw"><input type="checkbox" id="rdToggle" class="sw" onchange="setRoundsOn(this.checked)">Solve in 3 rounds</label>
+          <span id="rdBox" style="display:none;flex:1 1 100%;gap:8px;align-items:flex-end;">
+            <label class="muted" style="flex:1;font-size:12px;">Round 1<input type="number" id="rdM0" class="num-input" min="1" inputmode="numeric" style="width:100%;" oninput="setRoundMin(0,this.value)"></label>
+            <label class="muted" style="flex:1;font-size:12px;">Round 2<input type="number" id="rdM1" class="num-input" min="0" inputmode="numeric" style="width:100%;" oninput="setRoundMin(1,this.value)"></label>
+            <label class="muted" style="flex:1;font-size:12px;">Round 3<input type="number" id="rdM2" class="num-input" min="0" inputmode="numeric" style="width:100%;" oninput="setRoundMin(2,this.value)"></label>
+            <span class="muted" id="rdTot" style="font-size:12.5px;white-space:nowrap;padding-bottom:10px;"></span>
+          </span>
         </div>
         <div class="pf-rw" id="maskRow">
           <span style="font-size:14px;font-weight:500;">Hide options first</span>
@@ -2074,7 +2089,8 @@ let settings = {target:500, examDate:null};
 let testMode = 'practice';
 let testMixFlagged = false;   // true = add every flagged question (any subject) to the test pool
 let testFilterSel = null; // null = all subjects & topics; else {subject: 'all'|Set(topics)}
-let testUnatt = false, testConfPref = true, testTL = {on:false, min:0};   // More options (this screen only): only never-attempted questions / confidence marking for this test / time limit in minutes
+let testUnatt = false, testConfPref = true, testTL = {on:false, min:0}, testRd = {on:false, m:[55,35,30]};   // testRd: Exam mode, solve in 3 rounds, minutes per round
+/* placeholder-rd */   // More options (this screen only): only never-attempted questions / confidence marking for this test / time limit in minutes
 let kwList = [];          // focus keywords for the next test, e.g. ["Article 21"]; kept while the app is open
 let filterPickerOpen = false;
 let expandedFilterSubjects = new Set();
@@ -2097,7 +2113,7 @@ function toggleTheme(){
   applyTheme();
 }
 function setTestMode(m){ try{ renderSrcRow(); }catch(e){}
-  testMode = m;
+  testMode = m; try{ renderRdRow(); }catch(e){}
   document.getElementById('modePractice').classList.toggle('active-mode', m==='practice');
   document.getElementById('modeExam').classList.toggle('active-mode', m==='exam');
   document.getElementById('markingRow').style.display = '';
@@ -4895,7 +4911,7 @@ function renderCheck(){
     h+='</div></details>'
      +'<div class="row" style="margin-top:8px;"><button class="secondary" onclick="checkCopyMissed()">Copy missed text</button>'
      +(a.samples.length?'<button class="secondary" onclick="checkSaveSample()">Save problem sample</button>':'')+'</div>'
-     +'<p class="muted" style="font-size:11px;margin:6px 0 0;">Tip: paste the missed text into the \u2728 AI help prompt, or type those questions by hand.</p>';
+     ;
   }
   h+='<div id="learnNote" class="muted" style="font-size:11.5px;margin-top:6px;">'+recogNote()+'</div>';
   c.innerHTML=h; c.style.background=ok?'var(--green-bg)':'var(--warn-bg)'; c.style.display='block';
@@ -5008,7 +5024,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-39';
+const APP_BUILD = 'index-40';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -6170,7 +6186,7 @@ function buildMeta(){
 const SESS_KEY='gc_session'; let _sessAt=0, _sessT=null;
 function sessSnapshot(){
   if(!session || session.done) return null;
-  return {v:1, ord:session.ord||{}, ids:session.questions.map(q=>q.id), answers:session.answers, cur:session.currentIdx, elapsed:Math.floor(((session.pausedAt||Date.now())-session.startTime)/1000), qt:(qBank(),session.qt), mode:session.mode, testMode:session.testMode, marking:session.marking||null, am:session.arch||{}, bmk:session.bm||{}, mk:session.mask||{}, cf:session.conf||{}, co:(session.cfOn===undefined?undefined:(session.cfOn?1:0)), lm:session.lim||0, src:session.src||null, rm:session.recallMiss||{}, pf:Object.keys(session.pendFlag||{}), lf:Object.keys(session.liveFlag||{}), savedAt:Date.now()};
+  return {v:1, ord:session.ord||{}, ids:session.questions.map(q=>q.id), answers:session.answers, cur:session.currentIdx, elapsed:Math.floor(((session.pausedAt||Date.now())-session.startTime)/1000), qt:(qBank(),session.qt), mode:session.mode, testMode:session.testMode, marking:session.marking||null, am:session.arch||{}, bmk:session.bm||{}, mk:session.mask||{}, cf:session.conf||{}, co:(session.cfOn===undefined?undefined:(session.cfOn?1:0)), lm:session.lim||0, rd:session.rd||null, ro:session.rdOf||{}, src:session.src||null, rm:session.recallMiss||{}, pf:Object.keys(session.pendFlag||{}), lf:Object.keys(session.liveFlag||{}), savedAt:Date.now()};
 }
 function saveSession(){
   clearTimeout(_sessT); _sessAt=Date.now();
@@ -6236,6 +6252,7 @@ function resumeSession0(s){
   session.recallMiss={}; Object.keys(s.rm||{}).forEach(i=>{ if(map[i]!==undefined) session.recallMiss[map[i]]=1; });
   session.conf={}; Object.keys(s.cf||{}).forEach(i=>{ if(map[i]!==undefined) session.conf[map[i]]=s.cf[i]; }); session.src=s.src||null;
   session.cfOn = (s.co===undefined) ? anOn('cm') : !!s.co; session.lim = s.lm||0;
+  session.rd=s.rd||null; session.rdOf={}; Object.keys(s.ro||{}).forEach(i=>{ if(map[i]!==undefined) session.rdOf[map[i]]=s.ro[i]; }); session.rdShown=session.rd?rdCur():0;
   session.pendFlag={}; (s.pf||[]).forEach(id=>{ const q=byId.get(id); if(q){ if(!q.flagged){ q.flagged=true; srOnFlag(q,true); } session.pendFlag[id]=1; } });   // flags raised during the test but not yet saved online
   session.liveFlag={}; (s.lf||[]).forEach(id=>{ session.liveFlag[id]=1; });
   Object.keys(s.qt||{}).forEach(i=>{ if(map[i]!==undefined) session.qt[map[i]]=s.qt[i]; }); qResume();   // time spent away is not counted
@@ -7099,7 +7116,7 @@ function dedupeIncoming(list, onHit){
   return {fresh, dupes, tagged:tagged.size};
 }
 function dupeNote(r){ return r.dupes ? r.dupes+' repeated question'+(r.dupes===1?'':'s')+' skipped'+(r.tagged?' ('+r.tagged+' got an extra exam tag)':'') : ''; }
-async function importFromText(text){
+async function importFromText(text, quiet){
   try{
     const data = JSON.parse(text);
     const items = Array.isArray(data.bank) ? data.bank : Array.isArray(data.items) ? data.items.map(q=>({subject:data.subject,topic:data.topic,...q})) : Array.isArray(data) ? data : [];
@@ -7131,7 +7148,7 @@ async function importFromText(text){
     }
     let opN=0; try{ if(Array.isArray(data.onepagers) && data.onepagers.length) opN=await opRestoreItems(data.onepagers); }catch(e){ try{ logIssue('restore-onepager-failed', errBrief(e), 'orf'); }catch(x){} }
     if(savedH < freshH.length && (logIssue('restore-history-partial', savedH+' of '+freshH.length, 'hp')||true)) notify(`Restore finished, but only ${savedH} of ${freshH.length} history record(s) could be saved. Check your connection and import again (already-imported items are skipped).`,'error');
-    else notify(`Restore completed ✓ ${newQs.length} question(s) and ${freshH.length} history record(s) imported.`+(prN?` Flags and progress restored on ${prN} question(s) already in the app.`:'')+(opN?` ${opN} one-pager(s) restored.`:'')+(dd.dupes?' '+dupeNote(dd)+'.':''),'success');
+    else notify(quiet?`Added ${newQs.length} question(s) ✓`:`Restore completed ✓ ${newQs.length} question(s) and ${freshH.length} history record(s) imported.`+(prN?` Flags and progress restored on ${prN} question(s) already in the app.`:'')+(opN?` ${opN} one-pager(s) restored.`:'')+(dd.dupes?' '+dupeNote(dd)+'.':''),'success');
     renderBank();
     renderHistory();
   }catch(e){
@@ -7139,6 +7156,161 @@ async function importFromText(text){
     notify('Restore failed — make sure it is a backup JSON exported from this tool.','error');
   }
 }
+/* ===== PYQ book importer =====
+   Reads a whole UPSC Prelims PYQ book (PW OnlyIAS layout): many subjects and chapters in one PDF.
+   Subjects start on a page whose first line is a lone number (1, 2, 3 ...). Chapters are numbered upper-case headings.
+   Each question carries its year in brackets, then options, then "Ans: (x)", then the explanation with Super Hint / Extra Edge.
+   The full paper at the front (no chapters) is placed with the built-in table PB_PAPER. */
+const PB_BOOK = [["Ancient History", ["Construction of Ancient History", "Harappan Civilization (Indus Valley)", "History of the Vedic Period", "History of Mauryan Age", "History of the Gupta Period", "Harshavardhana and the Southern Dynasties", "Art, Literature and Culture During Ancient Times"]], ["Medieval History", ["Early Medieval Period", "The Delhi Sultanate", "Regional Kingdoms", "Vijayanagara Empire", "Bhakti and Sufi Movement", "Mughal Period", "Miscellaneous"]], ["Modern History", ["Later Mughals and India at the Beginning of Modern History", "The Advent of the Europeans in India", "British Expansion in India", "Peasant and Tribal Movements", "Socio-Religious Movements", "Early Phase National Movement (1885-1905)", "Indian National Movement I (1905-1918)", "Indian National Movement II (1918-1929)", "Indian National Movement III (1930-1947)", "Governor Generals and Viceroys", "Constitutional Development", "Administrative Changes After 1857", "Economic Policies of the British", "Development of Education", "Prominent Personalities in Modern History", "Associations, Journals, Books and Plays", "Miscellaneous"]], ["Art and Culture", ["Indian Architecture", "Temple Architecture", "Indian Painting", "Indian Music", "Indian Dance Forms", "Martial Arts in India", "Culture in India", "Literature", "Buddhism and Jainism", "Science and Technology During Ancient Period", "Sculpture", "Miscellaneous"]], ["Polity", ["Historical Background", "Basic Concepts", "Salient Features of the Constitution", "Preamble", "Citizenship", "Fundamental Rights", "DPSP", "Fundamental Duties", "Constitutional Amendment", "Emergency Provisions", "Funds with Government of India", "Systems of Government", "President", "Vice-President", "Prime Minister", "Parliament", "Higher Judiciary: SC and HC", "Judicial Review", "Subordinate Court", "State Legislature", "Governor", "Centre-State Relations", "Local Government: Panchayats and Municipalities", "Anti-Defection Law", "Constitutional Bodies", "Non-Constitutional Bodies", "Governance", "Schedules", "Miscellaneous"]], ["Economy", ["Economic Growth", "Planning in India and Economic Reforms", "Agriculture", "Industry", "Inflation", "Money Market", "Banking Sector in India", "Taxation", "Public Finance", "External Sector of India", "Security Market in India", "Human Development and Sustainable Development", "Important Index and Reports", "Important Concepts in Economy"]], ["Geography", ["Solar System and Evolution of Earth", "Climatology", "Oceanography", "Geomorphology", "Human and Economic Geography", "Agriculture", "Indian Geography", "Location/Map Based: Indian Geography", "Location/Map Based: World Geography", "Miscellaneous"]], ["Environment", ["Ecology, Ecosystem and Functions of Ecosystem", "Biodiversity", "Agriculture and Environment", "Pollution", "Climate Change", "Environmental Laws, Conventions and Policies", "Environmental Organisations", "Protected Areas for Biodiversity Conservation", "Species", "Miscellaneous"]], ["Science and Technology", ["Biotechnology", "Health", "Diseases", "Information and Communication Technology", "Nanoscience and Nanotechnology", "Space and Space Technology", "Defence Technology", "Nuclear Technology", "Miscellaneous", "Physics", "Chemistry", "Biology"]], ["International Relations and Current Affairs", ["International Relations", "Current Affairs", "Miscellaneous"]], ["General Knowledge (1995-2010)", ["General Awareness: World", "Contemporary Events: World", "General Awareness: India", "Contemporary Events: India", "Sports and Games"]]];
+const PB_PAPER = {"1": ["Science and Technology", "Miscellaneous"], "3": ["Science and Technology", "Miscellaneous"], "2": ["Science and Technology", "Defence Technology"], "64": ["Science and Technology", "Defence Technology"], "6": ["Science and Technology", "Defence Technology"], "5": ["Science and Technology", "Chemistry"], "61": ["Science and Technology", "Chemistry"], "7": ["Science and Technology", "Information and Communication Technology"], "8": ["Science and Technology", "Biotechnology"], "9": ["Science and Technology", "Biology"], "19": ["Science and Technology", "Biology"], "54": ["Science and Technology", "Space and Space Technology"], "63": ["Science and Technology", "Space and Space Technology"], "4": ["Environment", "Pollution"], "10": ["Environment", "Pollution"], "11": ["Environment", "Climate Change"], "12": ["Environment", "Climate Change"], "14": ["Environment", "Climate Change"], "16": ["Environment", "Climate Change"], "18": ["Environment", "Climate Change"], "39": ["Environment", "Climate Change"], "15": ["Environment", "Environmental Organisations"], "17": ["Environment", "Species"], "20": ["Environment", "Ecology, Ecosystem and Functions of Ecosystem"], "70": ["Environment", "Environmental Laws, Conventions and Policies"], "73": ["Environment", "Agriculture and Environment"], "13": ["Geography", "Solar System and Evolution of Earth"], "46": ["Geography", "Climatology"], "47": ["Geography", "Climatology"], "49": ["Geography", "Climatology"], "65": ["Geography", "Climatology"], "74": ["Geography", "Climatology"], "45": ["Geography", "Geomorphology"], "48": ["Geography", "Geomorphology"], "44": ["Geography", "Agriculture"], "42": ["Geography", "Location/Map Based: World Geography"], "43": ["Geography", "Location/Map Based: World Geography"], "82": ["Geography", "Location/Map Based: Indian Geography"], "33": ["Polity", "Governance"], "51": ["Polity", "Local Government: Panchayats and Municipalities"], "58": ["Polity", "Non-Constitutional Bodies"], "83": ["Polity", "Non-Constitutional Bodies"], "66": ["Polity", "President"], "81": ["Polity", "President"], "67": ["Polity", "Parliament"], "68": ["Polity", "Anti-Defection Law"], "76": ["Polity", "Constitutional Bodies"], "84": ["Polity", "Governor"], "89": ["Polity", "Governor"], "85": ["Polity", "DPSP"], "86": ["Polity", "Schedules"], "88": ["Polity", "Centre-State Relations"], "31": ["Economy", "Security Market in India"], "34": ["Economy", "Security Market in India"], "37": ["Economy", "Security Market in India"], "38": ["Economy", "Security Market in India"], "32": ["Economy", "Banking Sector in India"], "78": ["Economy", "Banking Sector in India"], "35": ["Economy", "Taxation"], "40": ["Economy", "Public Finance"], "71": ["Economy", "Public Finance"], "75": ["Economy", "Public Finance"], "50": ["Economy", "Agriculture"], "69": ["Economy", "Industry"], "90": ["Economy", "Industry"], "77": ["Economy", "External Sector of India"], "36": ["International Relations and Current Affairs", "International Relations"], "41": ["International Relations and Current Affairs", "International Relations"], "52": ["International Relations and Current Affairs", "International Relations"], "57": ["International Relations and Current Affairs", "International Relations"], "72": ["International Relations and Current Affairs", "International Relations"], "79": ["International Relations and Current Affairs", "International Relations"], "53": ["International Relations and Current Affairs", "Current Affairs"], "55": ["International Relations and Current Affairs", "Current Affairs"], "56": ["International Relations and Current Affairs", "Current Affairs"], "59": ["International Relations and Current Affairs", "Current Affairs"], "60": ["International Relations and Current Affairs", "Current Affairs"], "80": ["International Relations and Current Affairs", "Current Affairs"], "62": ["International Relations and Current Affairs", "Current Affairs"], "87": ["International Relations and Current Affairs", "Current Affairs"], "96": ["International Relations and Current Affairs", "Miscellaneous"], "97": ["International Relations and Current Affairs", "Miscellaneous"], "99": ["International Relations and Current Affairs", "Miscellaneous"], "100": ["International Relations and Current Affairs", "Miscellaneous"], "21": ["Modern History", "Socio-Religious Movements"], "98": ["Modern History", "Socio-Religious Movements"], "22": ["Modern History", "Indian National Movement II (1918-1929)"], "30": ["Modern History", "Indian National Movement II (1918-1929)"], "93": ["Modern History", "Indian National Movement II (1918-1929)"], "91": ["Modern History", "Indian National Movement II (1918-1929)"], "94": ["Modern History", "Indian National Movement III (1930-1947)"], "95": ["Modern History", "The Advent of the Europeans in India"], "25": ["Ancient History", "History of the Gupta Period"], "27": ["Ancient History", "History of the Vedic Period"], "29": ["Ancient History", "History of Mauryan Age"], "92": ["Ancient History", "Harappan Civilization (Indus Valley)"], "23": ["Medieval History", "Miscellaneous"], "24": ["Medieval History", "Early Medieval Period"], "26": ["Medieval History", "Early Medieval Period"], "28": ["Art and Culture", "Indian Music"]};
+const PB_TITLES = ['ancient history','medieval history','modern history','art and culture','polity','indian economy','geography','environment and ecology','science and technology','international relations','general knowledge (1995-2010)'];
+const PB_STOP = new Set(['and','the','of','in','to','a','on','for','with','during','after','at','by']);
+function pbToks(s){ return (String(s).toLowerCase().replace(/&/g,' and ').match(/[a-z0-9]+/g)||[]).filter(w=>!PB_STOP.has(w)); }
+function pbScore(title, cand){ const t=new Set(pbToks(title)), u=new Set(pbToks(cand)); if(!t.size||!u.size) return 0; let n=0; u.forEach(w=>{ if(t.has(w)) n++; }); return n/Math.min(u.size,t.size); }
+function pbFurniture(L){
+  const names=PB_BOOK.map(b=>b[0].toLowerCase()).concat(['general knowledge (1995-2010)','international relations','and current affairs']);
+  const out=L.slice(); let n=out.length;
+  for(let i=n-1;i>=Math.max(0,n-4);i--){ const s=out[i].trim(); if(/^\d{1,3}$/.test(s) || names.indexOf(s.toLowerCase())>=0 || /^v v v$/i.test(s)) out[i]=''; }
+  return out.filter(s=>s && !/^UPSC GS Paper-I PYQs/i.test(s) && !/^UPSC CSE Prelims \d{4} GS Paper-I/i.test(s) && !/^v v v$/i.test(s));
+}
+function pbClean(t){
+  t=String(t).split(/PW ONLYIAS/)[0].replace(/[ \t]+/g,' ');
+  const lines=t.split('\n').map(x=>x.trim()).filter(Boolean); let out='';
+  lines.forEach(l=>{ if(!out) out=l; else if(/^(\d{1,2}\.|[IVX]{1,4}\.|Statement\s+[IV]+|\([ivx]+\))\s/.test(l)) out+='\n'+l; else out+=' '+l; });
+  return out;
+}
+function pbExplain(t){
+  t=String(t).replace(/\u0099|\u2022/g,'\u2022').replace(/^[\s.:]*/,'');
+  const lines=t.split('\n').map(x=>x.trim()).filter(Boolean), out=[];
+  lines.forEach(l=>{
+    if(/^PW\s?ONLYIAS SUPER HINT:?$/i.test(l)) out.push('\n\nSuper hint:');
+    else if(/^PW\s?ONLYIAS EXTRA EDGE:?$/i.test(l)) out.push('\n\nExtra edge:');
+    else out.push(l);
+  });
+  let s=''; out.forEach(l=>{ if(l.charAt(0)==='\n') s+=l+' '; else if(/^\u2022/.test(l)) s+='\n'+l; else s+=(s&&!/\n$|: $/.test(s)?' ':'')+l; });
+  return s.replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').trim();
+}
+function pbOptions(txt){
+  const re=/(^|\s)\(([a-d])\)\s*/g, hits=[]; let m;
+  while((m=re.exec(txt))){ hits.push({k:m[2],s:m.index+m[1].length,e:re.lastIndex}); }
+  const o={};
+  hits.forEach((h,i)=>{ if(o[h.k]) return; let seg=txt.slice(h.e, i+1<hits.length?hits[i+1].s:txt.length); const nl=seg.indexOf('\n'); if(nl>=0) seg=seg.slice(0,nl); seg=seg.replace(/\s+/g,' ').trim(); if(seg) o[h.k]=seg; });
+  return o;
+}
+function pbSegment(L, kind, maxN){
+  const yr=/\(((?:19|20)\d{2})\)/, cands=[];
+  for(let i=0;i<L.length;i++){
+    const m=L[i].match(/^(\d{1,3})\.\s+(\S.*)/); if(!m || !/[a-z]/.test(L[i])) continue;
+    const n=+m[1];
+    if(kind==='year'){ if(yr.test(L.slice(i,i+12).join(' '))) cands.push([i,n]); }
+    else if(n<=maxN && m[2].length>=22 && /[a-z]{3}/.test(m[2]) && /Ans/.test(L.slice(i,i+60).join(' '))) cands.push([i,n]);
+  }
+  const tails=[], tidx=[], prev=new Array(cands.length).fill(-1);
+  cands.forEach((c,ci)=>{ let lo=0, hi=tails.length; while(lo<hi){ const mid=(lo+hi)>>1; if(tails[mid]<c[1]) lo=mid+1; else hi=mid; }
+    if(lo===tails.length){ tails.push(c[1]); tidx.push(ci); } else { tails[lo]=c[1]; tidx[lo]=ci; } prev[ci]=lo>0?tidx[lo-1]:-1; });
+  const seq=[]; let ci=tidx.length?tidx[tidx.length-1]:-1; while(ci>=0){ seq.push(ci); ci=prev[ci]; } seq.reverse();
+  const chosen=new Map(); seq.forEach(c=>chosen.set(cands[c][0],cands[c][1]));
+  const used=new Set(chosen.values());
+  if(kind==='year') cands.forEach(c=>{ if(!chosen.has(c[0]) && !used.has(c[1]) && c[1]<=700){ chosen.set(c[0],c[1]); used.add(c[1]); } });
+  return Array.from(chosen.entries()).sort((a,b)=>a[0]-b[0]);
+}
+function pbBlock(L, a, b, kind){
+  const txt=L.slice(a,b).join('\n'), thisYear=new Date().getFullYear();
+  let year=null; const yre=/\(((?:19|20)\d{2})\)/g; let ym;
+  if(kind==='year'){ while((ym=yre.exec(txt))){ const y=+ym[1]; if(y>=1995 && y<=thisYear){ year=y; break; } } }
+  let am=txt.match(/Ans[\s.:]*\(([a-d])\)/) || txt.match(/Option\s*\(([a-d])\)\s*is\s*correct/);
+  const ans=am?am[1]:null;
+  let pre=am?txt.slice(0,am.index):txt.slice(0,800);
+  if(year) pre=pre.replace('('+year+')','');
+  pre=pre.replace(/^\d{1,3}\.\s*/,'');
+  const optsBefore=(pre.match(/(^|\s)\([a-d]\)\s/g)||[]).length>=4;
+  const fo=pre.search(/(^|\s)\(a\)\s/);
+  const stem=pre.slice(0, fo>=0?fo:pre.length).replace(/[ \t]+/g,' ').trim();
+  const src=optsBefore?pre:(year?txt.replace('('+year+')',''):txt);
+  const opts=pbOptions(src);
+  const expl=am?pbExplain(txt.slice(am.index+am[0].length)):'';
+  return {year, answer:ans, stem:pbClean(stem), options:opts, explanation:expl};
+}
+function pbDone(q){ return !!(q.answer && q.options.a && q.options.b && q.options.c && q.options.d && q.stem.length>12 && !/^Consider the following (statements|pairs|information)[:.]?\s*$/i.test(q.stem.replace(/\s+/g,' ').trim())); }
+/* pages: array of arrays of line strings (one array per PDF page). Returns {items, skipped, subjects}. */
+function pbParse(pages, onStatus){
+  const subjLines=PB_BOOK.map(()=>[]), paperLines={}; let cur=-1, started=false, paperYear=2025;
+  pages.forEach(pg=>{
+    const raw=pg.map(s=>String(s).replace(/[\x07\x08]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+    const joined=raw.join('\n'), pm=joined.match(/UPSC CSE Prelims (\d{4}) GS Paper-I/); if(pm) paperYear=+pm[1];
+    let idx=-1; const head=raw.slice(0,4);
+    for(let k=0;k<head.length && idx<0;k++){
+      const s=head[k];
+      if(/^\d{1,2}$/.test(s) && +s===cur+2 && +s<=PB_BOOK.length) idx=+s-1;
+      else if(cur+1<PB_BOOK.length && (PB_TITLES[cur+1]===s.toLowerCase() || PB_BOOK[cur+1][0].toLowerCase()===s.toLowerCase())) idx=cur+1;
+    }
+    if(idx<0 && cur+1<PB_BOOK.length){
+      for(let k=0;k<Math.min(3,head.length) && idx<0;k++){ const m=head[k].match(/^1\.\s*([A-Z0-9][A-Z0-9 ,&:\/()'\u2019\-\u2013.]{3,})$/);
+        if(m && !/[a-z]/.test(m[1])){ let title=m[1]; if(head[k+1] && /^[A-Z0-9 ,&:\/()'\u2019\-\u2013.]{3,}$/.test(head[k+1]) && !/[a-z]/.test(head[k+1])) title+=' '+head[k+1]; if(pbScore(title,PB_BOOK[cur+1][1][0])>=0.6) idx=cur+1; } }
+    }
+    if(idx>=0){ cur=idx; started=true; let n=0; while(raw.length>1 && n<3 && (/^\d{1,2}$/.test(raw[0]) || PB_BOOK[cur][0].toLowerCase()===raw[0].toLowerCase() || PB_TITLES[cur]===raw[0].toLowerCase() || (cur===9 && /^(international relations|and current affairs)$/i.test(raw[0])))){ raw.shift(); n++; } }
+    if(!started){ if(/\bAns\b/.test(joined)) (paperLines[paperYear]=paperLines[paperYear]||[]).push(...pbFurniture(raw)); return; }
+    subjLines[cur].push(...pbFurniture(raw));
+  });
+  const items=[], skipped=[];
+  PB_BOOK.forEach((bk,si)=>{
+    const L=subjLines[si]; if(!L.length) return;
+    if(onStatus) onStatus('Reading '+bk[0]+'\u2026');
+    const chap=new Array(L.length).fill(null); let curCh=null, ci=-1;
+    for(let k=0;k<L.length;k++){
+      const m=L[k].match(/^(\d{1,2})\.\s*([A-Z0-9][A-Z0-9 ,&:\/()'\u2019\-\u2013.]{3,})$/);
+      if(m && !/[a-z]/.test(m[2])){
+        let title=m[2].trim(), j=k;
+        while(j+1<L.length && /^[A-Z0-9 ,&:\/()'\u2019\-\u2013.]{3,}$/.test(L[j+1]) && !/^\d/.test(L[j+1]) && !/[a-z]/.test(L[j+1])){ title+=' '+L[j+1]; j++; }
+        let best=-1, bs=0; bk[1].forEach((c,i)=>{ const sc=pbScore(title,c)+(i===(+m[1])-1?0.05:0); if(sc>bs){ bs=sc; best=i; } });
+        if(bs>=0.5){ curCh=bk[1][best]; ci=best; }
+        else if(+m[1]===ci+2 && bk[1][ci+1]){ ci=ci+1; curCh=bk[1][ci]; }
+      }
+      chap[k]=curCh;
+    }
+    const st=pbSegment(L,'year',700);
+    st.forEach((s,q)=>{
+      const end=q+1<st.length?st[q+1][0]:L.length, r=pbBlock(L,s[0],end,'year');
+      r.subject=bk[0]; r.topic=chap[s[0]]||bk[1][0]; r.num='';
+      if(pbDone(r)) items.push(r); else skipped.push(r);
+    });
+  });
+  Object.keys(paperLines).forEach(y=>{
+    const L=paperLines[y], st=pbSegment(L,'paper',100);
+    st.forEach((s,q)=>{
+      const end=q+1<st.length?st[q+1][0]:L.length, r=pbBlock(L,s[0],end,'paper');
+      r.year=+y; r.num=String(s[1]);
+      const cl=(+y===2025)?PB_PAPER[String(s[1])]:null;
+      r.subject=cl?cl[0]:'General Studies'; r.topic=cl?cl[1]:'Miscellaneous';
+      if(pbDone(r)) items.push(r); else skipped.push(r);
+    });
+  });
+  return {items:items, skipped:skipped};
+}
+function pbToItems(items){
+  const K={a:'A',b:'B',c:'C',d:'D'};
+  return items.map(q=>({num:q.num||'', subject:q.subject, topic:q.topic, text:q.stem, options:['a','b','c','d'].map(k=>({key:K[k],text:q.options[k]})), correctKey:K[q.answer], sourceTag:'UPSC Prelims '+q.year, explanation:q.explanation||null}));
+}
+let pbParsed=null;
+async function pyqBookUpload(ev){
+  const file=ev.target.files[0]; if(!file) return; const st=$h('pbStatus'), go=$h('pbGo'); go.style.display='none'; pbParsed=null;
+  try{
+    st.textContent='Loading PDF engine\u2026'; const lib=await ensurePdfJs(); const buf=await file.arrayBuffer();
+    const pdf=await lib.getDocument({data:buf, verbosity:0}).promise, pages=[];
+    for(let s=1;s<=pdf.numPages;s+=20){ const e=Math.min(pdf.numPages,s+19); const part=await pdfBuildPages(pdf,s,e,m=>{ st.textContent=m; }); part.forEach(pl=>pages.push(pl.map(l=>l.t))); }
+    const res=pbParse(pages,m=>{ st.textContent=m; }); pbParsed=res;
+    const subs={}; res.items.forEach(q=>{ subs[q.subject]=(subs[q.subject]||0)+1; });
+    if(!res.items.length){ st.textContent='No questions found. This reader is made for the PW OnlyIAS PYQ book.'; return; }
+    st.textContent=res.items.length+' questions found in '+Object.keys(subs).length+' subjects'+(res.skipped.length?' ('+res.skipped.length+' left out: tables or missing options)':'')+'.';
+    go.style.display='';
+  }catch(e){ console.warn(e); st.textContent=(typeof pdfErrText==='function')?pdfErrText(e):'Could not read that PDF.'; }
+  ev.target.value='';
+}
+async function pyqBookAdd(){
+  if(!pbParsed||!pbParsed.items.length) return; const st=$h('pbStatus'); $h('pbGo').style.display='none'; st.textContent='Adding\u2026';
+  await importFromText(JSON.stringify({bank:pbToItems(pbParsed.items)}), true); pbParsed=null; st.textContent='Added.';
+}
+
 async function handleImport(ev){
   const files = [...ev.target.files];
   if(!files.length) return;
@@ -7874,31 +8046,73 @@ function toggleFilterPicker(){
   document.getElementById('filterToggleBtn').textContent = filterPickerOpen ? 'Done' : 'Choose';
   if(filterPickerOpen) renderFilterTree();
 }
+/* PYQ numbers for the picker: per topic, how many questions are in the bank (All) and how many times it was asked in the last 10 years of papers (PYQ).
+   Every exam tag with a year counts once, so a question asked in two years counts twice. When the bank has UPSC papers, only those are counted. */
+function pyqStats(){
+  const lb=liveBank(); let maxY=0, hasU=false;
+  lb.forEach(q=>{ if(!q.sourceTag) return; examEntries(q.sourceTag).forEach(e=>{ if(e.year && e.key.indexOf('upsc')===0) hasU=true; }); });
+  const ok=e=>e.year && (!hasU || e.key.indexOf('upsc')===0);
+  lb.forEach(q=>{ if(!q.sourceTag) return; examEntries(q.sourceTag).forEach(e=>{ if(ok(e) && e.year>maxY) maxY=e.year; }); });
+  const t={}, sj={}; let has=false;
+  lb.forEach(q=>{
+    const s=q.subject||'General', tp=q.topic||'General';
+    const o=(t[s]=t[s]||{})[tp]=(t[s][tp]||{all:0,pyq:0}), so=sj[s]=(sj[s]||{all:0,pyq:0});
+    o.all++; so.all++;
+    if(q.sourceTag && maxY) examEntries(q.sourceTag).forEach(e=>{ if(ok(e) && e.year>maxY-10){ o.pyq++; so.pyq++; has=true; } });
+  });
+  return {t:t, sj:sj, has:has};
+}
+function hyCoverage(st){
+  if(!st.has) return '';
+  const map=getSubjectTopicsMap(); let sel=0, base=0;
+  Object.keys(map).forEach(s=>{
+    const state=subjectCheckState(s); if(state==='none') return;
+    base+=(st.sj[s]||{pyq:0}).pyq;
+    map[s].forEach(tp=>{ if(topicChecked(s,tp)) sel+=((st.t[s]||{})[tp]||{pyq:0}).pyq; });
+  });
+  return base? Math.round(100*sel/base)+'% covered' : '';
+}
+function hyRender(st){
+  st=st||pyqStats(); const c=document.getElementById('hyCover'), r=document.getElementById('hyRow'), h=document.getElementById('hyHead'); if(!c) return;
+  if(r) r.style.display=st.has?'flex':'none'; if(h) h.style.display=st.has?'flex':'none';
+  c.textContent=hyCoverage(st);
+}
+function applyHighYield(){
+  const inp=document.getElementById('hyMin'); if(!inp || inp.value==='') return;
+  const n=Math.max(0,parseInt(inp.value,10)||0), st=pyqStats(), map=getSubjectTopicsMap(); testMixFlagged=false; testFilterSel={};
+  Object.keys(map).forEach(s=>{ const hit=map[s].filter(tp=>(((st.t[s]||{})[tp]||{pyq:0}).pyq)>=n); if(!hit.length) return; testFilterSel[s]=(hit.length===map[s].length)?'all':new Set(hit); });
+  renderFilterTree(); updateFilterSummary();
+}
 function renderFilterTree(){
   const el = document.getElementById('filterTree');
   if(!el) return;
-  const map = getSubjectTopicsMap();
-  const subjects = Object.keys(map);
+  const map = getSubjectTopicsMap(), st=pyqStats();
+  let subjects = Object.keys(map);
   if(!subjects.length){ el.innerHTML = '<p class="empty">No questions yet.</p>'; return; }
+  const pq=(s,tp)=>((st.t[s]||{})[tp]||{all:0,pyq:0});
+  if(st.has){ subjects=subjects.slice().sort((a,b)=>((st.sj[b]||{pyq:0}).pyq-(st.sj[a]||{pyq:0}).pyq)); }
   const fc = bank.filter(q=>q.flagged).length;
   const flagRow = `<div class="filter-subj">
         <input type="checkbox" class="flag-cb" ${testMixFlagged?'checked':''} ${(fc||testMixFlagged)?'':'disabled'} onchange="toggleFilterFlagged()">
-        <span class="sname" onclick="toggleFilterFlagged()">🚩 Flagged questions <span class="muted" style="font-weight:400;">(${fc}) · from any subject</span></span>
+        <span class="sname" onclick="toggleFilterFlagged()">\uD83D\uDEA9 Flagged questions <span class="muted" style="font-weight:400;">(${fc}) \u00b7 from any subject</span></span>
       </div>`;
   el.innerHTML = flagRow + subjects.map(s=>{
-    const topics = map[s];
-    const expanded = expandedFilterSubjects.has(s);
+    let topics = map[s];
+    if(st.has) topics=topics.slice().sort((a,b)=>(pq(s,b).pyq-pq(s,a).pyq)||(pq(s,b).all-pq(s,a).all));
+    const expanded = expandedFilterSubjects.has(s), so=st.sj[s]||{all:0,pyq:0};
     const topicsHtml = expanded ? topics.map(t=>
-      `<label class="filter-topic"><input type="checkbox" ${topicChecked(s,t)?'checked':''} onchange="toggleFilterTopic('${esc(s)}','${esc(t)}')"><span>${escH(t)}</span></label>`
+      `<label class="filter-topic"><input type="checkbox" ${topicChecked(s,t)?'checked':''} onchange="toggleFilterTopic('${esc(s)}','${esc(t)}')"><span style="flex:1;min-width:0;">${escH(t)}</span><span class="pyqn">${pq(s,t).all}</span>${st.has?`<span class="pyqn y">${pq(s,t).pyq}</span>`:''}</label>`
     ).join('') : '';
     return `<div class="filter-subj">
         <input type="checkbox" class="subj-cb" ${subjectCheckState(s)==='all'?'checked':''} onchange="toggleFilterSubject('${esc(s)}')">
-        <span class="sname" onclick="toggleFilterExpand('${esc(s)}')">${escH(s)} <span class="muted" style="font-weight:400;">(${topics.length} topic${topics.length===1?'':'s'})</span></span>
-        <button class="filter-expand" onclick="toggleFilterExpand('${esc(s)}')">${expanded?'▾':'▸'}</button>
+        <span class="sname" onclick="toggleFilterExpand('${esc(s)}')">${escH(s)}</span>
+        <span class="pyqn">${so.all}</span>${st.has?`<span class="pyqn y">${so.pyq}</span>`:''}
+        <button class="filter-expand" onclick="toggleFilterExpand('${esc(s)}')">${expanded?'\u25BE':'\u25B8'}</button>
       </div>${topicsHtml}`;
   }).join('');
   const cbs = el.querySelectorAll('.subj-cb');
   cbs.forEach((cb,i)=>{ cb.indeterminate = (subjectCheckState(subjects[i]) === 'partial'); });
+  hyRender(st);
 }
 /* ---------- Exam & year filter ----------
    A question's tag (e.g. "UPPSC Pre 2019" or "UPPCS 2019, UPSC 2020") is split into pairs of (exam name, year).
@@ -8025,6 +8239,25 @@ function getFilteredBank(skipUnatt){
 function setUnatt(v){ testUnatt=!!v; try{ updateFilterSummary(); }catch(e){} }
 function renderCfRow(){ const r=document.getElementById('cfRow'); if(!r) return; r.style.display = anOn('cm') ? 'flex' : 'none'; const c=document.getElementById('cfToggle'); if(c) c.checked=testConfPref; }
 function setConfPref(v){ testConfPref=!!v; }
+function rdTotal(){ return testRd.m.reduce((a,b)=>a+(b>0?b:0),0); }
+function renderRdRow(){
+  const r=document.getElementById('rdRow'); if(!r) return;
+  r.style.display = (testMode==='exam') ? 'flex' : 'none';
+  const on=testRd.on && testMode==='exam', t=document.getElementById('rdToggle'); if(t) t.checked=testRd.on;
+  const b=document.getElementById('rdBox'); if(b) b.style.display=on?'flex':'none';
+  [0,1,2].forEach(i=>{ const m=document.getElementById('rdM'+i); if(m && document.activeElement!==m) m.value = testRd.m[i]>0 ? testRd.m[i] : ''; });
+  const tt=document.getElementById('rdTot'); if(tt) tt.textContent=rdTotal()+' min';
+  const tl=document.getElementById('tlRow'); if(tl) tl.style.display = on ? 'none' : '';   // the rounds set the total time
+}
+function setRoundsOn(v){ testRd.on=!!v; if(testRd.on) testTL.on=false; renderTlRow(); renderRdRow(); }
+function setRoundMin(i,v){ const n=Math.floor(Number(v)); testRd.m[i]= n>0 ? Math.min(n,600) : 0; const tt=document.getElementById('rdTot'); if(tt) tt.textContent=rdTotal()+' min'; }
+function rdCur(){ if(!session||!session.rd) return 0; const el=Math.floor(((session.pausedAt||Date.now())-session.startTime)/1000), m=session.rd.m; return el<m[0] ? 0 : (el<m[0]+m[1] ? 1 : 2); }
+function rdLeft(){ const el=Math.floor(((session.pausedAt||Date.now())-session.startTime)/1000), m=session.rd.m, r=rdCur(); return (r===0?m[0]:r===1?m[0]+m[1]:m[0]+m[1]+m[2])-el; }
+function rdResultHtml(){
+  if(!session || !session.rdRes) return '';
+  const mk=session.marking, f=x=>(Math.round(x*100)/100);
+  return '<div class="card" style="margin:10px 0 0;"><h3 style="margin:0 0 6px;font-size:15px;">Marks by round</h3>'+session.rdRes.map((r,i)=>'<div class="hrow"><span><b>Round '+(i+1)+'</b><br><span class="muted" style="font-size:12px;">'+r.n+' answered \u00b7 '+r.c+' right \u00b7 '+r.w+' wrong</span></span>'+(mk?'<b style="color:'+(r.m>0?'var(--green)':(r.m<0?'var(--red)':'var(--muted)'))+';">'+(r.m>0?'+':'')+f(r.m)+'</b>':'')+'</div>').join('')+'</div>';
+}
 function renderTlRow(){
   const t=document.getElementById('tlToggle'), b=document.getElementById('tlBox'), m=document.getElementById('tlMin'), n=document.getElementById('tlNote'); if(!t) return;
   t.checked=testTL.on; if(b) b.style.display=testTL.on?'flex':'none'; if(n) n.style.display=testTL.on?'block':'none';
@@ -8070,6 +8303,7 @@ function updateFilterSummary(){ refreshNotesBtn(); try{ kwRender(); }catch(e){}
 }
 function renderTestIdle(){
   try{ renderMaskControls(); }catch(e){}
+  try{ renderRdRow(); }catch(e){}
   try{ renderSrcRow(); }catch(e){}
   try{ renderTlRow(); }catch(e){}
   document.getElementById('testIdle').style.display='block';
@@ -8103,6 +8337,7 @@ function beginSession(source, mode, _skipKeys){
   if(!_skipKeys && !settings.keysIntroHide && !_keysIntroSeen){ _keysIntroSeen=true; showKeysIntro(()=>beginSession(source,mode,true)); return; }
   explOpen = {};
   session = {questions:source, answers:{}, startTime:Date.now(), mode, testMode, done:false, currentIdx:0, marking: getMarking(), qt:{}, qAt:Date.now(), ord:{}, conf:{}, src:(anOn('da')||anOn('cm'))?testSrc:null, cfOn:(anOn('cm') && testConfPref), lim:(((mode==='all'||mode==='flagged') && testTL.on && testTL.min>0) ? Math.round(testTL.min*60) : 0)};
+  if(testMode==='exam' && testRd.on && rdTotal()>0 && (mode==='all'||mode==='flagged')){ session.rd={m:testRd.m.map(x=>Math.max(0,Math.round(x*60)))}; session.rdOf={}; session.lim=session.rd.m.reduce((a,b)=>a+b,0); session.rdShown=0; }
   session.mask = (testMode==='practice') ? buildMasks(source, mode) : {};
   document.getElementById('testIdle').style.display='none';
   document.getElementById('testResults').style.display='none';
@@ -8397,6 +8632,7 @@ function answerQ(idx,key){
   if(session.answers[idx] && !exam) return;
   if(session.answers[idx]===key) return;
   session.answers[idx] = key;
+  if(session.rd) session.rdOf[idx]=rdCur();   // the round in which this answer was given
   if(!exam){ qBank(); session.qAt = null; }
   applyAnsweredState(idx);
   try{ confLock(idx); }catch(e){}
@@ -8444,10 +8680,10 @@ function renderQPal(){
   const bm=session.bm||{}; let a=0,b=0,h='';
   session.questions.forEach((q,i)=>{
     const ans=!!session.answers[i], mk=!!bm[q.id]; if(ans)a++; if(mk)b++;
-    h+='<button type="button" class="'+(mk?'bm ':'')+(ans?'ans ':'')+(i===session.currentIdx?'cur':'')+'" aria-label="Question '+(i+1)+(mk?', bookmarked':'')+(ans?', attempted':', not attempted')+'" onclick="qPalGo('+i+')">'+(i+1)+'</button>';
+    h+='<button type="button" class="'+(mk?'bm ':'')+(ans?'ans ':'')+((!ans && session.rd && rdCur()>0)?('u'+(rdCur()+1)+' '):'')+(i===session.currentIdx?'cur':'')+'" aria-label="Question '+(i+1)+(mk?', bookmarked':'')+(ans?', attempted':', not attempted')+'" onclick="qPalGo('+i+')">'+(i+1)+'</button>';
   });
   const n=session.questions.length;
-  const html='<div class="qlegend"><span><i style="background:#22c55e"></i>Attempted '+a+'</span><span><i style="background:#e5e7eb"></i>Not attempted '+(n-a)+'</span><span><i style="background:#facc15"></i>Bookmarked '+b+'</span></div><div class="qgrid">'+h+'</div>';
+  const html='<div class="qlegend"><span><i style="background:#22c55e"></i>Attempted '+a+'</span><span><i style="background:'+((session.rd&&rdCur()===1)?'#9ca3af':(session.rd&&rdCur()===2)?'#ef4444':'#e5e7eb')+'"></i>Not attempted '+(n-a)+'</span><span><i style="background:#facc15"></i>Bookmarked '+b+'</span></div><div class="qgrid">'+h+'</div>';
   if(html===_qPalSig && box.style.display!=='none') return;
   _qPalSig=html; box.innerHTML=html; box.style.display='block';
 }
@@ -8500,7 +8736,8 @@ function updateFooter(){
   const fi = document.getElementById('footerInfo');
   if(session.lim){   // time limit: show what is left; the test is submitted by itself at zero
     const left = session.lim - elapsed;
-    fi.textContent = `${answered} / ${total} answered · \u23F3 ${fmtLeft(left)} left`;
+    if(session.rd){ const rc=rdCur(); if(rc!==session.rdShown){ session.rdShown=rc; _qPalSig=''; try{ showToast('Round '+(rc+1)+' started','info'); }catch(e){} } fi.textContent = `${answered} / ${total} answered \u00b7 Round ${rc+1} ${fmtLeft(rdLeft())} \u00b7 \u23F3 ${fmtLeft(left)}`; }
+    else fi.textContent = `${answered} / ${total} answered · \u23F3 ${fmtLeft(left)} left`;
     fi.classList.toggle('tl-low', left<=60);
     if(left<=0 && !session.done && !session.autoSub){ session.autoSub=true; fi.classList.remove('tl-low'); try{ showToast('Time is up. Your test has been submitted.','warn'); }catch(e){} finishTest(); return; }
   } else { fi.classList.remove('tl-low'); fi.textContent = `${answered} / ${total} answered · ${mm}:${ss}`; }
@@ -8705,7 +8942,7 @@ function anUnsHtml(){
   const rs=(_anE.qr||[]).filter(r=>r.o && r.c && r.c!=='s'); if(!rs.length||!anOn('cm')||!anOn('da')) return '';
   const T={}; rs.forEach(r=>{ const k=r.s+'\u203a'+r.t; (T[k]=T[k]||{n:r.t,recs:[]}).recs.push(r); });
   const list=Object.values(T).sort((x,y)=>y.recs.length-x.recs.length), lab={b:'50\u201350',t:'1 in 3',g:'Guess'};
-  let h='<div class="card"><button type="button" onclick="anTogQ()" aria-expanded="'+_anOQ+'" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;border:none;padding:4px 0;text-align:left;color:inherit;"><span><b style="font-size:15px;">Right but unsure \u00b7 '+rs.length+'</b><br><span class="muted" style="font-size:12px;">Revise from your source, then read the explanation. Not counted as mistakes.</span></span><span>'+(_anOQ?'\u25B4':'\u25BE')+'</span></button>';
+  let h='<div class="card"><button type="button" onclick="anTogQ()" aria-expanded="'+_anOQ+'" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;border:none;padding:4px 0;text-align:left;color:inherit;"><span><b style="font-size:15px;">Right but unsure \u00b7 '+rs.length+'</b></span><span>'+(_anOQ?'\u25B4':'\u25BE')+'</span></button>';
   if(_anOQ) h+=list.map((t,ti)=>{ const ch=['b','t','g'].map(c=>{ const n=t.recs.filter(r=>r.c===c).length; return n?'<span style="font-size:12px;padding:2px 9px;border:1px solid var(--border);border-radius:8px;margin-right:6px;">'+lab[c]+' \u00d7'+n+'</span>':''; }).join(''), op=!!_anOT[ti];
     return '<div style="border-top:1px solid var(--border);padding:10px 0 2px;margin-top:6px;"><div style="display:flex;justify-content:space-between;"><b>'+escH(t.n)+'</b><button type="button" class="secondary" style="padding:3px 10px;font-size:12px;" onclick="anTogT('+ti+')">'+t.recs.length+' questions '+(op?'\u25B4':'\u25BE')+'</button></div><div style="margin:8px 0;">'+ch+'</div>'+anTicks(t.recs)+(op?t.recs.map((r,i)=>{ const q=qById(r.i)||{}; return '<div style="border-top:1px dashed var(--border);margin-top:8px;padding-top:8px;">'+qHtml(q.text||'',(i+1)+'. ')+explBlock(q)+'</div>'; }).join(''):'')+'</div>'; }).join('');
   return h+'</div>';
@@ -8757,7 +8994,7 @@ function renderAnHist(){
     Object.values(per).forEach(x=>{ const sj=S[x.s]||(S[x.s]={s:x.s,T:{}}); (sj.T[x.t]=sj.T[x.t]||{n:x.t,tests:[]}).tests.push({e:e,c:x.c,recs:x.recs}); }); });
   const subs=Object.values(S).map(sj=>{ const T=Object.values(sj.T), c=[0,0,0,0,0]; T.forEach(t=>t.tests[0].c.forEach((v,i)=>{ c[i]+=v; })); T.sort((a,b)=>anCmp({c:b.tests[0].c},{c:a.tests[0].c})); return {s:sj.s,T:T,c:c,last:T.map(t=>t.tests[0].e).sort((a,b)=>new Date(b.date)-new Date(a.date))[0]}; }).sort(anCmp);
   const legend=ANC.map(c=>'<span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+c[2]+';"></i>'+c[1]+'</span>').join('')+'<span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px dashed var(--muted);box-sizing:border-box;"></i>No reason yet</span>';
-  let h='<h3 style="margin:0 0 10px;">Test analysis</h3><div class="pl-vw" style="margin-bottom:10px;">'+AN_SRC.map(c=>'<button type="button" class="'+(_anSrc===c[0]?'on':'')+'" onclick="anSetSrc(\''+c[0]+'\')">'+c[1]+'</button>').join('')+'</div><div class="muted" style="display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;">'+legend+'</div><div class="muted" style="font-size:11.5px;margin-top:6px;">Latest test per topic. The line on each bar marks the 2% goal.</div>';
+  let h='<h3 style="margin:0 0 10px;">Test analysis</h3><div class="pl-vw" style="margin-bottom:10px;">'+AN_SRC.map(c=>'<button type="button" class="'+(_anSrc===c[0]?'on':'')+'" onclick="anSetSrc(\''+c[0]+'\')">'+c[1]+'</button>').join('')+'</div><div class="muted" style="display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;">'+legend+'</div>';
   if(!subs.length) h+='<p class="muted">No analysed tests yet.</p>';
   subs.forEach((sj,si)=>{ const open=!!_anHS[sj.s];
     h+='<div style="border:1px solid var(--border);border-radius:14px;padding:2px 12px;margin-top:10px;"><button type="button" onclick="anHTogS('+si+')" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:none;padding:10px 0;min-height:0;text-align:left;color:inherit;"><span><b style="font-size:15px;">'+escH(sj.s)+'</b><br><span class="muted" style="font-size:12px;">'+sj.T.length+' topic'+(sj.T.length>1?'s':'')+' \u00b7 '+anDL(sj.last)+'</span></span><span style="display:flex;align-items:center;gap:8px;flex:none;"><span class="muted" style="font-size:12px;">'+anSm(sj.c)+' wrong</span><span aria-hidden="true" style="display:inline-block;transition:transform .2s;'+(open?'transform:rotate(180deg);':'')+'">'+CHV+'</span></span></button>';
@@ -8798,6 +9035,7 @@ function finishTest(){
   const entry = {date:new Date().toISOString(), mode:session.mode, tm:session.testMode||'practice', total, correct, incorrect, unattempted, accuracy, timeSec, topicBreakdown};
   if(mk){ Object.values(marksBy).forEach(b=>{ b.m=Math.round(b.m*100)/100; b.x=Math.round(b.x*100)/100; }); entry.marks=Math.round((correct*mk.r-incorrect*mk.w)*100)/100; entry.maxMarks=Math.round(total*mk.r*100)/100; entry.marksBy=marksBy; }
   if(R.subSec && Object.keys(R.subSec).length){ Object.keys(R.subSec).forEach(k=>{ R.subSec[k]=Math.round(R.subSec[k]); }); entry.subSec=R.subSec; }
+  if(session.rd){ const rows=[0,1,2].map(()=>({n:0,c:0,w:0})); Object.keys(session.answers).forEach(i=>{ const q=session.questions[i]; if(!q) return; const row=rows[Math.min(2,session.rdOf[i]||0)]; row.n++; if(String(session.answers[i]).toUpperCase()===String(q.correctKey).toUpperCase()) row.c++; else row.w++; }); rows.forEach(r=>{ r.m=mk?Math.round((r.c*mk.r-r.w*mk.w)*100)/100:null; }); session.rdRes=rows; entry.rd=rows; }
   try{ if(anOn('cm')||anOn('da')) addAnalysis(entry,session,mk); }catch(e){ console.warn(e); }
   history.push(entry);
   persistHistoryEntry(entry);
@@ -8825,7 +9063,7 @@ function renderResults(total,correct,incorrect,unattempted,accuracy,timeSec,wron
       <div class="stat"><div class="num">${total}</div><div class="lbl">Total</div></div>
       <div class="stat" style="grid-column:span 2;"><div class="num">${avgQ}s</div><div class="lbl">Avg time / question</div></div>
     </div>
-    ${plResultHtml()}
+    ${plResultHtml()}${rdResultHtml()}
     <div class="row">
       ${wrongIds.length ? `<button class="primary" onclick='startRetest(${JSON.stringify(wrongIds)})'>Retest incorrect (${wrongIds.length})</button>` : ''}
       <button class="secondary" onclick="openNotesAfterTest()"><svg class="nsvg" aria-hidden="true"><use href="#ico-notes"/></svg> Add a note</button>
@@ -9346,7 +9584,7 @@ var PL_RANK={overdue:0,behind:1,on:2,open:3,ahead:4,ready:5,wait:6,complete:9};
 function plStageName(o){ return o.k===0?'Reading':'Review '+o.k; }
 function plRender(){
   const box=$h('plBody'); if(!box) return; plRenderMode();
-  if(!plHas()){ box.innerHTML='<div class="card"><p class="muted" style="margin:0;">No plans yet. Tap Plan subjects, enter how many questions you will practise in each subject, then set the dates by which you want to finish.</p><div class="pl-btns"><button class="secondary" onclick="plBrkOpen()">Set breaks and off days first</button></div></div>'; plList=[]; return; }
+  if(!plHas()){ box.innerHTML='<div class="card"><p class="muted" style="margin:0;">No plans yet.</p><div class="pl-btns"><button class="secondary" onclick="plBrkOpen()">Set breaks and off days first</button></div></div>'; plList=[]; return; }
   if(!plSeen){ plSeenLoad().then(()=>{ try{ plRender(); }catch(e){} }); box.innerHTML='<p class="muted">Loading\u2026</p>'; return; }
   const P=plP(), simple=plSimple(P), cov=plCover(), bal=plBalance(P,cov), names=Object.keys(P.subs);
   const items=names.map(s=>({s,inf:plInfo(P,s,P.subs[s],cov[s]||plEC())})).filter(x=>x.inf);
@@ -9426,7 +9664,7 @@ function plCalHtml(P,items,names){
   let h='<div class="card pl-card"><div class="pl-calh"><b style="flex:1;align-self:center;">Calendar</b></div>';
   if(end){
     const sp=ex!=null?ex-end:null;
-    if(sp==null) h+='<div class="pl-sub" style="margin:0 0 10px;">Plan runs to '+plFmt(plDS(end))+'. Set your exam date on Home to see how many days are spare.</div>';
+    if(sp==null) h+='<div class="pl-sub" style="margin:0 0 10px;">Plan runs to '+plFmt(plDS(end))+'</div>';
     else h+='<div class="'+(sp<0?'pl-warn':'pl-ok')+'" style="margin-bottom:10px;">Plan runs to '+plFmt(plDS(end))+' \u00b7 exam '+plFmt(settings.examDate)+' \u00b7 '+(sp>=0?sp+' day'+(sp===1?'':'s')+' spare':'short by '+(-sp)+' day'+(sp===-1?'':'s')+'. Add fewer breaks or raise your daily goal.')+'</div>';
   }
   h+=plMonthHtml(P,cf,blocks,tn,ex)+plDayHtml(P,cf,blocks,tn,ex);
@@ -10642,7 +10880,7 @@ function renderArchRows(){
   { const A=archivedBank(); if(archQ.trim() && A.length<=3000 && leanGuard(A, renderArchRows)) return; }
   const all=archivedBank(), items=archFiltered(); archSel=new Set([...archSel].filter(id=>all.some(q=>q.id===id)));
   const btn=document.getElementById('archRestoreBtn'); if(btn){ btn.textContent='Restore selected ('+archSel.size+')'; btn.disabled=!archSel.size; }
-  if(!all.length){ box.innerHTML='<p class="empty">No archived questions yet. Use the \uD83D\uDDC4 button during a test to mark questions.</p>'; return; }
+  if(!all.length){ box.innerHTML='<p class="empty">No archived questions yet.</p>'; return; }
   if(!items.length){ box.innerHTML='<p class="empty">No archived question matches your search.</p>'; return; }
   if(leanGuard(items.slice(0,200), renderArchRows)) return;
   box.innerHTML=items.slice(0,200).map(q=>'<div class="pq" style="margin:6px 0;"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;"><input type="checkbox" data-id="'+escH(q.id)+'" '+(archSel.has(q.id)?'checked':'')+' onchange="archToggleSel(this.dataset.id,this.checked)" style="margin-top:3px;"><span style="font-size:13px;">'+escH(archSnip(q.text,150))
@@ -10853,7 +11091,7 @@ function maskActive(q, mode){
 }
 function buildMasks(list, mode){ const m={}; list.forEach((q,i)=>{ if(maskActive(q,mode)) m[i]='hide'; }); return m; }
 function maskBoxHtml(idx){
-  return '<div style="border:1.5px dashed var(--border);border-radius:14px;padding:16px;margin:10px 0;text-align:center;"><div style="font-size:22px;">🧠</div><p style="margin:6px 0 2px;font-weight:700;">Recall first</p><p class="muted" style="margin:0 0 12px;font-size:13px;">Think of the answer before you see the options.</p><div class="row pair" style="justify-content:center;gap:8px;"><button class="primary" onclick="maskReveal('+idx+',\'rec\')" title="Press R">I recall it (R)</button><button class="secondary" onclick="maskReveal('+idx+',\'show\')" title="Not recalled. Press T">Show options (T)</button></div></div>';
+  return '<div style="border:1.5px dashed var(--border);border-radius:14px;padding:16px;margin:10px 0;text-align:center;"><div style="font-size:22px;">🧠</div><p style="margin:6px 0 2px;font-weight:700;">Recall first</p><div class="row pair" style="justify-content:center;gap:8px;"><button class="primary" onclick="maskReveal('+idx+',\'rec\')" title="Press R">I recall it (R)</button><button class="secondary" onclick="maskReveal('+idx+',\'show\')" title="Not recalled. Press T">Show options (T)</button></div></div>';
 }
 function maskReveal(idx, how){
   if(!session || session.done || !session.mask || session.mask[idx]!=='hide') return;
