@@ -132,6 +132,11 @@ button:disabled{opacity:0.4;}
 .mgrid .mk{flex:none;font-weight:700;}
 .mgrid .mt{min-width:0;overflow-wrap:anywhere;}
 .mgrid .mh{font-size:.88em;color:var(--muted);font-weight:700;padding-bottom:3px;border-bottom:1px solid var(--border);margin-bottom:2px;}
+/* Tables inside questions and explanations (rows written as | a | b | c |) */
+.qtw{overflow-x:auto;max-width:100%;margin:8px 0;white-space:normal;-webkit-overflow-scrolling:touch;}
+.qtbl{border-collapse:collapse;font-size:.86em;font-weight:500;line-height:1.4;min-width:min(100%,280px);}
+.qtbl th,.qtbl td{border:1px solid var(--border);padding:5px 8px;text-align:left;vertical-align:top;overflow-wrap:normal;word-break:normal;hyphens:manual;}
+.qtbl th{background:var(--ink-bg,rgba(127,127,127,.12));font-weight:700;}
 .qhead{font-size:14.5px;font-weight:600;margin-bottom:4px;white-space:pre-wrap;}
 .srctag{color:var(--accent);font-size:12px;font-weight:600;margin-bottom:8px;}
 .expl{border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:8px 11px;margin:10px 0 4px;font-size:13.5px;line-height:1.55;background:var(--ink-bg,transparent);white-space:pre-line;overflow-wrap:anywhere;}
@@ -208,6 +213,9 @@ button:disabled{opacity:0.4;}
 .filter-subj input[type=checkbox]{width:18px;height:18px;flex-shrink:0;accent-color:var(--ink);}
 .filter-subj .sname{flex:1;font-weight:600;font-size:13.5px;cursor:pointer;}
 .filter-expand{background:none;border:none;color:var(--muted);font-size:13px;padding:4px 6px;cursor:pointer;}
+.pyq-sub{padding:4px 12px;margin:0 0 8px;} .pyq-row .num-input.pyq-ed{border-color:var(--accent);font-weight:700;} .pyq-h{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;padding:10px 0;color:var(--text);font-size:14.5px;font-weight:700;text-align:left;}
+.pyq-h .pyq-t{flex:1;min-width:0;} .pyq-h .pyq-tot{color:var(--muted);font-weight:700;} .pyq-h .chev{color:var(--muted);font-size:16px;}
+.pyq-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border);} .pyq-row .pyq-t{flex:1;min-width:0;font-size:13.5px;overflow-wrap:anywhere;} .pyq-row .num-input{width:76px;flex:none;text-align:center;}
 .pyqn{width:44px;text-align:right;font-size:12.5px;color:var(--muted);flex:none;} .pyqn.y{width:48px;color:var(--text);font-weight:700;}
 .filter-topic{display:flex;align-items:center;gap:8px;padding:6px 0 6px 26px;font-size:13px;}
 .filter-topic input[type=checkbox]{width:16px;height:16px;flex-shrink:0;accent-color:var(--ink);}
@@ -547,6 +555,7 @@ body[data-tab="test"]:not(.t-run):not(.t-res) #smartWrap{display:block;}
 </style>
 <script data-goatcounter="https://testmaker.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <!-- Firebase: only used for anonymous cloud sync, see firebaseConfig near the top of the main script -->
+<script src="pyq-data.js"></script>
 <script src="https://www.gstatic.com/firebasejs/11.8.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/11.8.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore-compat.js"></script>
@@ -1044,6 +1053,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
       </div>
       <button class="lrow" onclick="pfOpen('appearance')"><span>Appearance<small id="pfThemeSub"></small></span><span class="chev">›</span></button>
       <div class="grp-h">Questions and help</div>
+      <button class="lrow" onclick="pfOpen('pyq')"><span>Previous year questions<small id="pfPyqSub"></small></span><span class="chev">&#8250;</span></button>
       <button class="lrow" onclick="dupOpen()"><span>Remove duplicate questions</span><span class="chev">&#8250;</span></button>
       <button class="lrow" onclick="showInfo('starttest')"><span>How Test Maker works</span><span class="chev">›</span></button>
       <button class="lrow danger" style="margin-top:30px;" onclick="deleteAllFromSettings()">Delete all my questions</button>
@@ -1051,6 +1061,12 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
     <div id="pfSub-appearance" style="display:none;">
       <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>Appearance</h2></div>
       <div class="seg"><button id="thm-light" onclick="setThemePref('light')">☀️ Light</button><button id="thm-auto" onclick="setThemePref('auto')">Auto</button><button id="thm-dark" onclick="setThemePref('dark')">🌙 Dark</button></div>
+    </div>
+    <div id="pfSub-pyq" style="display:none;">
+      <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>Previous year questions</h2></div>
+      <p class="muted" style="margin:4px 4px 10px;font-size:12.5px;">How many questions were asked from each subtopic in the past 10 years (<span id="pyqYears"></span>), from the Civilsdaily Prelims Microthemes PDF. Change any number you want; an empty box goes back to the PDF number.</p>
+      <div id="pyqList"></div>
+      <button class="lrow danger" id="pyqClear" style="margin-top:14px;display:none;" onclick="pyqClearAll()">Reset all to the PDF numbers</button>
     </div>
     <div id="pfSub-revision" style="display:none;">
       <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>Revision method</h2></div>
@@ -1222,6 +1238,7 @@ Ans. (b)
     </div>
     <div id="testIdle" class="card">
       <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Choose your own</h3><button class="info-btn" onclick="showInfo('starttest')">i</button></div>
+      <div class="row" id="kindRow" style="margin:8px 0 2px;"></div>
       <div class="filterSummary" style="margin:8px 0;">
         <span id="filterSummaryText">All subjects &amp; topics</span>
         <button class="secondary sm" onclick="toggleFilterPicker()" id="filterToggleBtn">Choose</button>
@@ -3348,6 +3365,7 @@ async function initApp(){
   try{ srEnsure(); }catch(e){}
   renderBank();
   checkBackupReminder();
+  setTimeout(()=>{ pyqSeed(); }, 3500);
   setTimeout(()=>{ cleanLegacyCopy().catch(e=>console.warn(e)); }, 5000);
   setTimeout(()=>{ repairSplitWords(); }, 1500);
   setTimeout(()=>{ dailyBackup(); }, 6000);
@@ -3532,7 +3550,14 @@ function pdfOrderColumns(items, v){
     info.push({it, k, x:t[4], x1:t[4]+(it.width||0), y:t[5], txt:!!it.str.trim(), rot});
   });
   if(info.length!==items.length) return items;
-  const top=y0+H*0.92, bot=y0+H*0.08;
+  let top=y0+H*0.92; const bot=y0+H*0.08;
+  { /* (build index-46) A text line inside the top 8% strip that sits one normal line step above the first body line is body text, not a header. Before this the first line of
+       each column of such a page was taken for a header, glued together with the other column's first line, and the "Ans: (a) ..." printed there was lost. */
+    const ys=[]; info.forEach(o=>{ if(o.txt && !o.rot && o.y>=bot) ys.push(Math.round(o.y/3)*3); });
+    const rowsAll=Array.from(new Set(ys)).sort((a,b)=>b-a), inStrip=rowsAll.filter(y=>y>top), below=rowsAll.filter(y=>y<=top);
+    if(inStrip.length && inStrip.length<=2 && below.length>3){ const gaps=[]; for(let i=1;i<Math.min(below.length,60);i++){ const g=below[i-1]-below[i]; if(g>=7) gaps.push(g); } gaps.sort((a,b)=>a-b);   // full line steps only (sub- and superscript rows sit closer)
+      const sp=gaps[Math.floor(gaps.length/2)]||12; if(inStrip[inStrip.length-1]-below[0]<=sp*1.8) top=1e9; }
+  }
   const body=info.filter(o=>o.txt && !o.rot && o.y<=top && o.y>=bot);
   if(body.length<24) return items;
   let bestC=1e9, lo=0, hi=0;
@@ -3569,6 +3594,56 @@ function pdfDropSlanted(items){
   if(!sl || sl>tot*0.25) return items;
   return items.filter((it,k)=>!flag[k]);
 }
+/* ---------- Tables in PDFs (build index-41) ----------
+   While a page is read, every line also remembers its cells: pieces of text separated by a clearly wide gap (more than 1.2 times the font size; a normal
+   word space is about a quarter of that). Two or more consecutive lines with the same number of cells (2 to 8) whose columns sit under each other are a
+   table. The line text l.t is NEVER changed (heading detection, repeated-line removal and everything else read exactly what they read before). A table row
+   only gets l.tb = "| cell | cell |", and a wrapped second line of a cell is folded into its row (l.tbx = true, left out when the text is joined).
+   Rows that start an option "(a) .. (b) .." and match-the-following rows "A. ..  1. .." are never table rows: they keep their own layouts. */
+function pdfCellAdd(cur, it, x, gap, fs){
+  const t=it.str.trim(); if(!t) return;
+  const cs=cur.cells, last=cs[cs.length-1], sp=/\s$/.test(cur.t) || /^\s/.test(it.str) || gap>fs*0.1;
+  if(!last || cur.brk || gap>fs*1.2){ cs.push({x:x, e:x+(it.width||0), t:t}); cur.brk=false; }
+  else { last.t+=(sp?' ':'')+t; last.e=x+(it.width||0); }
+}
+function pdfMarkTables(lines){
+  try{
+    const MK=/^\(?[a-eA-E]\)/, LET=/^[A-Za-z]\.\s/, NUM=/^(?:\d{1,2}|[ivxIVX]{1,4})[.)]\s/;
+    const KEYC=/^(?:\d{1,3}|\(?[A-Ea-e*]\)?|\d{1,3}\s*\(?[A-Ea-e*]\)?|Q\.?\s*(?:No\.?)?|Que\.?\s*No\.?|Ans(?:wer)?\.?|Key|Sl\.?\s*No\.?|Qs?\.?\s*No\.?)$/i;
+    const ok=l=>{ const c=l.cells; if(!c || c.length<2 || c.length>8 || l.edge || l.rot) return false;
+      if(c.some(z=>MK.test(z.t))) return false;
+      if(c.every(z=>KEYC.test(z.t))) return false;   // an answer grid (\"1 B   31 A\" / \"Q. No.  Ans.\") is read by keyTables, never turned into a table
+      if(LET.test(c[0].t) && NUM.test(c[1].t)) return false;
+      if(c.some(z=>/^\(\s*(?:19|20)\d{2}\s*\)$/.test(z.t)) || /^\d{1,3}\s*[.)]\s+.*[:?]$/.test(c[0].t)) return false;   // a question line with its year at the right margin "131. Consider the following pairs :   (2014)"
+      if(c.filter(z=>/^\d{1,2}[.)]\s*\S/.test(z.t)).length>=2) return false;   // statements printed in two columns ("1. Albania   2. Bosnia") are a list, not a table
+      return true; };
+    const ov=(a,b,fs)=>Math.min(a.e,b.e)-Math.max(a.x,b.x)>0 || Math.abs(a.x-b.x)<=fs*1.5;
+    const fsOf=l=>l.size||10, clean=t=>String(t).replace(/\|/g,'/').replace(/\s+/g,' ').trim();
+    for(let i=0;i<lines.length;i++){
+      if(!ok(lines[i])) continue;
+      const rows=[{l:lines[i], c:lines[i].cells.map(z=>({x:z.x,e:z.e,t:clean(z.t)}))}], n=lines[i].cells.length, cont=[]; let j=i+1;
+      while(j<lines.length){
+        const nx=lines[j], prev=rows[rows.length-1], fs=fsOf(prev.l), dy=prev.l.y-nx.y;
+        if(ok(nx) && nx.cells.length===n && dy>0 && dy<=fs*3 && nx.cells.every((z,k)=>ov(prev.c[k],z,fs))){ rows.push({l:nx, c:nx.cells.map(z=>({x:z.x,e:z.e,t:clean(z.t)}))}); j++; continue; }
+        if(nx.cells && nx.cells.length>=1 && nx.cells.length<n && !nx.edge && !nx.rot && dy>0 && dy<=fs*2.2 && !MK.test(nx.cells[0].t) && !NUM.test(nx.cells[0].t) && !/[?:]$/.test(nx.cells[nx.cells.length-1].t)){
+          // a wrapped second line of a cell starts at its column's left edge and is no wider than that cell; a question line printed under the table is wider
+          const at=nx.cells.map(z=>prev.c.findIndex(q=>Math.abs(q.x-z.x)<=fs && z.e<=q.e+fs*0.5));
+          if(at.every(k=>k>=0)){
+            nx.cells.forEach((z,m)=>{ const q=prev.c[at[m]]; q.t=(q.t+' '+clean(z.t)).trim(); });
+            cont.push(nx); j++; continue; }
+        }
+        break;
+      }
+      if(rows.length>=3){   // a header and at least two rows: shorter runs are far more often layout than tables
+        rows.forEach(r=>{ r.l.tb='| '+r.c.map(z=>z.t).join(' | ')+' |'; });
+        cont.forEach(l=>{ l.tbx=true; });
+        i=j-1;
+      }
+    }
+  }catch(e){ /* tables are a refinement: never let one stop a PDF from loading */ }
+}
+/* the text of a line when pages are joined: a table row is written with pipes, the folded-in second line of a cell is left out */
+function pdfLineOut(pg){ return pg.filter(l=>!l.tbx).map(l=>(l.tb!==undefined?l.tb:l.t)); }
 async function pdfBuildPages(pdf, startP, endP, setStatus){
   const pages=[];
   for(let p=startP; p<=endP; p++){
@@ -3587,15 +3662,17 @@ async function pdfBuildPages(pdf, startP, endP, setStatus){
       const y=it.transform[5], x=it.transform[4];
       if(cur && lastY!==null && Math.abs(y-lastY)<=2){
         if(!it.str) return;                                   // empty fragment: nothing to add
-        if(!it.str.trim()){ if(!/\s$/.test(cur.t)) cur.t+=' '; lastEnd=x+(it.width||0); return; }   // explicit space fragment
+        if(!it.str.trim()){ if(!/\s$/.test(cur.t)) cur.t+=' '; if((it.width||0)>(Math.abs(it.transform[0])||it.height||10)*1.2) cur.brk=true; lastEnd=x+(it.width||0); return; }   // explicit space fragment (a very wide one is a column gap)
         note(it);
         const fs=Math.abs(it.transform[0])||it.height||10, gap=x-lastEnd;
+        pdfCellAdd(cur, it, x, gap, fs);
         if(/\s$/.test(cur.t) || /^\s/.test(it.str) || gap>fs*0.1) cur.t+=(/\s$/.test(cur.t)||/^\s/.test(it.str)?'':' ')+it.str;
         else cur.t+=it.str;                                   // touching/overlapping fragments = same word
-      } else { cur={t:it.str, y, x, sz:{}, rot:false}; lines.push(cur); if(it.str.trim()) note(it); }
+      } else { cur={t:it.str, y, x, sz:{}, rot:false, cells:[], brk:false}; lines.push(cur); if(it.str.trim()){ note(it); cur.cells.push({x:x, e:x+(it.width||0), t:it.str.trim()}); } }
       lastY=y; lastEnd=x+(it.width||0);
     });
     lines.forEach(l=>{ l.edge = l.y > v[1]+H*0.92 || l.y < v[1]+H*0.08; let best=0, bc=-1; for(const k in l.sz) if(l.sz[k]>bc){ bc=l.sz[k]; best=+k; } l.size=best; });
+    pdfMarkTables(lines);
     pages.push(lines);
   }
   return pages;
@@ -4245,7 +4322,7 @@ function learnNoteText(r){
 }
 async function pdfPagesToText(pdf, startP, endP, setStatus){
   const pages=pdfDropRunning(await pdfBuildPages(pdf, startP, endP, setStatus));
-  return pages.map(pg=>pg.map(l=>l.t).join('\n')).join('\n\n');
+  return pages.map(pg=>pdfLineOut(pg).join('\n')).join('\n\n');
 }
 /* ---------- Heading detection (multi-topic import) ----------
    A heading is a short, upright, mostly-letters line printed clearly BIGGER than the body text of the chosen pages (>= 1.3x the
@@ -4305,7 +4382,7 @@ function pdfSegmentPages(pages){
         if(cur.kind==='chapter' && cur.page===pi-1 && cur.title.toLowerCase().replace(/[^a-z0-9]/g,'')===t.toLowerCase().replace(/[^a-z0-9]/g,'')){ return; }   // the same chapter title printed again on the very next page: the chapter goes on, it does not start again
         flush(); cur={title:t,subject,lines:[],kind:'chapter',page:pi,pgi:pi,h0:t}; parent=t; lastHead=true; return;
       }
-      lastHead=false; romanOnly=false; cur.lines.push(l.t);
+      lastHead=false; romanOnly=false; if(!l.tbx) cur.lines.push(l.tb!==undefined?l.tb:l.t);
     });
   });
   flush();
@@ -4463,7 +4540,7 @@ async function repairSplitWords(){
    it joins soft line breaks into spaces and keeps a break only where the text is really structured -- blank lines,
    numbered/lettered/roman list items, bullets, match-the-following rows, Assertion/Reason/Statement/Codes lines, and
    a line that follows one ending in ":" or "?". */
-const REFLOW_KEEP=/^(?:\(?(?:[ivxIVX]{1,4}|[a-eA-E]|\d{1,2})[.)]\s|\((?:[ivxIVX]{1,4}|\d{1,2})\)|[A-Z]\.\s|[\u2022\u25CF\u25AA\-\u2013]\s|(?:Assertion|Reason|Statement|Codes?|Select|Choose|Consider|Match|List|Column|Read|Which|How many|Identify|Arrange|In (?:the )?(?:context|light|view)|In respect|With (?:reference|regard)|On the basis|Based on|Given below|Of the (?:above|statements?)|Using the|Use the|What)\b)/;
+const REFLOW_KEEP=/^(?:\||\(?(?:[ivxIVX]{1,4}|[a-eA-E]|\d{1,2})[.)]\s|\((?:[ivxIVX]{1,4}|\d{1,2})\)|[A-Z]\.\s|[\u2022\u25CF\u25AA\-\u2013]\s|(?:Assertion|Reason|Statement|Codes?|Select|Choose|Consider|Match|List|Column|Read|Which|How many|Identify|Arrange|In (?:the )?(?:context|light|view)|In respect|With (?:reference|regard)|On the basis|Based on|Given below|Of the (?:above|statements?)|Using the|Use the|What)\b)/;
 const AR_LEADIN=/^(?:Assertion|Statement)\s*\(?[A-Za-z]?\)?\s+and\s+(?:the\s+)?(?:other|another)\b/i;
 function reflowQ(t){
   return String(t==null?'':t).split(/\n{2,}/).map(par=>{
@@ -4471,7 +4548,7 @@ function reflowQ(t){
     par.split('\n').forEach(raw=>{
       const line=raw.trim(); if(!line) return;
       const prev=out.length?out[out.length-1]:null;
-      if(prev===null || (REFLOW_KEEP.test(line) && !AR_LEADIN.test(line)) || /[:?]$/.test(prev) || /\s{3,}/.test(line) || /\s{3,}/.test(prev)) out.push(line);
+      if(prev===null || (REFLOW_KEEP.test(line) && !AR_LEADIN.test(line)) || prev.charAt(0)==='|' || /[:?]$/.test(prev) || /\s{3,}/.test(line) || /\s{3,}/.test(prev)) out.push(line);
       else out[out.length-1]=prev+' '+line;
     });
     return out.join('\n');
@@ -4485,6 +4562,28 @@ function reflowQ(t){
    returned exactly as reflowQ() gives it. */
 const MROW_RE=/^([A-Za-z])\.\s*(.+?)\s{3,}(\d{1,2}|[ivxIVX]{1,4})\.\s*(.+)$/;
 const MHEAD_RE=/^(.*?)[\s\-\u2013:]*\b((?:List|Schedule|Column|Group|Set)[\s\-\u2013.]*(?:I|1|A))\s+((?:List|Schedule|Column|Group|Set)[\s\-\u2013.]*(?:II|2|B))\s*$/i;
+/* ===== Tables (build index-41) =====
+   A table is written as pipe rows, one row per line:  | Column I | Column II |   (the first row is the header; a row like |---|---| is optional and ignored).
+   The PDF reader writes detected tables this way, the AI prompt asks for it, and it can be typed by hand when editing a question.
+   Questions, explanations, flagged review and duel review all show it as a real table. */
+const TBL_ROW=/^\s*\|.*\|\s*$/, TBL_SEP=/^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+function tblIsRow(l){ return TBL_ROW.test(l) && !/^\s*\|\s*\|?\s*$/.test(l); }
+function tblCells(l){ let t=String(l).trim(); t=t.replace(/^\|/,'').replace(/\|$/,''); return t.split('|').map(c=>c.trim()); }
+function tblHtml(rows){
+  const body=rows.filter(r=>!TBL_SEP.test(r.join('|'))); if(!body.length) return '';
+  const n=Math.max.apply(null,body.map(r=>r.length)), cell=(tag,t)=>'<'+tag+'>'+escH(t||'')+'</'+tag+'>';
+  const row=(r,tag)=>{ let h=''; for(let i=0;i<n;i++) h+=cell(tag,r[i]); return '<tr>'+h+'</tr>'; };
+  return '<div class="qtw"><table class="qtbl"><thead>'+row(body[0],'th')+'</thead><tbody>'+body.slice(1).map(r=>row(r,'td')).join('')+'</tbody></table></div>';
+}
+/* Plain text (an explanation) with table rows shown as tables; text without any table row comes out exactly as escH() gave it. */
+function tblText(text){
+  const t=String(text==null?'':text); if(t.indexOf('|')<0) return escH(t);
+  const L=t.split('\n'); if(!L.some(tblIsRow)) return escH(t);
+  let out='', txt=[], rows=null;
+  const flushT=()=>{ if(txt.length){ out+=escH(txt.join('\n')); txt=[]; } }, flushR=()=>{ if(rows){ out+=tblHtml(rows); rows=null; } };
+  L.forEach(l=>{ if(tblIsRow(l)){ flushT(); (rows=rows||[]).push(tblCells(l)); } else { flushR(); txt.push(l); } });
+  flushT(); flushR(); return out;
+}
 /* option label as printed in the UPSC paper: (a) (b) (c) (d) */
 function optLbl(k){ return '('+String(k==null?'':k).toLowerCase()+')'; }
 function qHtml(text, prefix){
@@ -4494,12 +4593,13 @@ function qHtml(text, prefix){
 function qHtmlCore(text, prefix){
   prefix=prefix||'';
   if(/Assertion\s*\(A\)\s*:/i.test(text)) text=String(text).replace(/([.?!;])[ \t]+(Reason\s*\(R\)\s*:)/g,'$1\n$2');   // "Assertion (A): ... Reason (R): ..." run together: Reason goes on its own line
-  const L=reflowQ(text).split('\n'), segs=[]; let txt=null, grid=null;
-  const endGrid=()=>{ grid=null; }, addTxt=l=>{ if(!txt){ txt={t:'txt',lines:[]}; segs.push(txt); } txt.lines.push(escH(l)); };
+  const L=reflowQ(text).split('\n'), segs=[]; let txt=null, grid=null, tbl=null;
+  const endGrid=()=>{ grid=null; }, addTxt=l=>{ tbl=null; if(!txt){ txt={t:'txt',lines:[]}; segs.push(txt); } txt.lines.push(escH(l)); };
   const cell=(mk,t)=>'<div class="mc"><span class="mk">'+escH(mk)+'</span><span class="mt">'+escH(t)+'</span></div>';
   let any=false;
   for(let i=0;i<L.length;i++){
     let line=L[i], m=line.match(MROW_RE);
+    if(tblIsRow(line)){ endGrid(); txt=null; if(!tbl){ tbl={t:'tbl',rows:[]}; segs.push(tbl); } tbl.rows.push(tblCells(line)); any=true; continue; }
     if(!m){
       const h=line.match(MHEAD_RE), nx=L[i+1]||'';
       if(h && MROW_RE.test(nx)){
@@ -4509,7 +4609,7 @@ function qHtmlCore(text, prefix){
       }
     }
     if(m){
-      txt=null; if(!grid){ grid={t:'grid',cells:[]}; segs.push(grid); }
+      txt=null; tbl=null; if(!grid){ grid={t:'grid',cells:[]}; segs.push(grid); }
       grid.cells.push(cell(m[1]+'.',m[2].trim()), cell(m[3]+'.',m[4].trim())); grid.last=m[4].trim(); grid.mk=m[3]+'.'; any=true; continue;
     }
     if(grid && line.trim() && !REFLOW_KEEP.test(line) && !/^[A-E](?:\s+[A-E]){2,}\s*$/.test(line.trim()) && line.length<=80 && !/[:?]$/.test(line.trim()) && grid.last!==undefined){
@@ -4519,7 +4619,7 @@ function qHtmlCore(text, prefix){
   }
   if(!any) return prefix+escH(reflowQ(text));
   if(segs[0].t==='txt') segs[0].lines[0]=prefix+segs[0].lines[0]; else segs.unshift({t:'txt',lines:[prefix]});
-  return segs.map(g=>g.t==='grid'?'<div class="mgrid">'+g.cells.join('')+'</div>':'<div>'+g.lines.join('\n')+'</div>').join('');
+  return segs.map(g=>g.t==='grid'?'<div class="mgrid">'+g.cells.join('')+'</div>':(g.t==='tbl'?tblHtml(g.rows):'<div>'+g.lines.join('\n')+'</div>')).join('');
 }
 /* Finds the option run a,b,c,(d,e) in ANY marker style: "(a)", "a)", "A." (line start) or "(A)". The LAST complete run wins,
    so a "match the following" list (A. B. C. D.) before "a) b) c) d)" options is left in the question text. */
@@ -4597,7 +4697,8 @@ function reflowExpl(lines){
   let t='';
   lines.forEach(l=>{
     if(!t){ t=l; return; }
-    if(/[A-Za-z]-$/.test(t) && /^[a-z]/.test(l)) t=t.slice(0,-1)+l;
+    if(l.charAt(0)==='|' || t.slice(t.lastIndexOf('\n')+1).charAt(0)==='|') t+='\n'+l;   // table rows (| a | b |) keep their own lines
+    else if(/[A-Za-z]-$/.test(t) && /^[a-z]/.test(l)) t=t.slice(0,-1)+l;
     else if(EX_BRK.test(l) || (EX_SENT.test(l) && /[.!?:]$/.test(t)) || /(?:^|\n)(?:Key Concept|Fact Box:?|Page Reference:?)$/.test(t)) t+='\n'+l;   // a heading line such as "Key Concept" keeps its paragraph on the next line
     else t+=' '+l;
   });
@@ -5100,7 +5201,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-40';
+const APP_BUILD = 'index-49';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -5632,7 +5733,7 @@ function renderMultiSegs(){
   multiSegs.forEach((c,i)=>{
     const d=document.createElement('div'); d.className='filter-topic'; d.style.paddingLeft='0';
     d.innerHTML=`<input type="checkbox" ${c.on?'checked':''} ${c.found.length?'':'disabled'} onchange="multiSegs[${i}].on=this.checked;syncMsBtn()">`
-      +`<input type="text" class="tag-input" style="flex:1;min-width:0;" placeholder="Topic name" value="${acEsc(c.title)}" oninput="multiSegs[${i}].title=this.value">`
+      +`<input type="text" class="tag-input" style="flex:1;min-width:0;" placeholder="Topic name" list="${topicDL()}" value="${acEsc(c.title)}" oninput="multiSegs[${i}].title=this.value">`
       +`<span class="muted" style="font-size:12px;white-space:nowrap;">${c.found.length} Q</span>`
       +(i>0?`<button class="secondary" style="padding:4px 9px;" title="Merge into the topic above" onclick="msMerge(${i})">\u2191</button>`:'');
     el.appendChild(d);
@@ -5740,6 +5841,7 @@ function saveBatch(){
   newQs.forEach(newQ=>bank.push(newQ));
   { let _tp=false; ready.forEach(q=>{ if(q.bk && q.bp && tposNote(q.subject,q.topic,q.bk,q.bp)) _tp=true; }); if(_tp) persistSettings(); }   // book position of each topic, so later sessions slot in at the right place
   if(newQs.length) persistNewQuestions(newQs);
+  try{ rememberTopics(ready); }catch(e){}
   parsedBatch = parsedBatch.filter(q=>!q.correctKey);
   if(newQs.length || dd.dupes){   // saved ones (and skipped repeats) leave the paste box; questions still missing an answer stay in it (nothing left -> empty box)
     document.getElementById('pasteArea').value = parsedBatch.map(q=>q.num+'. '+q.text+'\n'+q.options.map(o=>'('+o.key+') '+o.text).join('\n')).join('\n\n');
@@ -5783,7 +5885,7 @@ RULES:
 5a. Explanations: give an Explanation line for EVERY question that has one printed, copied as one paragraph. If the paper says something like "See the explanation of above question", copy the full text of that earlier explanation instead of the sentence.
 6. If the paper is bilingual (English and Hindi), output the English version only.
 7. Skip headers, footers, watermarks, page numbers, instructions, advertisements and social-media handles.
-8. If a question depends on a figure, table or map, describe it briefly in square brackets, e.g. [Figure: ...], and write tables as plain text rows.
+8. If a question depends on a figure or map, describe it briefly in square brackets, e.g. [Figure: ...]. Write every TABLE as pipe rows, one row per line, header row first, placed in the question text before the options, e.g.\n| Column I | Column II |\n| A. Aihole | 1. Karnataka |\nDo not describe a table in words and do not turn it into a list.
 9. Put your whole answer in ONE plain-text code block so I can copy it with one tap. No greeting, no comments outside the block.
 10. If the paper has more than 30 questions, give the first 30, then stop. When I reply "continue", carry on from the next question number in a new code block in the same format.
 
@@ -6498,11 +6600,11 @@ function attachSuggest(inputId, getList, nextId){
 }
 function initSuggest(){
   const uniq=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y));
-  attachSuggest('batchSubj',()=>uniq(bank.map(q=>q.subject)), 'batchTopic');
+  attachSuggest('batchSubj',()=>uniq(bank.map(q=>q.subject).concat(pyqSubjects(), Object.keys(settings.myTopics||{}))), 'batchTopic');
   attachSuggest('batchTopic',()=>{
     const s=(document.getElementById('batchSubj').value||'').trim().toLowerCase();
     const inSubj=s ? bank.filter(q=>(q.subject||'').toLowerCase()===s) : [];
-    return uniq((inSubj.length ? inSubj : bank).map(q=>q.topic));
+    return uniq((inSubj.length ? inSubj : bank).map(q=>q.topic).concat(pyqTopicsFor(s), myTopicsFor(s)));
   }, null);
   ['batchSubj','batchTopic'].forEach(id=>{ const el=document.getElementById(id); if(el) ['input','change'].forEach(ev=>el.addEventListener(ev,onBatchTag)); });
   ['pdfFrom','pdfTo'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('input',()=>{ pdfAuto=false; pdfResume=null; const st=document.getElementById('pdfStatus'); if(st && /pages|page range|PDF/.test(st.textContent) && pickedPdf) st.textContent=''; }); });
@@ -7270,11 +7372,24 @@ function pbExplain(t){
   let s=''; out.forEach(l=>{ if(l.charAt(0)==='\n') s+=l+' '; else if(/^\u2022/.test(l)) s+='\n'+l; else s+=(s&&!/\n$|: $/.test(s)?' ':'')+l; });
   return s.replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').trim();
 }
+/* Options (a)..(d) of a block. An option runs until the next option marker, so one that wraps onto a second printed line is kept whole (build index-46; before this the text
+   after the first line break was dropped). The LAST option has nothing after it to stop at, so it takes following lines only while they look like a wrapped continuation (they start
+   in lower case); a line that starts a sentence is the explanation. The end of the last option is kept in o._e (not enumerable) so the text after it can be used. */
 function pbOptions(txt){
-  const re=/(^|\s)\(([a-d])\)\s*/g, hits=[]; let m;
-  while((m=re.exec(txt))){ hits.push({k:m[2],s:m.index+m[1].length,e:re.lastIndex}); }
-  const o={};
-  hits.forEach((h,i)=>{ if(o[h.k]) return; let seg=txt.slice(h.e, i+1<hits.length?hits[i+1].s:txt.length); const nl=seg.indexOf('\n'); if(nl>=0) seg=seg.slice(0,nl); seg=seg.replace(/\s+/g,' ').trim(); if(seg) o[h.k]=seg; });
+  /* markers are taken in order a, b, c, d (a later one may be glued to the text before it: "Parliament Affairs(d) Ministry"); the first one needs a space or line start in front,
+     so "Assertion (A)" and a repeated "(b)" in the explanation are not options */
+  const re=/(^|[^\s])?\(([a-d])\)\s*/g, hits=[]; let m, want='a';
+  const re2=/\(([a-d])\)\s*/g;
+  while((m=re2.exec(txt))){ if(m[1]!==want) continue; const prev=m.index>0?txt.charAt(m.index-1):' ';
+    if(want==='a' && !/\s/.test(prev)) continue;
+    hits.push({k:m[1],s:m.index,e:re2.lastIndex}); want=String.fromCharCode(want.charCodeAt(0)+1); if(want>'d') break; }
+  const o={}; let endAt=-1;
+  hits.forEach((h,i)=>{ if(o[h.k]) return; const last=i+1>=hits.length;
+    let seg=txt.slice(h.e, last?txt.length:hits[i+1].s), cut=seg.length;
+    if(last){ const ls=seg.split('\n'); let n=1, len=ls[0].length; while(n<ls.length && /^[a-z(\u2018\u201c'"]/.test(ls[n].trim()) && !/^(Ans|Option)\b/.test(ls[n].trim())){ len+=1+ls[n].length; n++; } cut=len; }
+    seg=seg.slice(0,cut); if(h.k==='d' || last) endAt=h.e+cut;
+    seg=seg.replace(/\s+/g,' ').trim(); if(seg) o[h.k]=seg; });
+  Object.defineProperty(o,'_e',{value:endAt,enumerable:false});
   return o;
 }
 function pbSegment(L, kind, maxN){
@@ -7298,18 +7413,19 @@ function pbBlock(L, a, b, kind){
   const txt=L.slice(a,b).join('\n'), thisYear=new Date().getFullYear();
   let year=null; const yre=/\(((?:19|20)\d{2})\)/g; let ym;
   if(kind==='year'){ while((ym=yre.exec(txt))){ const y=+ym[1]; if(y>=1995 && y<=thisYear){ year=y; break; } } }
-  let am=txt.match(/Ans[\s.:]*\(([a-d])\)/) || txt.match(/Option\s*\(([a-d])\)\s*is\s*correct/);
+  let am=txt.match(/Ans[\s.:]*\(([a-d])(?:\s*[,&\/]\s*([a-d]))*\)/) || txt.match(/Option\s*\(([a-d])\)\s*is\s*correct/);   // "Ans: (b,d)" = two answers: the first is taken, the pair is kept in .alts
   const ans=am?am[1]:null;
   let pre=am?txt.slice(0,am.index):txt.slice(0,800);
   if(year) pre=pre.replace('('+year+')','');
   pre=pre.replace(/^\d{1,3}\.\s*/,'');
-  const optsBefore=(pre.match(/(^|\s)\([a-d]\)\s/g)||[]).length>=4;
+  const optsBefore=Object.keys(pbOptions(pre)).length>=4;
   const fo=pre.search(/(^|\s)\(a\)\s/);
   const stem=pre.slice(0, fo>=0?fo:pre.length).replace(/[ \t]+/g,' ').trim();
   const src=optsBefore?pre:(year?txt.replace('('+year+')',''):txt);
   const opts=pbOptions(src);
-  const expl=am?pbExplain(txt.slice(am.index+am[0].length)):'';
-  return {year, answer:ans, stem:pbClean(stem), options:opts, explanation:expl};
+  let expl=am?pbExplain(txt.slice(am.index+am[0].length)):'';
+  if(!am && opts._e>0){ const rest=src.slice(opts._e); if(rest.trim().length>20) expl=pbExplain(rest); }   // the book printed no answer line: what follows the options is still the explanation
+  return {year, answer:ans, alts:(am&&/[,&\/]/.test(am[0]))?am[0].replace(/^Ans[\s.:]*/,'').replace(/[^a-d]/g,''):'', stem:pbClean(stem), options:opts, explanation:expl};
 }
 function pbDone(q){ return !!(q.answer && q.options.a && q.options.b && q.options.c && q.options.d && q.stem.length>12 && !/^Consider the following (statements|pairs|information)[:.]?\s*$/i.test(q.stem.replace(/\s+/g,' ').trim())); }
 /* pages: array of arrays of line strings (one array per PDF page). Returns {items, skipped, subjects}. */
@@ -7377,11 +7493,14 @@ async function pyqBookUpload(ev){
   try{
     st.textContent='Loading PDF engine\u2026'; const lib=await ensurePdfJs(); const buf=await file.arrayBuffer();
     const pdf=await lib.getDocument({data:buf, verbosity:0}).promise, pages=[];
-    for(let s=1;s<=pdf.numPages;s+=20){ const e=Math.min(pdf.numPages,s+19); const part=await pdfBuildPages(pdf,s,e,m=>{ st.textContent=m; }); part.forEach(pl=>pages.push(pl.map(l=>l.t))); }
+    for(let s=1;s<=pdf.numPages;s+=20){ const e=Math.min(pdf.numPages,s+19); const part=await pdfBuildPages(pdf,s,e,m=>{ st.textContent=m; }); part.forEach(pl=>pages.push(pdfLineOut(pl))); }
     const res=pbParse(pages,m=>{ st.textContent=m; }); pbParsed=res;
     const subs={}; res.items.forEach(q=>{ subs[q.subject]=(subs[q.subject]||0)+1; });
     if(!res.items.length){ st.textContent='No questions found. This reader is made for the PW OnlyIAS PYQ book.'; return; }
-    st.textContent=res.items.length+' questions found in '+Object.keys(subs).length+' subjects'+(res.skipped.length?' ('+res.skipped.length+' left out: tables or missing options)':'')+'.';
+    st.textContent='Sorting the questions into subtopics\u2026'; let note='';
+    if(await pyqLoadKeys()){ const c=pyqClassify(res.items); note=' '+c.hit+' are filed under the Civilsdaily subtopics; '+c.extra+' that have no subtopic go under PYQ, year by year.'; }
+    else note=' (The subtopic list could not be loaded, so the book\u2019s own chapters are used.)';
+    st.textContent=res.items.length+' questions found.'+note+(res.skipped.length?' '+res.skipped.length+' left out (missing answer or options).':'');
     go.style.display='';
   }catch(e){ console.warn(e); st.textContent=(typeof pdfErrText==='function')?pdfErrText(e):'Could not read that PDF.'; }
   ev.target.value='';
@@ -7578,10 +7697,11 @@ function renderIssueList(){
       </div>`).join('');
       return `<div class="pq">
         <textarea style="min-height:70px;width:100%;" oninput="setDraftText(this.value)">${editDraft.text}</textarea>
+        <div class="muted" style="font-size:11.5px;margin:2px 0 4px;">Table: one row per line, like | Dam | River |. The first row is the header.</div>
         ${optsHtml}
         <div class="row" style="margin-top:6px;">
           <input type="text" id="editSubjInput" class="tag-input" value="${editDraft.subject}" oninput="setDraftField('subject',this.value)" placeholder="Subject *">
-          <input type="text" id="editTopicInput" class="tag-input" value="${editDraft.topic}" oninput="setDraftField('topic',this.value)" placeholder="Topic *">
+          <input type="text" id="editTopicInput" class="tag-input" list="${topicDL()}" value="${editDraft.topic}" oninput="setDraftField('topic',this.value)" placeholder="Topic *">
         </div>
         <input type="text" class="tag-input" style="margin-top:6px;width:100%;" value="${editDraft.sourceTag}" oninput="setDraftField('sourceTag',this.value)" placeholder="Year/Exam tag (optional)">
         <div class="row" style="margin-top:8px;">
@@ -8055,7 +8175,7 @@ function topicCmp(ord, subj){ return (a,b)=>{ const ka = subj+'\u0001'+a, kb = s
 /* ---------- Multi-select subject/topic filter for test creation ---------- */
 function getSubjectTopicsMap(){
   const map = {};
-  liveBank().forEach(q=>{
+  testPool().forEach(q=>{
     const s = q.subject || 'General';
     const t = q.topic || 'General';
     if(!map[s]) map[s] = new Set();
@@ -8139,7 +8259,7 @@ function setupPanelsClose(keep){
 /* PYQ numbers for the picker: per topic, how many questions are in the bank (All) and how many times it was asked in the last 10 years of papers (PYQ).
    Every exam tag with a year counts once, so a question asked in two years counts twice. When the bank has UPSC papers, only those are counted. */
 function pyqStats(){
-  const lb=liveBank(); let maxY=0, hasU=false;
+  const lb=testPool(); let maxY=0, hasU=false;
   lb.forEach(q=>{ if(!q.sourceTag) return; examEntries(q.sourceTag).forEach(e=>{ if(e.year && e.key.indexOf('upsc')===0) hasU=true; }); });
   const ok=e=>e.year && (!hasU || e.key.indexOf('upsc')===0);
   lb.forEach(q=>{ if(!q.sourceTag) return; examEntries(q.sourceTag).forEach(e=>{ if(ok(e) && e.year>maxY) maxY=e.year; }); });
@@ -8150,6 +8270,12 @@ function pyqStats(){
     o.all++; so.all++;
     if(q.sourceTag && maxY) examEntries(q.sourceTag).forEach(e=>{ if(ok(e) && e.year>maxY-10){ o.pyq++; so.pyq++; has=true; } });
   });
+  /* A topic's PYQ number: what the student typed in Profile > Previous year questions (settings.pyqN), else the Civilsdaily number for that subtopic (pyq-data.js,
+     asked in PYQ_FROM to PYQ_TO), else the questions of the bank that carry an exam year (the automatic count above). */
+  const man=(typeof settings!=='undefined' && settings && settings.pyqN) || {}, dm=pyqDefaults();
+  Object.keys(t).forEach(s=>{ let tot=0, au=0; Object.keys(t[s]).forEach(tp=>{ const o=t[s][tp], k=pyqKey(s,tp), v=man[k], d=dm[k]; o.auto=o.pyq; au+=o.pyq;
+    if(typeof v==='number' && v>=0){ o.pyq=v; o.man=true; has=true; } else if(typeof d==='number'){ o.pyq=d; has=true; }
+    tot+=o.pyq; }); sj[s].pyq=tot; sj[s].auto=au; });
   return {t:t, sj:sj, has:has};
 }
 function hyCoverage(st){
@@ -8176,9 +8302,11 @@ function applyHighYield(){
 function renderFilterTree(){
   const el = document.getElementById('filterTree');
   if(!el) return;
-  const map = getSubjectTopicsMap(), st=pyqStats();
+  renderKindRow();
+  const map = getSubjectTopicsMap(), st=pyqStats(), ser=testKindNow()==='series';
+  if(ser) st.has=false;   // Test series: subjects only, no PYQ numbers
   let subjects = Object.keys(map);
-  if(!subjects.length){ el.innerHTML = '<p class="empty">No questions yet.</p>'; return; }
+  if(!subjects.length){ el.innerHTML = '<p class="empty">'+(ser?'No test-series questions yet. Upload a test and it appears here.':'No PYQs yet.')+'</p>'; hyRender(st); return; }
   const pq=(s,tp)=>((st.t[s]||{})[tp]||{all:0,pyq:0});
   if(st.has){ subjects=subjects.slice().sort((a,b)=>((st.sj[b]||{pyq:0}).pyq-(st.sj[a]||{pyq:0}).pyq)); }
   const fc = bank.filter(q=>q.flagged).length;
@@ -8189,15 +8317,15 @@ function renderFilterTree(){
   el.innerHTML = flagRow + subjects.map(s=>{
     let topics = map[s];
     if(st.has) topics=topics.slice().sort((a,b)=>(pq(s,b).pyq-pq(s,a).pyq)||(pq(s,b).all-pq(s,a).all));
-    const expanded = expandedFilterSubjects.has(s), so=st.sj[s]||{all:0,pyq:0};
+    const expanded = !ser && expandedFilterSubjects.has(s), so=st.sj[s]||{all:0,pyq:0};
     const topicsHtml = expanded ? topics.map(t=>
       `<label class="filter-topic"><input type="checkbox" ${topicChecked(s,t)?'checked':''} onchange="toggleFilterTopic('${esc(s)}','${esc(t)}')"><span style="flex:1;min-width:0;">${escH(t)}</span><span class="pyqn">${pq(s,t).all}</span>${st.has?`<span class="pyqn y">${pq(s,t).pyq}</span>`:''}</label>`
     ).join('') : '';
     return `<div class="filter-subj">
         <input type="checkbox" class="subj-cb" ${subjectCheckState(s)==='all'?'checked':''} onchange="toggleFilterSubject('${esc(s)}')">
-        <span class="sname" onclick="toggleFilterExpand('${esc(s)}')">${escH(s)}</span>
+        <span class="sname" onclick="${ser?`toggleFilterSubject('${esc(s)}')`:`toggleFilterExpand('${esc(s)}')`}">${escH(s)}</span>
         <span class="pyqn">${so.all}</span>${st.has?`<span class="pyqn y">${so.pyq}</span>`:''}
-        <button class="filter-expand" onclick="toggleFilterExpand('${esc(s)}')">${expanded?'\u25BE':'\u25B8'}</button>
+        ${ser?'':`<button class="filter-expand" onclick="toggleFilterExpand('${esc(s)}')">${expanded?'\u25BE':'\u25B8'}</button>`}
       </div>${topicsHtml}`;
   }).join('');
   const cbs = el.querySelectorAll('.subj-cb');
@@ -8415,9 +8543,10 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden){ _qHid=Da
 function setTimeLimitMin(v){ const n=Math.floor(Number(v)); testTL.min = n>0 ? Math.min(n,1000) : 0; }
 function fmtLeft(sec){ sec=Math.max(0,Math.floor(sec)); const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), x=sec%60; return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0'); }
 function subjectPool(){
-  if(testFilterSel === null) return liveBank();
+  if(testFilterSel === null) return liveBank().filter(q=>qKindOk(q) || (testMixFlagged && q.flagged));
   return liveBank().filter(q=>{
     if(testMixFlagged && q.flagged) return true;
+    if(!qKindOk(q)) return false;
     const s = q.subject || 'General';
     const t = q.topic || 'General';
     const sel = testFilterSel[s];
@@ -8426,7 +8555,7 @@ function subjectPool(){
     return sel.has(t);
   });
 }
-function updateFilterSummary(){ refreshNotesBtn(); try{ kwRender(); }catch(e){}
+function updateFilterSummary(){ refreshNotesBtn(); try{ kwRender(); }catch(e){} try{ renderKindRow(); }catch(e){}
   const txt = document.getElementById('filterSummaryText');
   if(!txt) return;
   const filtered = getFilteredBank();
@@ -8617,7 +8746,7 @@ function startRetest(ids){ beginSession(bank.filter(q=>!q.arch && ids.includes(q
    Stored for every question. Hidden during tests: exam mode never shows them, practice mode has the 💡 button under the options (or the E key).
    After a test they are shown, with no button, under each wrong question, and under flagged questions. */
 let explOpen = {};
-function explBlock(q){ return q && q.explanation ? '<div class="expl"><div class="eh">\uD83D\uDCA1 Explanation</div>'+escH(q.explanation)+'</div>' : ''; }
+function explBlock(q){ return q && q.explanation ? '<div class="expl"><div class="eh">\uD83D\uDCA1 Explanation</div>'+tblText(q.explanation)+'</div>' : ''; }
 /* ===== Spaced repetition: DATA ONLY (screens come later) =====
    Every flagged question carries  sr = {o, k, d, w}:
      o = the day it entered review (the day it was marked wrong or flagged); review days are counted from this day
@@ -10472,8 +10601,8 @@ function enhanceResults(total,correct,incorrect,unattempted,accuracy){
 /* Profile and Settings */
 function openProfile(){ try{ pfBack(); }catch(e){} switchTab('profile'); }
 /* Profile is a short menu; Appearance and Revision & flags open as their own page and the back arrow returns to the menu */
-function pfOpen(k){ const h=$h('pfHome'); if(h) h.style.display='none'; ['appearance','revision'].forEach(x=>{ const e=$h('pfSub-'+x); if(e) e.style.display = x===k ? '' : 'none'; }); window.scrollTo(0,0); }
-function pfBack(){ ['appearance','revision'].forEach(x=>{ const e=$h('pfSub-'+x); if(e) e.style.display='none'; }); const h=$h('pfHome'); if(h) h.style.display=''; window.scrollTo(0,0); }
+function pfOpen(k){ const h=$h('pfHome'); if(h) h.style.display='none'; ['appearance','revision','pyq'].forEach(x=>{ const e=$h('pfSub-'+x); if(e) e.style.display = x===k ? '' : 'none'; }); if(k==='pyq'){ try{ pyqEditRender(); }catch(e){ logIssue('pyq-screen', errBrief(e), String(e&&e.message).slice(0,60)); } } window.scrollTo(0,0); }
+function pfBack(){ try{ pyqFlush(); }catch(e){} ['appearance','revision','pyq'].forEach(x=>{ const e=$h('pfSub-'+x); if(e) e.style.display='none'; }); const h=$h('pfHome'); if(h) h.style.display=''; try{ renderProfile(); }catch(e){} window.scrollTo(0,0); }
 function accountState(){
   if(typeof inClaudeViewer==='function' && inClaudeViewer()) return 'viewer';
   let u=null;
@@ -10492,7 +10621,149 @@ function renderProfile(){
   renderThemeSeg(); renderSrSettings(); { const ch=$h('autoUnflagChk'); if(ch) ch.checked=autoUnflagOn(); }
   { const m={afwChk:afwOn(),anCm:anOn('cm'),anCr:anOn('cr'),anDa:anOn('da'),anSf:anOn('sf')}; Object.keys(m).forEach(id=>{ const e=$h(id); if(e) e.checked=m[id]; }); const c=$h('anCr'); if(c) c.disabled=!anOn('cm'); const f=$h('anSf'); if(f) f.disabled=!anOn('da'); }
   { const t=(settings.theme==='dark'||settings.theme==='light')?settings.theme:'auto'; const e=$h('pfThemeSub'); if(e) e.textContent=t==='auto'?'Auto':(t==='dark'?'Dark':'Light'); const r=$h('pfRevSub'); if(r) r.textContent=smartOn()?'Smart revision':'Manual spaced repetition'; }
+  { const e=$h('pfPyqSub'); if(e){ const n=Object.keys(pyqManual()).length; e.textContent = n ? n+' number'+(n===1?'':'s')+' changed' : 'Past 10 years, '+PYQ_FROM+' to '+PYQ_TO; } }
   $h('pfSolved').textContent=fmtN(totalAttempted()); $h('pfStreak').textContent=($h('streakN')||{}).textContent||'0'; $h('pfTests').textContent=(history||[]).length;
+}
+/* ===== Profile > Previous year questions (builds index-41, index-42) =====
+   The list of subjects and subtopics and the starting numbers come from the Civilsdaily "Prelims Microthemes 2008-2026" PDF (pyq-data.js): for every subtopic, how many
+   questions were asked in each year. The number shown is the total for the past 10 years, PYQ_FROM to PYQ_TO (counted back from 2026). The student can type another number;
+   only a number that differs from the PDF is saved, in settings.pyqN = {'subject\u0001subtopic': n} (a normal synced setting). The topic picker, the "Asked at least N times"
+   shortcut and the "% covered" line use it (see pyqStats). An empty box = the PDF number again. */
+const PYQ_TO=2026, PYQ_FROM=PYQ_TO-9;
+let pyqOpenSub=new Set(), pyqTimer=null, _pyqDef=null;
+function pyqManual(){ const m=settings && settings.pyqN; return (m && typeof m==='object') ? m : {}; }
+function pyqKey(s,t){ return s+'\u0001'+t; }
+/* 'subject\u0001subtopic' -> the PDF's count for PYQ_FROM..PYQ_TO (empty until pyq-data.js has loaded) */
+function pyqDefaults(){
+  const D=window.PYQ_DATA; if(!D || !D.themes) return {};
+  if(_pyqDef && _pyqDef.n===D.themes.length) return _pyqDef.m;
+  const m={}, i0=PYQ_FROM-D.from, i1=PYQ_TO-D.from;
+  D.themes.forEach(t=>{ let n=0; for(let i=Math.max(0,i0);i<=i1 && i<t[2].length;i++) n+=t[2][i]||0; m[pyqKey(t[0],t[1])]=n; });
+  _pyqDef={n:D.themes.length, m:m}; return m;
+}
+function pyqEditRender(){
+  const box=$h('pyqList'); if(!box) return;
+  const yr=$h('pyqYears'); if(yr) yr.textContent=PYQ_FROM+' to '+PYQ_TO;
+  const D=window.PYQ_DATA;
+  if(!D || !D.themes){ box.innerHTML='<p class="empty">The subtopic list could not be loaded. Open the app once with an internet connection and try again.</p>'; const c=$h('pyqClear'); if(c) c.style.display='none'; return; }
+  const man=pyqManual(), dm=pyqDefaults(), subs=[], by={};
+  D.themes.forEach(t=>{ if(!by[t[0]]){ by[t[0]]=[]; subs.push(t[0]); } by[t[0]].push(t[1]); });
+  box.innerHTML=subs.map(s=>{
+    const open=pyqOpenSub.has(s), tot=by[s].reduce((a,tp)=>{ const v=man[pyqKey(s,tp)]; return a+(typeof v==='number'?v:dm[pyqKey(s,tp)]); },0);
+    const rows=open ? by[s].map(tp=>{ const k=pyqKey(s,tp), v=man[k], has=typeof v==='number';
+      return '<label class="pyq-row"><span class="pyq-t">'+escH(tp)+'</span><input type="number" class="num-input'+(has?' pyq-ed':'')+'" inputmode="numeric" min="0" max="999" data-s="'+escH(s)+'" data-t="'+escH(tp)+'" value="'+(has?v:dm[k])+'" placeholder="'+dm[k]+'" oninput="pyqSet(this)" aria-label="Questions asked in the past 10 years: '+escH(tp)+'"></label>'; }).join('') : '';
+    return '<div class="card pyq-sub"><button type="button" class="pyq-h" data-s="'+escH(s)+'" onclick="pyqToggle(this)"><span class="pyq-t">'+escH(s)+'</span><b class="pyq-tot">'+tot+'</b><span class="chev">'+(open?'\u25BE':'\u25B8')+'</span></button>'+rows+'</div>';
+  }).join('');
+  const c=$h('pyqClear'); if(c) c.style.display = Object.keys(man).length ? '' : 'none';
+}
+function pyqToggle(btn){ const s=btn.getAttribute('data-s'); if(pyqOpenSub.has(s)) pyqOpenSub.delete(s); else pyqOpenSub.add(s); pyqEditRender(); }
+function pyqSet(inp){
+  const s=inp.getAttribute('data-s'), t=inp.getAttribute('data-t'), k=pyqKey(s,t), raw=String(inp.value).trim(), dm=pyqDefaults();
+  const m=settings.pyqN=Object.assign({}, pyqManual());
+  if(raw===''){ delete m[k]; } else { const n=Math.max(0,Math.min(999,Math.floor(+raw))); if(!isFinite(n)) return; if(n===dm[k]) delete m[k]; else m[k]=n; }
+  if(!Object.keys(m).length) delete settings.pyqN;
+  inp.classList.toggle('pyq-ed', typeof m[k]==='number');
+  // this subject's total, without redrawing (the box being typed in keeps its focus)
+  try{ let tot=0; (window.PYQ_DATA.themes||[]).forEach(th=>{ if(th[0]===s){ const kk=pyqKey(s,th[1]), v=m[kk]; tot+=(typeof v==='number')?v:dm[kk]; } });
+    document.querySelectorAll('#pyqList .pyq-h').forEach(b=>{ if(b.getAttribute('data-s')===s){ const e=b.querySelector('.pyq-tot'); if(e) e.textContent=tot; } });
+    const c=$h('pyqClear'); if(c) c.style.display = settings.pyqN ? '' : 'none'; }catch(e){}
+  clearTimeout(pyqTimer); pyqTimer=setTimeout(pyqFlush, 700);
+}
+function pyqRefreshViews(){ try{ if(typeof renderFilterTree==='function' && $h('filterTree') && $h('filterTree').offsetParent) renderFilterTree(); if(typeof hyRender==='function') hyRender(); }catch(e){} }
+function pyqFlush(){ if(pyqTimer){ clearTimeout(pyqTimer); pyqTimer=null; persistSettings(); pyqRefreshViews(); } }
+function pyqClearAll(){
+  if(!confirm('Go back to the numbers printed in the Civilsdaily PDF for every subtopic?')) return;
+  delete settings.pyqN; persistSettings(); pyqEditRender(); pyqRefreshViews(); try{ renderProfile(); }catch(e){}
+}
+/* ---- Upload of the PW OnlyIAS PYQ book: every question is filed under its Civilsdaily subtopic ----
+   Each question is matched to the Civilsdaily list by year and wording (pyq-keys.js: first 140 letters of question + options, compared by shared letter pairs, needs a clear
+   winner). A match takes that question's subject and subtopic. A question with no match (papers before 2008, and the few that cannot be paired) goes to "Older PYQs - <PW subject>"
+   under the subject PYQ with the year as topic. */
+let _pyqIdx=null;
+function pyqLoadKeys(){ return new Promise(res=>{ if(window.PYQ_KEYS && window.PYQ_DATA) return res(true); const sc=document.createElement('script'); sc.src='pyq-keys.js'; sc.onload=()=>res(!!window.PYQ_KEYS && !!window.PYQ_DATA); sc.onerror=()=>res(false); document.head.appendChild(sc); }); }
+function pyqLetters(t){ return String(t||'').toLowerCase().replace(/[^a-z]/g,''); }
+function pyqBg(k){ const m=new Map(); for(let i=0;i<k.length-1;i++){ const g=k.substr(i,2); m.set(g,(m.get(g)||0)+1); } return {m:m, n:Math.max(0,k.length-1)}; }
+function pyqDice(a,b){ let x=0; a.m.forEach((v,g)=>{ const w=b.m.get(g); if(w) x+=Math.min(v,w); }); const d=a.n+b.n; return d ? 2*x/d : 0; }
+function pyqClassify(items){
+  if(!_pyqIdx){ _pyqIdx={}; window.PYQ_KEYS.forEach(k=>{ (_pyqIdx[k[0]]=_pyqIdx[k[0]]||[]).push({t:k[1], g:pyqBg(k[2])}); }); }
+  const th=window.PYQ_DATA.themes; let hit=0, extra=0;
+  items.forEach(q=>{
+    let best=0, second=0, bt=-1;
+    const cand=(q.year && _pyqIdx[q.year]) || [];
+    if(cand.length){ const g=pyqBg(pyqLetters((q.stem||'')+' '+['a','b','c','d'].map(k=>(q.options||{})[k]||'').join(' ')).slice(0,140));
+      cand.forEach(c=>{ const sc=pyqDice(g,c.g); if(sc>best){ second=best; best=sc; bt=c.t; } else if(sc>second) second=sc; }); }
+    if(bt>=0 && best>=0.65 && best-second>=0.04){ q.subject=th[bt][0]; q.topic=th[bt][1]; hit++; }
+    else { q.subject='PYQ'; q.topic=q.year ? String(q.year) : 'Year not printed'; extra++; }   // no Civilsdaily subtopic: it goes under the subject PYQ, one topic per year
+  });
+  return {hit:hit, extra:extra};
+}
+/* ===== Built-in UPSC PYQs (build index-49) =====
+   pyq-bank.js (window.PYQ_BANK) holds every UPSC Prelims PYQ with its PW OnlyIAS explanation, already sorted under the Civilsdaily subtopics (questions with no subtopic: subject PYQ, topic = year),
+   plus the 2026 paper from the Civilsdaily PDF (no explanations). The first time a student opens the app after this version it is added to the student's own bank through importFromText
+   (so it is saved, synced, deduplicated and behaves exactly like uploaded questions). settings.pyqSeedV remembers it was done; raise PYQ_BANK_VER when pyq-bank.js gets new questions. */
+const PYQ_BANK_VER=1; let _seedBusy=false;
+function pyqLoadBank(){ return new Promise(res=>{ if(window.PYQ_BANK) return res(true); const sc=document.createElement('script'); sc.src='pyq-bank.js?v='+PYQ_BANK_VER; sc.onload=()=>res(!!window.PYQ_BANK); sc.onerror=()=>res(false); document.head.appendChild(sc); }); }
+async function pyqSeed(){
+  if(_seedBusy || (settings.pyqSeedV|0)>=PYQ_BANK_VER) return;
+  if(session && !session.done){ setTimeout(pyqSeed,60000); return; }   // not in the middle of a test
+  _seedBusy=true;
+  try{
+    if(!(await pyqLoadBank())) return;   // offline on the very first open: tried again next time
+    try{ showToast('Loading the UPSC PYQs into your app (one time, please wait)\u2026','info'); }catch(e){}
+    const K='ABCD', items=window.PYQ_BANK.map(r=>({subject:r[1], topic:r[2], text:r[4], options:r[5].map((t,i)=>({key:K[i],text:t})), correctKey:String(r[6]).toUpperCase(), sourceTag:r[3]?('UPSC Prelims '+r[3]):null, explanation:r[7]||null}));
+    await importFromText(JSON.stringify({bank:items}), true);
+    settings.pyqSeedV=PYQ_BANK_VER; persistSettings();
+    window.PYQ_BANK=null;
+  }catch(e){ try{ logIssue('pyq-seed-failed', errBrief(e), 'ps'); }catch(x){} }
+  finally{ _seedBusy=false; }
+}
+/* ===== Choose your own: PYQs or Test series (build index-49) =====
+   A question is a PYQ when one of its exam tags is a recognised exam with a year ("UPSC Prelims 2019", "UPPSC Pre 2018"); it belongs to Test series when it has any other tag
+   ("PW Test 5") or no tag at all. A question with both kinds of tag is in both. The student's choice (settings.tkind) is remembered. PYQs are sorted by Civilsdaily subtopic
+   with the year filter; Test series are listed by subject only (a subtopic can still be set when uploading). Flagged questions are always available. */
+function testKindNow(){ return (typeof settings!=='undefined' && settings && settings.tkind==='series') ? 'series' : 'pyq'; }
+function examKnown(key){ return !!key && key!=='miscellaneous'; }
+function qIsPyq(q){ return examEntries(q.sourceTag).some(e=>e.year && examKnown(e.key)); }
+function qIsSeries(q){ const es=examEntries(q.sourceTag); return !es.length || es.some(e=>!(e.year && examKnown(e.key))); }
+function qKindOk(q){ return testKindNow()==='series' ? qIsSeries(q) : qIsPyq(q); }
+function testPool(){ return liveBank().filter(qKindOk); }
+function renderKindRow(){
+  const el=document.getElementById('kindRow'); if(!el) return; const k=testKindNow();
+  el.innerHTML=[['pyq','PYQs','UPSC papers, by subtopic'],['series','Test series','by subject']].map(c=>'<button type="button" class="modebtn'+(k===c[0]?' active-mode':'')+'" onclick="setTestKind(\''+c[0]+'\')">'+c[1]+'<span class="mdesc">'+c[2]+'</span></button>').join('');
+}
+function setTestKind(k){
+  k = k==='series' ? 'series' : 'pyq'; if(k===testKindNow()) return;
+  settings.tkind=k; persistSettings();
+  testFilterSel=null; testMixFlagged=false; examSel=new Set(); yearFrom=null; yearTo=null;   // the choices of the other list do not apply to this one
+  renderKindRow(); try{ renderFilterTree(); }catch(e){} try{ updateFilterSummary(); }catch(e){}
+}
+/* subtopic and subject suggestions for the upload screen: the Civilsdaily list, the student's own names (settings.myTopics) and what the bank already uses */
+function pyqSubjects(){ const D=window.PYQ_DATA; return D&&D.themes ? Array.from(new Set(D.themes.map(t=>t[0]))) : []; }
+function pyqSubjFor(name){
+  const D=window.PYQ_DATA; if(!D||!D.themes) return null; const syn={economy:'economics',economic:'economics',technology:'tech',science:'science',relations:'relations'};
+  const tk=x=>(String(x).toLowerCase().replace(/&/g,' and ').match(/[a-z]+/g)||[]).map(w=>syn[w]||w).filter(w=>w!=='and'&&w!=='the'&&w!=='of'&&w!=='indian'&&w!=='india');
+  const a=new Set(tk(name)); if(!a.size) return null; let best=null, bs=0;
+  pyqSubjects().forEach(sj=>{ const b=new Set(tk(sj)); let n=0; b.forEach(w=>{ if(a.has(w)) n++; }); const sc=n/Math.max(1,Math.min(a.size,b.size)); if(sc>bs){ bs=sc; best=sj; } });
+  return bs>=0.5 ? best : null;
+}
+function pyqTopicsFor(subject){
+  const D=window.PYQ_DATA; if(!D||!D.themes) return []; const sj=pyqSubjFor(subject);
+  return D.themes.filter(t=>!sj || t[0]===sj).map(t=>t[1]);
+}
+function myTopicsFor(subject){ const m=settings.myTopics||{}, k=Object.keys(m).find(x=>x.toLowerCase()===String(subject||'').trim().toLowerCase()); return k ? m[k] : []; }
+function rememberTopics(list){   // a subtopic name typed for a test is kept for next time, unless the Civilsdaily list already has it
+  let ch=false; const m=Object.assign({}, settings.myTopics||{});
+  list.forEach(q=>{ const s=(q.subject||'').trim(), t=(q.topic||'').trim(); if(!s||!t||t==='General') return;
+    if(pyqTopicsFor(s).some(x=>x.toLowerCase()===t.toLowerCase())) return;
+    const k=Object.keys(m).find(x=>x.toLowerCase()===s.toLowerCase())||s; const a=(m[k]||[]).slice();
+    if(!a.some(x=>x.toLowerCase()===t.toLowerCase())){ a.push(t); m[k]=a.slice(-200); ch=true; } });
+  if(ch){ settings.myTopics=m; persistSettings(); }
+}
+/* one shared <datalist> for the subtopic boxes that are drawn later (merge screen, question editor) */
+function topicDL(){
+  let dl=document.getElementById('topicDL'); if(!dl){ dl=document.createElement('datalist'); dl.id='topicDL'; document.body.appendChild(dl); }
+  const all=new Set(); pyqTopicsFor('').forEach(t=>all.add(t)); Object.values(settings.myTopics||{}).forEach(a=>a.forEach(t=>all.add(t))); bank.forEach(q=>{ if(q.topic) all.add(q.topic); });
+  dl.innerHTML=Array.from(all).sort((x,y)=>x.localeCompare(y)).map(t=>'<option value="'+escH(t)+'">').join(''); return 'topicDL';
 }
 function saveProfile(){
   settings.name=$h('pfName').value.trim().slice(0,30);
