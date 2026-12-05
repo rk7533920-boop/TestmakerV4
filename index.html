@@ -657,9 +657,6 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 .pl-stg{border-top:1px solid var(--border);margin-top:12px;padding-top:10px;}
 .pl-stg .pl-r1 em{font-style:normal;color:var(--muted);font-size:11.5px;margin-left:4px;}
 .pl-ed{background:none;border:none;color:var(--brand);font-size:12.5px;font-weight:600;padding:2px 6px;min-height:0;cursor:pointer;}
-.pl-mode{display:flex;gap:4px;background:var(--ink-bg);border-radius:12px;padding:3px;margin:0 0 12px;}
-.pl-mode button{flex:1;border:none;background:none;color:var(--muted);font-size:13.5px;font-weight:600;padding:8px 6px;border-radius:10px;min-height:0;cursor:pointer;}
-.pl-mode button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12);}
 .pl-tick{display:flex;align-items:center;gap:9px;background:none;border:none;padding:10px 0 2px;min-height:0;font-size:13px;color:var(--text);cursor:pointer;text-align:left;}
 .pl-tick b{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--muted);display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:13px;line-height:1;color:#fff;}
 .pl-tick.on b{background:var(--green);border-color:var(--green);}
@@ -817,10 +814,6 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
     <div class="gs-head"><h4>Plan my subjects</h4><button class="back" onclick="plCloseSetup()" aria-label="Close" style="font-size:16px;">✕</button></div>
     <div class="gs-note" style="margin:6px 0 10px;">Enter how many questions you plan to practise in each subject. Dates are suggested from your daily goal (<b id="plBud">25</b> a day, set on Home), and you can change them from each subject.</div>
     <div class="pl-set" style="grid-template-columns:1fr;">
-      <div id="plAdvSet" style="display:grid;gap:10px;">
-        <label>Study style<select id="plStyle" class="pf-field" onchange="plStyleChange()" style="width:100%;box-sizing:border-box;margin:0;"></select></label>
-        <label id="plSplitRow">How the daily goal is shared: <span id="plSplitTx"></span><input type="range" id="plSplit" min="40" max="80" step="5" oninput="plStyleChange()" style="width:100%;"></label>
-      </div>
       <label>Start planning from<input type="date" id="plFrom" class="pf-field" style="width:100%;box-sizing:border-box;margin:0;"></label>
     </div>
     <div id="plSetupRows"></div>
@@ -856,7 +849,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 </div>
 <div id="plOverOverlay" onclick="if(event.target===this) plOverClose()">
   <div class="info-sheet">
-    <div class="gs-head"><h4 id="plOverTitle">Over its planned days</h4><button class="back" onclick="plOverClose()" aria-label="Close" style="font-size:16px;">✕</button></div>
+    <div class="gs-head"><h4 id="plOverTitle">Behind your plan</h4><button class="back" onclick="plOverClose()" aria-label="Close" style="font-size:16px;">✕</button></div>
     <div id="plOverBody" style="margin-top:10px;"></div>
     <div class="row pair" style="margin-top:12px;"><button class="secondary" onclick="plOverClose()">Keep dates</button></div>
   </div>
@@ -1016,8 +1009,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
   </section>
 
   <section id="screen-planner" class="screen">
-    <div class="pl-head"><h2>Planner</h2><button class="secondary sm" onclick="plOpenSetup()">Plan subjects</button></div>
-    <div class="pl-mode" id="plMode"></div>
+    <div class="pl-head"><h2>Planner</h2><span style="display:flex;gap:10px;align-items:center;"><button class="info-btn" onclick="showInfo('planner')" aria-label="How the planner works">i</button><button class="secondary sm" onclick="plOpenSetup()">Plan subjects</button></span></div>
     <div id="plBody"></div>
   </section>
 
@@ -1922,6 +1914,36 @@ const INFO_TEXT = {
       ["ब्राउज़ करें","आपके सेव किए गए प्रश्न पहले विषय (subject) और फिर टॉपिक (topic) के अनुसार दिखते हैं। किसी subject पर टैप करके उसके topics खोलें।"],
       ["📤","केवल उसी subject या topic को एक फ़ाइल के रूप में शेयर करता है, जिसे आप किसी और को भेज सकते हैं।"],
       ["🗑","उसके सभी प्रश्न हमेशा के लिए हटा देता है, इसलिए सावधानी से इस्तेमाल करें।"]
+    ]}},
+
+  planner: {title:"How the Planner works",
+    en:{items:[
+      ["What it does","You say how many questions to practise in each subject and between which dates. The planner works out how many questions you must do each day, and every day it checks whether you are keeping up."],
+      ["Plan subjects","Type how many questions you want to practise in each subject. Dates are suggested from your daily goal (set on Home). Open a subject below and tap Edit to change its dates."],
+      ["Overall reading","All your subjects together: how many questions you have covered out of the total you planned."],
+      ["Calendar","Every subject is a coloured bar across its dates. Tap a day, or press and hold and drag over several days, to add a break or to set a subject's dates. Off days and breaks get no questions, and the plan slides later so no subject loses study days."],
+      ["Plan check","This is the honest check. For each subject it compares the questions you have DONE with where you SHOULD be today (the line on the bar). If you are one full day's work or more below that line, the subject is Behind. It no longer counts days practised, because 3 questions on a day is not the same as finishing the day's target."],
+      ["Missed days","A day is missed when you did less than 90% of that day's target, or did not use the app at all on a study day. Days are counted from the day this feature started, for the last 14 study days."],
+      ["Behind pop-up","Once a day, when you first open the app, you are told which subjects are behind and by how many questions. You can shift the plan from there."],
+      ["Shift the plan","If you are behind, open the subject and tap Shift the rest. The end date moves later. Plan check keeps count of how many days you have shifted in total, so late dates cannot quietly hide missed work."],
+      ["Reviews","Open a subject and tap the round + to add Review 1, 2 or 3. A review practises your flagged questions again. They are optional and appear one at a time, so nothing is cluttered."],
+      ["Days ahead","The next 14 days: how many questions are planned each day against your daily goal. A red date is planned above your goal."],
+      ["Time balance","Shows whether one subject is taking more of your time than your plan gave it. It appears after a few days of timed practice."],
+      ["What counts","A question counts when you answer it, or skip it but keep it on screen for 5 seconds. A stage is complete at 90% covered. You can also tick Mark reading as done yourself."]
+    ]},
+    hi:{items:[
+      ["यह क्या करता है","आप बताते हैं कि हर subject में कितने प्रश्न और किन तारीखों के बीच करने हैं। Planner हिसाब लगाता है कि रोज़ कितने प्रश्न करने होंगे, और हर दिन जाँचता है कि आप समय पर चल रहे हैं या नहीं।"],
+      ["Plan subjects","हर subject में कितने प्रश्न करने हैं, यह लिखें। तारीखें आपके daily goal (Home पर तय) से सुझाई जाती हैं। तारीखें बदलने के लिए नीचे subject खोलकर Edit दबाएँ।"],
+      ["Overall reading","सभी subjects मिलाकर: आपने जितने प्रश्न planned किए थे उनमें से कितने कवर हो चुके हैं।"],
+      ["Calendar","हर subject अपनी तारीखों पर एक रंगीन पट्टी है। किसी दिन पर टैप करें, या दबाकर कई दिनों पर खींचें, ताकि break जोड़ सकें या subject की तारीखें तय कर सकें। Off days और breaks में प्रश्न नहीं मिलते, और plan आगे खिसक जाता है ताकि किसी subject के पढ़ाई के दिन न घटें।"],
+      ["Plan check","यह सच्ची जाँच है। हर subject के लिए यह आपके किए हुए प्रश्नों की तुलना उस जगह से करता है जहाँ आज आपको होना चाहिए (बार पर लगी रेखा)। अगर आप उस रेखा से पूरे एक दिन के काम या उससे ज़्यादा पीछे हैं, तो subject Behind दिखता है। अब यह सिर्फ़ \"कितने दिन पढ़ा\" नहीं गिनता, क्योंकि एक दिन में 3 प्रश्न करना उस दिन का लक्ष्य पूरा करना नहीं है।"],
+      ["Missed days","जिस दिन आपने उस दिन के लक्ष्य का 90% से कम किया, या study day पर app इस्तेमाल ही नहीं किया, वह दिन missed गिना जाता है। गिनती इस सुविधा के शुरू होने के दिन से, पिछले 14 study days की होती है।"],
+      ["Behind pop-up","दिन में एक बार, app खोलते ही, बताया जाता है कि कौन से subjects कितने प्रश्न पीछे हैं। वहीं से आप plan आगे खिसका सकते हैं।"],
+      ["Shift the plan","अगर आप पीछे हैं, तो subject खोलकर Shift the rest दबाएँ। अंतिम तारीख आगे चली जाती है। Plan check कुल कितने दिन खिसकाए गए, इसका हिसाब रखता है, ताकि देर से की गई तारीखें छूटे हुए काम को चुपचाप छिपा न सकें।"],
+      ["Reviews","subject खोलकर गोल + दबाएँ और Review 1, 2 या 3 जोड़ें। Review में आपके flagged प्रश्न दोबारा कराए जाते हैं। ये वैकल्पिक हैं और एक-एक करके दिखते हैं, इसलिए स्क्रीन भरी नहीं लगती।"],
+      ["Days ahead","अगले 14 दिन: हर दिन के planned प्रश्न आपके daily goal के मुकाबले। लाल तारीख का मतलब है कि उस दिन goal से ज़्यादा planned है।"],
+      ["Time balance","दिखाता है कि कोई subject आपके plan से ज़्यादा समय तो नहीं ले रहा। कुछ दिन timed practice के बाद यह दिखता है।"],
+      ["क्या गिना जाता है","प्रश्न तब गिना जाता है जब आप उत्तर दें, या उसे skip करें पर 5 सेकंड तक स्क्रीन पर रखें। 90% कवर होने पर stage पूरा माना जाता है। आप खुद Mark reading as done भी टिक कर सकते हैं।"]
     ]}},
 
   starttest: {title:"Start a test",
@@ -2869,6 +2891,11 @@ function plMerge3(L,R,B){
     lb.forEach(x=>m.set(x.id,x)); rb.forEach(x=>{ if(!m.has(x.id)) m.set(x.id,x); });
     bb.forEach(x=>{ const a=lb.find(y=>y.id===x.id), c=rb.find(y=>y.id===x.id); if(!a&&c&&eq(c,x)) m.delete(x.id); if(!c&&a&&eq(a,x)) m.delete(x.id); });
     out.brk=Array.from(m.values());
+  }
+  if(L.log||R.log){   // daily target log: per day and subject the highest planned and done values
+    const lg={}, a0=L.log||{}, b0=R.log||{};
+    new Set([...Object.keys(a0),...Object.keys(b0)]).forEach(d=>{ const a=a0[d]||{}, b=b0[d]||{}, o={}; new Set([...Object.keys(a),...Object.keys(b)]).forEach(s=>{ const x=a[s]||{}, y=b[s]||{}; o[s]={p:Math.max(x.p||0,y.p||0),d:Math.max(x.d||0,y.d||0)}; }); lg[d]=o; });
+    out.log=lg; const lf=[L.logFrom,R.logFrom].filter(Boolean).sort(); if(lf.length) out.logFrom=lf[0];
   }
   out.today = (L.today==null && B && B.today!=null) ? null : plTodayMerge(L.today, R.today);   // a plan edit here asked for today's quotas to be rebuilt
   return out;
@@ -9443,7 +9470,6 @@ document.addEventListener('click',function(e){
 var plSeen=null, plSeenP=null, plSeenQ=[], plLast=null, plList=[], plOpen={}, plEd=null;
 var PL_MIN=5, PL_PASS=90;   // fixed rules: a skipped question counts after 5 s on screen; 90% covered counts as complete (not user settings)
 var PL_COL=['#185FA5','#0F6E56','#993C1D','#534AB7','#854F0B','#993556','#3B6D11','#A32D2D'];   // dark enough for white text on the calendar bars
-var PL_STYLES=[['one','One subject at a time'],['n1r1','1 new + 1 review'],['n1r2','1 new + 2 reviews'],['free','Free (no limit)']];
 function plEC(){ return {t:0,a:0,s:0,c2:0,c3:0,c4:0,fl:0,f1:0,f2:0,f3:0}; }
 function plMigrate(P){
   if(!P||P.v>=2) return;
@@ -9457,14 +9483,9 @@ function plMigrate(P){
 }
 function plP(){ const P=settings.planner; if(P && P.subs){ if(P.v!==2) plMigrate(P); return P; } return null; }
 function plHas(){ const P=plP(); return !!(P && Object.keys(P.subs).length); }
-function plEnsure(){ if(!plP()) settings.planner={v:2,min:PL_MIN,pass:PL_PASS,style:'one',split:60,mode:'simple',subs:{}}; return settings.planner; }
-/* Simple = reading only (questions + dates) with a days-given tracker. Advanced = reviews, study style, days ahead, time balance.
-   Plans made before modes existed open in Advanced if they already have reviews. */
-function plMode(P){ if(P&&(P.mode==='adv'||P.mode==='simple')) return P.mode; return (P&&P.subs&&Object.keys(P.subs).some(s=>(P.subs[s].blocks||[]).some(b=>b.t!=='r')))?'adv':'simple'; }
-function plSimple(P){ return plMode(P)==='simple'; }
-function plRenderMode(){ const el=$h('plMode'); if(!el) return; const m=plMode(plP());
-  el.innerHTML='<button class="'+(m==='simple'?'on':'')+'" onclick="plSetMode(\'simple\')">Simple</button><button class="'+(m==='adv'?'on':'')+'" onclick="plSetMode(\'adv\')">Advanced</button>'; }
-function plSetMode(m){ const P=plEnsure(); P.mode=m; P.today=null; persistSettings(); plRender(); try{ renderHome(); }catch(e){} }
+function plEnsure(){ if(!plP()) settings.planner={v:2,min:PL_MIN,pass:PL_PASS,subs:{}}; return settings.planner; }
+/* One planner (build index-48): the old Simple and Advanced modes are merged. Reading plus optional reviews (added with the round + button), Plan check, Days ahead and Time balance
+   are all on one screen. Pace is the Daily goal and there is no limit on blocks per day, so the old study style / split are gone (old values in saved plans are ignored, P.mode too). */
 function plSeenLoad(){
   if(plSeen) return Promise.resolve(plSeen);
   if(plSeenP) return plSeenP;
@@ -9481,7 +9502,6 @@ function plSeenSave(){ if(!plSeen) return; const a=Array.from(plSeen); try{ idbS
 function plAdd(s,n){ return plDS(dayStrN(s)+n); }
 function plDS(n){ const d=new Date(n*864e5); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); }
 function plFmt(s){ if(!s) return ''; const p=s.split('-').map(Number); return new Date(p[0],p[1]-1,p[2]).toLocaleDateString(undefined,{day:'numeric',month:'short'}); }
-function plStyleName(v){ const r=PL_STYLES.find(x=>x[0]===v); return r?r[1]:PL_STYLES[0][1]; }
 function plCover(){
   const m={}, S=plSeen||new Set();
   liveBank().forEach(q=>{
@@ -9493,13 +9513,8 @@ function plCover(){
 }
 /* ---- pace, limits and stage maths ---- */
 function plBud(){ return Math.max(1,dayGoal()); }
-function plRate(P,t){
-  const B=plBud(); if(plSimple(P)) return B;
-  const st=P.style||'one', sp=Math.min(80,Math.max(40,P.split||60));
-  if(st==='n1r1'||st==='n1r2'){ const nv=st==='n1r2'?2:1; return Math.max(1,t==='r'?Math.round(B*sp/100):Math.round(B*(100-sp)/100/nv)); }
-  return B;
-}
-function plCaps(P){ if(plSimple(P)) return {tot:99,n:99,v:99}; const st=P.style||'one'; return st==='one'?{tot:1,n:9,v:9}:(st==='n1r1'?{tot:9,n:1,v:1}:(st==='n1r2'?{tot:9,n:1,v:2}:{tot:99,n:99,v:99})); }
+function plRate(P,t){ return plBud(); }
+function plCaps(P){ return {tot:99,n:99,v:99}; }
 /* ---- Breaks and off days (build index-35). A study day is any day that is not a weekly off day (P.off, 0=Sunday) and not inside a break (P.brk). ---- */
 function plCfg(P){ P=P||plP(); const brk=((P&&P.brk)||[]).filter(b=>b&&b.s&&b.e).map(b=>[dayStrN(b.s),dayStrN(b.e)]), off=new Set((P&&P.off)||[]); return {off,brk,none:!off.size&&!brk.length}; }
 function plDow(d){ return new Date(d*864e5).getUTCDay(); }
@@ -9544,7 +9559,6 @@ function plInfo(P,s,pl,cv){
   const stg=plStages(pl,cv,P); if(!stg) return null;
   const tn=dayStrN(localDayStr()), out=[], cf=plCfg(P);
   (pl.blocks||[]).forEach((b,i)=>{
-    if(plSimple(P)&&b.t!=='r') return;
     const rd=b.t==='r', k=rd?0:(+b.t.slice(1)||1), o={i,b,t:b.t,k,s:b.s||null,e:b.e||null};
     if(rd){ o.dn=stg.c1; o.pool=stg.N; o.T=stg.T1; o.avail=Math.max(0,cv.t-cv.a-cv.s); o.pct=stg.pct1; o.est=false; o.auto=stg.c1>=stg.N; }
     else { const v=stg.v[k-1]; o.dn=v.done; o.pool=v.pool; o.T=v.T; o.avail=v.wait; o.pct=v.pct; o.est=v.est; o.auto=stg.readDone&&v.pool>0&&v.wait===0; }
@@ -9565,7 +9579,7 @@ function plInfo(P,s,pl,cv){
     else if(b.e&&tn>dayStrN(b.e)) o.status='overdue';
     else if(b.e&&o.total){
       const b0=rd?Math.min(b.b0||0,o.T):0; o.exp=b0+(o.T-b0)*(o.elb/o.total);   // planned progress at the start of today
-      const diff=o.dn-o.exp, tol=0.10*Math.max(1,o.pool);
+      const diff=o.dn-o.exp, tol=Math.max(1,Math.min(0.10*Math.max(1,o.pool),(o.T-b0)/o.total));   // Behind = one full planned day of work (or 10% of the subject, whichever is smaller) below where you should be
       o.status=diff>=tol?'ahead':(diff<=-tol?'behind':'on');
     } else o.status='open';
     out.push(o);
@@ -9609,7 +9623,7 @@ function plReviewFrom(pl,k){
 /* ---- time balance: your plan's share against real seconds from your own question timers ---- */
 function plBalance(P,cov){
   const subs=Object.keys(P.subs), out={t:{},tot:0,share:{},plan:{},flag:{},over:{},waiting:0,ok:false,bySize:false};
-  if(subs.length<2||plSimple(P)) return out;
+  if(subs.length<2) return out;
   const tn=dayStrN(localDayStr()), a=tn-13, cut=Date.now()-14*864e5, infos={};
   (history||[]).forEach(h=>{
     if(!h||!h.date||new Date(h.date).getTime()<cut) return;
@@ -9635,6 +9649,29 @@ function plBalance(P,cov){
   });
   return out;
 }
+/* ---- Daily target log (build index-48): P.log[day][subject] = {p: questions planned that day, d: questions done towards it}; P.logFrom = first day logged.
+   It is kept because today's quotas (P.today) are thrown away every day. A day with an entry that holds nothing = the app ran but nothing was due.
+   A study day with NO entry (after logFrom) = the app was not used that day. Merged by the highest value (plMerge3), last 90 days kept. ---- */
+function plLogDay(P,d){
+  if(!P.log) P.log={}; if(!P.logFrom) P.logFrom=d;
+  if(!P.log[d]){ P.log[d]={}; const ks=Object.keys(P.log).sort(); if(ks.length>90) ks.slice(0,ks.length-90).forEach(k=>{ delete P.log[k]; }); }
+  return P.log[d];
+}
+function plLogAdd(P,s){ const L=plLogDay(P,localDayStr()), e=L[s]||(L[s]={p:0,d:0}); e.d++; }
+/* Study days in the last 14 (before today, from logFrom on) on which something was due: how many had the target missed (under PL_PASS% done, or the app not used) */
+function plMissed(P,items){
+  const cf=plCfg(P), tn=dayStrN(localDayStr()), lg=P.log||{}, from=P.logFrom?dayStrN(P.logFrom):tn; let miss=0, tot=0;
+  const due=d=>items.some(x=>x.inf.bl.some(o=>!o.complete&&o.s&&o.e&&dayStrN(o.s)<=d&&d<=dayStrN(o.e)));
+  for(let d=Math.max(from,tn-14); d<tn; d++){
+    if(!plIsStudy(d,cf)) continue;
+    const e=lg[plDS(d)]; let p=0, dn=0;
+    if(e) Object.keys(e).forEach(s=>{ const x=e[s]; if(x&&x.p>0){ p+=x.p; dn+=Math.min(x.d||0,x.p); } });
+    if(e&&p===0) continue;                       // the app ran and nothing was due
+    if(!e&&!due(d)) continue;                    // not used, but nothing was planned either
+    tot++; if(!e||dn<p*PL_PASS/100) miss++;
+  }
+  return {miss:miss,tot:tot};
+}
 /* ---- today's quotas: fixed when the day's plan is first built, so the ring does not jump while you practise ---- */
 function plToday(cov,bal){
   const P=plP(); if(!P) return null;
@@ -9642,13 +9679,14 @@ function plToday(cov,bal){
   if(!P.today||P.today.d!==td) P.today={d:td,q:{},c:{}};
   const T=P.today; let ch=false;
   if(!plIsStudy(dayStrN(td),plCfg(P))) return T;   // weekly off day or break: no quotas today
+  const hadLog=!!(P.log&&P.log[td]), LG=plLogDay(P,td); if(!hadLog) ch=true;
   Object.keys(P.subs).forEach(s=>{
     if(T.q[s]) return;
     const inf=plInfo(P,s,P.subs[s],cov[s]||plEC()); if(!inf||!inf.cur) return;
     const o=inf.cur; if(o.status==='wait'||o.need<=0||o.avail<=0) return;
     const kind=o.k===0?'f':'r';
     if(bal.flag[s]==='over'&&o.status!=='behind'&&o.status!=='overdue') T.q[s]={k:kind,bk:o.k,n:0,skip:1};
-    else T.q[s]={k:kind,bk:o.k,n:Math.min(o.need,o.avail)};
+    else { const n=Math.min(o.need,o.avail); T.q[s]={k:kind,bk:o.k,n:n}; const e=LG[s]||(LG[s]={p:0,d:0}); e.p=Math.max(e.p,n); }   // planned = the biggest quota set today (a rebuild after some practice never raises it, so a finished day is never called missed)
     ch=true;
   });
   if(ch) persistSettings();
@@ -9667,9 +9705,9 @@ function plAfterTest(sess,quiet){
     const seenNow=!ans && sec>=min;
     if(!ans && !seenNow){ out.short++; return; }
     out.cnt++; out.by[s]=(out.by[s]||0)+1;
-    const c=T.c[s]||(T.c[s]={f:0,r:0});
-    if(att===0 && !had){ out.nw[s]=(out.nw[s]||0)+1; c.f++; }
-    if(ans && att>=1) c.r++;
+    const c=T.c[s]||(T.c[s]={f:0,r:0}), qk=T.q[s]&&T.q[s].k;
+    if(att===0 && !had){ out.nw[s]=(out.nw[s]||0)+1; c.f++; if(qk&&qk!=='r') plLogAdd(P,s); }
+    if(ans && att>=1){ c.r++; if(qk==='r') plLogAdd(P,s); }
     if(seenNow && att===0 && !had) add.push(q.id);
   });
   if(add.length){ if(plSeen){ add.forEach(id=>plSeen.add(id)); plSeenSave(); } else plSeenQ=plSeenQ.concat(add); }
@@ -9765,10 +9803,10 @@ async function plStartTodayN(n){      // n = how many to do now; 0 = everything 
 var PL_RANK={overdue:0,behind:1,on:2,open:3,ahead:4,ready:5,wait:6,complete:9};
 function plStageName(o){ return o.k===0?'Reading':'Review '+o.k; }
 function plRender(){
-  const box=$h('plBody'); if(!box) return; plRenderMode();
+  const box=$h('plBody'); if(!box) return;
   if(!plHas()){ box.innerHTML='<div class="card"><p class="muted" style="margin:0;">No plans yet.</p><div class="pl-btns"><button class="secondary" onclick="plBrkOpen()">Set breaks and off days first</button></div></div>'; plList=[]; return; }
   if(!plSeen){ plSeenLoad().then(()=>{ try{ plRender(); }catch(e){} }); box.innerHTML='<p class="muted">Loading\u2026</p>'; return; }
-  const P=plP(), simple=plSimple(P), cov=plCover(), bal=plBalance(P,cov), names=Object.keys(P.subs);
+  const P=plP(), cov=plCover(), bal=plBalance(P,cov), names=Object.keys(P.subs);
   const items=names.map(s=>({s,inf:plInfo(P,s,P.subs[s],cov[s]||plEC())})).filter(x=>x.inf);
   items.sort((x,y)=>(PL_RANK[x.inf.cur?x.inf.cur.status:'complete']-PL_RANK[y.inf.cur?y.inf.cur.status:'complete']));
   plList=items.map(x=>x.s);
@@ -9776,8 +9814,7 @@ function plRender(){
   const op=sumN?Math.round(sumC/sumN*100):0;
   let h='<div class="card pl-card"><div class="pl-row1"><b>Overall reading</b><span class="pl-chip n">'+nDone+' of '+items.length+' fully done</span></div><div class="pl-bar" style="margin-top:10px;"><i style="width:'+op+'%"></i></div><div class="pl-cap"><span>'+op+'% covered</span><span>'+fmtN(sumC)+' of '+fmtN(sumN)+' questions</span></div></div>';
   h+=plCalHtml(P,items,names);
-  if(simple) h+=plDaysHtml(P,items);
-  else { h+=plStripHtml(P,cov,names); h+=plBalHtml(P,bal,names); }
+  h+=plCheckHtml(P,items); h+=plStripHtml(P,cov,names); h+=plBalHtml(P,bal,names);
   items.forEach((x,i)=>{ h+=plCardHtml(i,x.s,P.subs[x.s],x.inf,bal); });
   box.innerHTML=h;
 }
@@ -9927,27 +9964,23 @@ document.addEventListener('mouseup',function(){
   if(g.on&&g.a!==g.z) plSelOpen(g.a,g.z);
 });
 
-/* ---- Subject over its planned days: shown once a day, on the first open of that day ---- */
+/* ---- Behind your plan: shown once a day, on the first open of that day (build index-48: it looks at questions done against where you should be, not at days used) ---- */
 function plOverList(){
   const P=plP(); if(!P||!plHas()) return [];
-  const cf=plCfg(P), tn=dayStrN(localDayStr()), cov=plCover(), used={}, out=[];
-  Object.keys(P.subs).forEach(n=>{ used[n]=new Set(); });
-  (history||[]).forEach(h=>{
-    if(!h||!h.date) return; const dt=new Date(h.date); if(isNaN(dt.getTime())) return;
-    const ds=localDayStr(dt), n=dayStrN(ds);
-    const subs=h.subSec?Object.keys(h.subSec).filter(x=>h.subSec[x]>0):(h.topicBreakdown?Object.keys(h.topicBreakdown).map(k=>k.split('|||')[0]):[]);
-    subs.forEach(x=>{ if(!used[x]||!plIsStudy(n,cf)) return; const rb=(P.subs[x].blocks||[]).find(b=>b.t==='r'), from=rb&&rb.s?dayStrN(rb.s):tn-29; if(n>=from) used[x].add(ds); });
-  });
+  const cov=plCover(), out=[];
   Object.keys(P.subs).forEach(x=>{
-    const rb=(P.subs[x].blocks||[]).find(b=>b.t==='r'); if(!rb||!rb.s||!rb.e) return;
-    const plan=Math.max(1,plStudyCount(dayStrN(rb.s),dayStrN(rb.e),cf)), given=used[x].size, inf=plInfo(P,x,P.subs[x],cov[x]||plEC());
-    if(inf&&!inf.stg.readDone&&given>plan) out.push({s:x,by:given-plan,plan:plan,given:given});
+    const inf=plInfo(P,x,P.subs[x],cov[x]||plEC()), cur=inf&&inf.cur;
+    if(!cur||(cur.status!=='behind'&&cur.status!=='overdue')) return;
+    const b=plBehindBy(cur);
+    out.push({s:x,q:b.q,days:b.days,od:cur.status==='overdue',e:cur.e,should:cur.status==='overdue'?cur.T:Math.round(cur.exp||0),dn:cur.dn,sh:plShiftDays(P,cur)});
   });
   return out;
 }
 function plOverShow(L){
-  $h('plOverTitle').textContent=L.length===1?(L[0].s+' is over its days'):(L.length+' subjects are over their days');
-  $h('plOverBody').innerHTML=L.map(o=>'<div class="pl-ovr"><div><b>'+escH(o.s)+'</b> \u00b7 '+o.by+' day'+(o.by===1?'':'s')+' over<small>Planned '+o.plan+' day'+(o.plan===1?'':'s')+', practised on '+o.given+'</small></div><button class="primary sm" onclick="plOverShift(\''+escH(o.s).replace(/'/g,"\\'")+'\')">Shift plan</button></div>').join('');
+  const P=plP(), cov=plCover(), items=P?Object.keys(P.subs).map(s=>({s,inf:plInfo(P,s,P.subs[s],cov[s]||plEC())})).filter(x=>x.inf):[], m=P?plMissed(P,items):{miss:0,tot:0};
+  $h('plOverTitle').textContent=L.length===1?(L[0].s+' is behind'):(L.length+' subjects are behind');
+  $h('plOverBody').innerHTML=(m.miss?'<div class="pl-warn" style="margin-bottom:8px;">You missed your daily target on '+m.miss+' of the last '+m.tot+' study day'+(m.tot===1?'':'s')+'.</div>':'')
+    +L.map(o=>'<div class="pl-ovr"><div><b>'+escH(o.s)+'</b> \u00b7 '+(o.od?'past its planned end':fmtN(o.q)+' question'+(o.q===1?'':'s')+' behind')+'<small>'+(o.od?'Planned end was '+plFmt(o.e)+', '+fmtN(o.q)+' question'+(o.q===1?'':'s')+' still to go':'Done '+fmtN(o.dn)+', should be at '+fmtN(o.should)+(o.days?' \u00b7 about '+o.days+' day'+(o.days===1?'':'s')+' of work':''))+'</small></div>'+(o.sh>=1?'<button class="primary sm" onclick="plOverShift(\''+escH(o.s).replace(/'/g,"\\'")+'\')">Shift plan</button>':'')+'</div>').join('');
   $h('plOverOverlay').classList.add('open');
 }
 function plOverClose(){ $h('plOverOverlay').classList.remove('open'); }
@@ -10058,30 +10091,37 @@ function plBrkDel(id){
   const n=plBrkApply(Q=>{ Q.brk=(Q.brk||[]).filter(b=>b.id!==id); });
   showToast(n?'Break removed. '+n+' plan block'+(n>1?'s':'')+' moved.':'Break removed','info');
 }
-/* Simple mode tracker: on how many different days you practised each subject, against the days you planned for its reading */
-function plDaysHtml(P,items){
-  const tn=dayStrN(localDayStr()), used={}, cf=plCfg(P);
-  items.forEach(x=>{ used[x.s]=new Set(); });
-  (history||[]).forEach(h=>{
-    if(!h||!h.date) return; const dt=new Date(h.date); if(isNaN(dt.getTime())) return;
-    const ds=localDayStr(dt), n=dayStrN(ds);
-    const subs=h.subSec?Object.keys(h.subSec).filter(s=>h.subSec[s]>0):(h.topicBreakdown?Object.keys(h.topicBreakdown).map(k=>k.split('|||')[0]):[]);
-    subs.forEach(s=>{ if(!used[s]||!plIsStudy(n,cf)) return; const rb=(P.subs[s].blocks||[]).find(b=>b.t==='r'), from=rb&&rb.s?dayStrN(rb.s):tn-29; if(n>=from) used[s].add(ds); });
+/* Plan check (build index-48, replaces "Days given"): questions DONE against where you SHOULD be today, per subject, plus missed days and how far the plan was shifted.
+   Days practised is not used any more: a day with 3 questions used to count like a full day. */
+function plBehindBy(cur){
+  const b0=cur.k===0?Math.min(cur.b.b0||0,cur.T):0, per=cur.total?Math.max(1,Math.ceil(Math.max(1,cur.T-b0)/cur.total)):0;
+  const q=cur.status==='overdue'?Math.max(1,cur.rem):Math.max(1,Math.ceil((cur.exp||0)-cur.dn));
+  return {q:q,per:per,days:per?Math.max(1,Math.ceil(q/per)):0};
+}
+function plCheckHtml(P,items){
+  const rows=[], beh=[]; let any=false;
+  items.forEach(x=>{
+    const cur=x.inf.cur; if(!cur||cur.status==='wait'||!cur.total) return;
+    any=true;
+    const bad=cur.status==='behind'||cur.status==='overdue', pool=Math.max(1,cur.pool), dn=cur.dn;
+    const should=cur.status==='overdue'||cur.status==='ready'?cur.T:Math.round(cur.exp||0);
+    const w=Math.min(100,Math.round(dn/pool*100)), mk=Math.min(100,should/pool*100);
+    let txt, chip;
+    if(bad){ const b=plBehindBy(cur); beh.push({s:x.s,b:b,od:cur.status==='overdue'});
+      chip='<span class="pl-chip r">'+(cur.status==='overdue'?'Overdue':'Behind')+'</span>';
+      txt=cur.status==='overdue'?'The planned end ('+plFmt(cur.e)+') has passed. '+fmtN(cur.rem)+' question'+(cur.rem===1?'':'s')+' to go.':'You have done '+fmtN(dn)+'. You should be at '+fmtN(should)+'. That is '+fmtN(b.q)+' question'+(b.q===1?'':'s')+(b.days?' (about '+b.days+' day'+(b.days===1?'':'s')+' of work)':'')+' behind.'; }
+    else if(cur.status==='ready'){ chip='<span class="pl-chip g">Ready</span>'; txt='You have covered '+PL_PASS+'% or more.'; }
+    else { chip='<span class="pl-chip g">'+(cur.status==='ahead'?'Ahead':'On track')+'</span>'; txt='You have done '+fmtN(dn)+'. You should be at about '+fmtN(should)+' by now.'; }
+    rows.push('<div class="pl-stg" style="border-top:none;margin-top:10px;padding-top:0;"><div class="pl-r1"><span>'+escH(x.s)+(cur.k>0?' <em>review '+cur.k+'</em>':'')+'</span><span>'+chip+'</span></div><div class="pl-bar"><i class="'+(bad?'r':'')+'" style="width:'+w+'%"></i>'+(should>0?'<u style="left:'+mk.toFixed(1)+'%"></u>':'')+'</div><div class="pl-cap"><span>'+txt+'</span></div></div>');
   });
-  const over=[]; let anyPlan=false;
-  const rows=items.map(x=>{
-    const s=x.s, rb=(P.subs[s].blocks||[]).find(b=>b.t==='r'), given=used[s].size, plan=(rb&&rb.s&&rb.e)?Math.max(1,plStudyCount(dayStrN(rb.s),dayStrN(rb.e),cf)):0, fin=x.inf.stg.readDone;
-    const dw=given+' day'+(given===1?'':'s');
-    if(!plan) return '<div class="pl-stg" style="border-top:none;margin-top:10px;padding-top:0;"><div class="pl-r1"><span>'+escH(s)+'</span><span>'+dw+' so far</span></div></div>';
-    anyPlan=true;
-    let cls=fin?'g':(given>plan?'r':(given===plan?'y':'')), w=Math.min(100,Math.round(given/plan*100));
-    if(!fin&&given>plan) over.push({s,by:given-plan,plan});
-    return '<div class="pl-stg" style="border-top:none;margin-top:10px;padding-top:0;"><div class="pl-r1"><span>'+escH(s)+(fin?' <em>done</em>':'')+'</span><span>'+given+' of '+plan+' days</span></div><div class="pl-bar"><i class="'+cls+'" style="width:'+w+'%"></i></div></div>';
-  }).join('');
+  if(!any) return '';
   let msg='';
-  if(over.length) msg='<div class="pl-warn" style="margin-top:10px;">'+escH(over[0].s)+' has already used '+(over[0].plan+over[0].by)+' days, '+over[0].by+' more than the '+over[0].plan+' you planned.'+(over.length>1?' '+(over.length-1)+' more subject'+(over.length>2?'s are':' is')+' over too.':'')+' Consider moving on to the next subject.</div>';
-  else if(anyPlan) msg='<div class="pl-ok" style="margin-top:10px;">No subject is using more days than you planned.</div>';
-  return '<div class="card pl-card"><div class="pl-row1"><b>Days given</b><span class="pl-sub" style="margin:0;">days you practised each subject</span></div>'+msg+rows+'</div>';
+  if(beh.length){ const f=beh[0]; msg='<div class="pl-warn" style="margin-top:10px;">'+escH(f.s)+(f.od?' is past its planned end.':' is '+fmtN(f.b.q)+' question'+(f.b.q===1?'':'s')+' behind'+(f.b.days?' (about '+f.b.days+' day'+(f.b.days===1?'':'s')+' of work).':'.'))+(beh.length>1?' '+(beh.length-1)+' more subject'+(beh.length>2?'s are':' is')+' behind too.':'')+' Catch up, or open the subject and shift the plan.</div>'; }
+  else msg='<div class="pl-ok" style="margin-top:10px;">You are on track in every subject.</div>';
+  const m=plMissed(P,items);
+  if(m.tot>0) msg+='<div class="'+(m.miss?'pl-warn':'pl-ok')+'" style="margin-top:8px;">'+(m.miss?'You missed your daily target on '+m.miss+' of the last '+m.tot+' study day'+(m.tot===1?'':'s')+'.':'You reached your daily target on every one of the last '+m.tot+' study day'+(m.tot===1?'':'s')+'.')+'</div>';
+  if(P.shd>0) msg+='<div class="pl-cap" style="margin-top:8px;"><span>You have shifted this plan '+P.shd+' day'+(P.shd===1?'':'s')+' later so far.</span></div>';
+  return '<div class="card pl-card"><div class="pl-row1"><b>Plan check</b><span class="pl-sub" style="margin:0;">done against where you should be</span></div>'+msg+rows.join('')+'<div class="pl-cap" style="margin-top:8px;"><span>The line on each bar is where you should be today.</span></div></div>';
 }
 /* Next 14 days: planned questions per day against the daily goal (red = above it) */
 function plStripHtml(P,cov,names){
@@ -10097,7 +10137,7 @@ function plStripHtml(P,cov,names){
   }
   const leg=Object.keys(used).map(s=>'<span><b style="background:'+plCol(P,s)+'"></b>'+escH(s)+'</span>').join('');
   return '<div class="card pl-card"><div class="pl-row1"><b>Days ahead</b></div>'
-    +'<div class="pl-sub" style="margin:2px 0 0;">Daily goal '+fmtN(B)+' \u00b7 '+plStyleName(P.style)+'</div>'
+    +'<div class="pl-sub" style="margin:2px 0 0;">Daily goal '+fmtN(B)+'</div>'
     +(any?'<div class="pl-days">'+cols+'<div class="pl-bud" style="bottom:'+Math.round(B/mx*H)+'px"></div></div><div class="pl-dl">'+lab+'</div><div class="pl-leg">'+leg+'</div><div class="pl-cap" style="margin-top:6px;"><span>Dashed line is your daily goal. A red date is planned above it.</span></div>'
         :'<p class="pl-note">Nothing is scheduled in the next 14 days. Open a subject below to set dates.</p>')+'</div>';
 }
@@ -10120,9 +10160,9 @@ function plBalHtml(P,bal,names){
 function plPlanned(inf,pl){ return !!(pl.blocks&&pl.blocks.length); }
 function plCardHtml(i,s,pl,inf,bal){
   const chip=(t,c)=>'<span class="pl-chip '+c+'">'+t+'</span>';
-  const nm=escH(s), cur=inf.cur, stg=inf.stg, open=!!plOpen[s], simple=plSimple(plP());
+  const nm=escH(s), cur=inf.cur, stg=inf.stg, open=!!plOpen[s];
   let head, line, pct, mk=null, bad=false;
-  if(!cur){ head=chip('Complete','g'); line=simple?'Reading is done':'Reading and every planned review are done'; pct=100; }
+  if(!cur){ head=chip('Complete','g'); line='Reading and every planned review are done'; pct=100; }
   else {
     pct=cur.pct; bad=cur.status==='behind'||cur.status==='overdue';
     const lab={wait:cur.blocked?'After reading':'Starts '+plFmt(cur.s),ready:'Ready \u00b7 '+pct+'%',ahead:'Ahead',on:'On track',behind:'Behind',overdue:'Overdue',open:'In progress'}[cur.status];
@@ -10149,8 +10189,8 @@ function plCardHtml(i,s,pl,inf,bal){
     }
     h+=rows;
     const nextK=[1,2,3].find(k=>!inf.bl.find(x=>x.k===k));
-    if(!simple&&rdo&&nextK) h+='<div class="pl-add"><button class="pl-plus" aria-label="Add review '+nextK+'" onclick="plBkOpen('+i+',-1,\'v'+nextK+'\')">+</button><span>Add review '+nextK+(nextK===1?' (optional)':'')+'</span></div>';
-    if(stg.c4>0&&!simple) h+='<p class="pl-note">'+fmtN(stg.c4)+' question'+(stg.c4>1?'s have':' has')+' been practised 4 or more times.</p>';
+    if(rdo&&nextK) h+='<div class="pl-add"><button class="pl-plus" aria-label="Add review '+nextK+'" onclick="plBkOpen('+i+',-1,\'v'+nextK+'\')">+</button><span>Add review '+nextK+(nextK===1?' (optional)':'')+'</span></div>';
+    if(stg.c4>0) h+='<p class="pl-note">'+fmtN(stg.c4)+' question'+(stg.c4>1?'s have':' has')+' been practised 4 or more times.</p>';
     let note='';
     if(cur){
       if(cur.status==='ready') note=cur.k===0?'You have covered '+PL_PASS+'% or more. Tick reading as done when you are ready, or keep going to cover the rest.':(cur.pool===0?'Nothing is flagged here yet. Mark this review complete, or keep practising.':'You have covered '+PL_PASS+'% or more. Mark it complete, or keep going to cover the rest.');
@@ -10224,7 +10264,7 @@ function plShift(i){
   if(!confirm(s+' '+plStageName(cur).toLowerCase()+' will end '+plFmt(plAdd(cur.b.e,sh))+' ('+sh+' day'+(sh>1?'s':'')+' later), and '+later.length+' later block'+(later.length===1?'':'s')+' move by the same amount. Continue?')) return;
   const cf=plCfg(P), k=plStudyCount(oldEnd+1,dayStrN(plAdd(cur.b.e,sh)),cf);
   later.forEach(b=>{ b.s=plDS(plMoveStudy(dayStrN(b.s),k,cf)); b.e=plDS(plMoveStudy(dayStrN(b.e),k,cf)); });
-  cur.b.e=plAdd(cur.b.e,sh); P.today=null;
+  cur.b.e=plAdd(cur.b.e,sh); P.today=null; P.shd=(P.shd||0)+sh;   // total days the plan was shifted, shown in Plan check
   persistSettings(); plRender(); try{ renderHome(); }catch(e){}
   showToast('Plan shifted by '+sh+' day'+(sh>1?'s':'')+'.','info');
 }
@@ -10271,9 +10311,8 @@ function plBkInfo(){
     const cf=plCfg(P), dur=Math.max(1,plStudyCount(dayStrN(s),dayStrN(e),cf)), per=Math.ceil(rem/dur);
     if(per>rate*1.05){ const sug=plDS(plNthStudy(dayStrN(s),need,cf)); h+='<div class="pl-warn" style="margin-top:10px;">'+fmtN(per)+' a day is above your pace of '+fmtN(rate)+'. At your pace it ends '+plFmt(sug)+'.<div class="row pair" style="margin-top:8px;"><button class="primary sm" onclick="plBkUse(\''+sug+'\')">Use '+plFmt(sug)+'</button><button class="secondary sm" onclick="this.parentNode.parentNode.style.display=\'none\'">Keep my dates</button></div></div>'; }
     else h+='<div class="pl-ok" style="margin-top:10px;">'+fmtN(per)+' a day fits your pace.</div>';
-    const m=plLoad(P,plEd.cov,b), caps=plCaps(P), bad=[]; let capHit=0;
-    for(let d=dayStrN(s);d<=dayStrN(e);d++){ if(!plIsStudy(d,cf)) continue; const c=m[d]||{tot:0,n:0,v:0}; if(c.tot+rem/dur>B*1.05) bad.push(plFmt(plDS(d))+' ('+fmtN(Math.round(c.tot+rem/dur))+')'); if(c.n+c.v+1>caps.tot||(t==='r'?c.n+1>caps.n:c.v+1>caps.v)) capHit++; }
-    if(capHit) h+='<div class="pl-warn" style="margin-top:8px;">Your style ('+plStyleName(P.style).toLowerCase()+') allows fewer blocks at once, and '+capHit+' of these days already have another one.</div>';
+    const m=plLoad(P,plEd.cov,b), bad=[];
+    for(let d=dayStrN(s);d<=dayStrN(e);d++){ if(!plIsStudy(d,cf)) continue; const c=m[d]||{tot:0,n:0,v:0}; if(c.tot+rem/dur>B*1.05) bad.push(plFmt(plDS(d))+' ('+fmtN(Math.round(c.tot+rem/dur))+')'); }
     if(bad.length) h+='<div class="pl-warn" style="margin-top:8px;">Above your daily goal of '+fmtN(B)+' on '+bad.slice(0,3).join(', ')+(bad.length>3?' and '+(bad.length-3)+' more':'')+'.</div>';
   }
   $h('plBkInfo').innerHTML=h;
@@ -10309,20 +10348,13 @@ function plOpenSetup(){
   const P=plP()||{min:PL_MIN,pass:PL_PASS,style:'one',split:60,subs:{}}, cov=plCover(), names=plSubjectNames();
   if(!names.length){ showToast('Add some questions first.','warn'); return; }
   $h('plBud').textContent=fmtN(plBud());
-  $h('plStyle').innerHTML=PL_STYLES.map(x=>'<option value="'+x[0]+'"'+((P.style||'one')===x[0]?' selected':'')+'>'+x[1]+'</option>').join('');
-  $h('plSplit').value=P.split||60; $h('plFrom').value=localDayStr(); $h('plAdvSet').style.display=plSimple(P)?'none':'grid';
-  plStyleChange();
+  $h('plFrom').value=localDayStr();
   $h('plSetupRows').innerHTML=names.map((s,i)=>{ const pl=P.subs[s]||{}, c=cov[s]||{t:0}, rb=(pl.blocks||[]).find(b=>b.t==='r');
     return '<div class="pl-srow" data-i="'+i+'"><div class="pl-sname"><b>'+escH(s)+'</b><small>'+fmtN(c.t)+' added'+(rb&&rb.s&&rb.e?' \u00b7 reading '+plFmt(rb.s)+' to '+plFmt(rb.e):'')+'</small></div><div class="pl-in2" style="grid-template-columns:1fr;"><label>Questions to practise<input class="num-input pl-n" type="number" min="0" inputmode="numeric" value="'+(pl.n||'')+'"></label></div></div>'; }).join('');
   window._plNames=names;
   $h('plOverlay').classList.add('open');
 }
 function plCloseSetup(){ $h('plOverlay').classList.remove('open'); }
-function plStyleChange(){
-  const v=$h('plStyle').value, sp=+$h('plSplit').value;
-  $h('plSplitRow').style.display=(v==='n1r1'||v==='n1r2')?'':'none';
-  $h('plSplitTx').textContent='New '+sp+'% \u00b7 reviews '+(100-sp)+'%';
-}
 function plSaveSetup(){
   const P=plEnsure(), cov=plCover(), td=localDayStr(), names=window._plNames||[];
   const rows=[]; document.querySelectorAll('#plSetupRows .pl-srow').forEach(row=>{ const s=names[+row.dataset.i]; if(s!=null) rows.push({s,n:Math.max(0,parseInt(row.querySelector('.pl-n').value)||0)}); });
@@ -10331,7 +10363,7 @@ function plSaveSetup(){
     const tot=fresh.reduce((a,r)=>a+r.n,0);
     if(!confirm('Your daily goal is '+fmtN(dayGoal())+', so '+fmtN(tot)+' new questions would take about '+fmtN(Math.ceil(tot/dayGoal()))+' days. Press OK to plan anyway, or Cancel to raise your goal first (Home > Edit).')) return;
   }
-  P.min=PL_MIN; P.pass=PL_PASS; P.style=$h('plStyle').value; P.split=Math.min(80,Math.max(40,+$h('plSplit').value||60)); P.v=2;
+  P.min=PL_MIN; P.pass=PL_PASS; P.v=2;
   let from=$h('plFrom').value||td; if(dayStrN(from)<dayStrN(td)) from=td;
   rows.forEach(r=>{
     const s=r.s, n=r.n;
