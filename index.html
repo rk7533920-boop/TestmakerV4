@@ -405,7 +405,8 @@ button.fab{bottom:calc(78px + env(safe-area-inset-bottom,0px));}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .tile{border:none;border-radius:16px;padding:16px 14px;text-align:left;min-height:84px;display:flex;align-items:flex-end;font-size:15px;font-weight:700;color:var(--text);}
 .tile .ti{font-size:22px;}
-.tile.add{background:var(--brand-bg);} .tile.fight{background:var(--accent-bg);} .tile.map{background:var(--green-bg);}
+.cvrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;} .cvrow:empty{display:none;} .cvchip{display:inline-flex;align-items:center;gap:6px;background:var(--accent-bg);color:var(--text);border-radius:999px;padding:4px 6px 4px 10px;font-size:12.5px;} .cvchip button{border:none;background:transparent;color:inherit;padding:0 4px;min-height:0;font-size:12px;line-height:1;}
+.tile.add{background:var(--brand-bg);} .tile.lib{background:var(--warn-bg);} .tile.fight{background:var(--accent-bg);} .tile.map{background:var(--green-bg);}
 /* edit goals sheet */
 #goalsOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:none;align-items:flex-end;justify-content:center;}
 #goalsOverlay.open{display:flex;}
@@ -821,7 +822,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 <div id="plOverlay" onclick="if(event.target===this) plCloseSetup()">
   <div class="info-sheet" style="max-height:92vh;overflow-y:auto;">
     <div class="gs-head"><h4>Plan my subjects</h4><button class="back" onclick="plCloseSetup()" aria-label="Close" style="font-size:16px;">✕</button></div>
-    <div class="gs-note" style="margin:6px 0 10px;">Enter how many questions you plan to practise in each subject. Dates are suggested from your daily goal (<b id="plBud">25</b> a day, set on Home), and you can change them from each subject.</div>
+    <div class="gs-note" style="display:none;">Enter how many questions you plan to practise in each subject. Dates are suggested from your daily goal (<b id="plBud">25</b> a day, set on Home), and you can change them from each subject.</div>
     <div class="pl-set" style="grid-template-columns:1fr;">
       <label>Start planning from<input type="date" id="plFrom" class="pf-field" style="width:100%;box-sizing:border-box;margin:0;"></label>
     </div>
@@ -832,7 +833,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 <div id="plBkOverlay" onclick="if(event.target===this) plBkClose()">
   <div class="info-sheet" style="max-height:92vh;overflow-y:auto;">
     <div class="gs-head"><h4 id="plBkTitle">Block</h4><button class="back" onclick="plBkClose()" aria-label="Close" style="font-size:16px;">✕</button></div>
-    <div class="gs-note" id="plBkSize" style="margin:6px 0 10px;"></div>
+    <div class="gs-note" id="plBkSize" style="display:none;"></div>
     <div class="pl-in2"><label>Starts<input type="date" id="plBkS" class="pf-field" oninput="plBkChange('s')"></label><label>Ends<input type="date" id="plBkE" class="pf-field" oninput="plBkChange('e')"></label></div>
     <div id="plBkInfo"></div>
     <div class="row pair" style="margin-top:14px;"><button class="primary" onclick="plBkSave()">Save</button><button class="secondary" onclick="plBkSuggest()">Suggest dates</button></div>
@@ -850,10 +851,9 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
     <input id="plBrkN" class="pf-field" placeholder="Name, for example Diwali holiday" maxlength="40" style="width:100%;box-sizing:border-box;margin:0 0 8px;">
     <div class="pl-in2"><label>From<input type="date" id="plBrkF" class="pf-field" oninput="plBrkErr('')"></label><label>To<input type="date" id="plBrkT" class="pf-field" oninput="plBrkErr('')"></label></div>
     <div class="chips" id="plBrkTypes" style="margin-top:10px;"></div>
-    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px;"><input type="checkbox" id="plBrkMove" checked>Move my plan later so no subject loses study days</label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px;"><input type="checkbox" id="plBrkMove" checked>Move my plan later</label>
     <div id="plBrkErrBox" style="color:var(--red);font-size:13px;min-height:18px;margin-top:6px;"></div>
     <div class="row pair" style="margin-top:6px;"><button class="primary" onclick="plBrkAdd()">Save break</button><button class="secondary" onclick="plBrkClose()">Done</button></div>
-    <div class="gs-note">Break days and off days get no questions in the plan. Practising on them still counts.</div>
   </div>
 </div>
 <div id="plOverOverlay" onclick="if(event.target===this) plOverClose()">
@@ -888,7 +888,6 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
     <div class="gs-head"><h4>My exam date</h4><button class="back" onclick="closeExamDate()" aria-label="Close" style="font-size:16px;">✕</button></div>
     <input id="exDate" type="date" class="pf-field" style="margin-top:12px;">
     <div class="row pair" style="margin-top:14px;"><button class="primary" onclick="saveExamDate()">Save</button><button class="secondary" onclick="saveExamDate(true)">Remove date</button></div>
-    <div class="gs-note">This is the only place the exam date is set.</div>
   </div>
 </div>
 <div id="goalsOverlay" onclick="if(event.target===this) closeGoals()">
@@ -900,35 +899,19 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
     <div class="gs-lbl">Daily goal · questions a day</div>
     <div class="stepper sm"><button onclick="goalStep('day',-1)" aria-label="Less">−</button><input id="gsDay" type="number" inputmode="numeric" min="1" oninput="goalType('day',this.value)"><button onclick="goalStep('day',1)" aria-label="More">+</button></div>
     <button class="primary" style="width:100%;margin-top:18px;" onclick="saveGoals()">Save goals</button>
-    <div class="gs-note">You can change these anytime from Home.</div>
   </div>
 </div>
 <div id="storageOverlay" onclick="if(event.target===this) closeStorage()">
   <div class="info-sheet" style="max-height:90vh;overflow-y:auto;">
-    <h4>Backup &amp; storage</h4>
+    <h4 style="display:flex;align-items:center;justify-content:space-between;gap:8px;">Backup &amp; storage</h4>
     <div id="storageBody"></div>
     <div class="row"><button class="secondary" onclick="closeStorage()">Done</button></div>
-  </div>
-</div>
-<div id="infoOverlay" onclick="if(event.target===this) closeInfo()">
-  <div class="info-sheet">
-    <h4 id="infoTitle"></h4>
-    <div id="infoBody"></div>
-    <div class="row"><button class="secondary" onclick="closeInfo()">Got it</button></div>
   </div>
 </div>
 <div id="promptOverlay" onclick="if(event.target===this) closeGeminiPrompt()">
   <div class="info-sheet">
     <h4>Turn any coaching PDF into questions with AI</h4>
     <div id="promptBody">
-      <ol class="gem-steps">
-        <li><b>Copy the prompt</b> below.</li>
-        <li>Open <b>Gemini</b> (gemini.google.com or the app). ChatGPT or Claude also work, Gemini handles big PDFs well.</li>
-        <li><b>Attach your PDF</b> (question paper, plus its answer key / solutions if separate) and <b>paste the prompt</b>, then send.</li>
-        <li>Tap <b>Copy</b> on the code block Gemini replies with.</li>
-        <li>Come back here, <b>paste it in the box</b>, tap <b>Paste text</b>, paste it, and tap <b>Create questions</b>. Check your questions, change Subject &amp; Topic if you like, then Save.</li>
-      </ol>
-      <p class="muted" style="font-size:11.5px;margin:6px 0;">Works for scanned PDFs and any institute's paper. Long paper? Gemini will stop after 30 questions, just reply <i>continue</i> and paste each batch one after another.</p>
       <textarea id="promptText" readonly style="width:100%;min-height:170px;font-size:11.5px;"></textarea>
     </div>
     <div class="row pair"><button class="primary" onclick="copyGeminiPrompt()">Copy prompt</button><button class="secondary" onclick="window.open('https://gemini.google.com/app','_blank','noopener')">Open Gemini</button><button class="secondary" onclick="closeGeminiPrompt()">Close</button></div>
@@ -1011,6 +994,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
       </div>
       <div class="c-quick tiles">
         <button class="tile add" onclick="goAdd()"><span class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span>Add questions</span></button>
+        <button id="hmLib" class="tile lib" onclick="goLib()"><span class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M10 4v16M15 5.5l4.5 14"/></svg></span><span>Library</span></button>
         <button id="hmChallenge" class="tile fight" onclick="Duel.open()"><span class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/><path d="M5 9V5h4M19 9V5h-4"/></svg></span><span>Challenge a friend</span><span id="dlDot"></span></button>
         <button id="hmMap" class="tile map" onclick="mapOpen()"><span class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4z"/><path d="M9 4v13M15 7v13"/></svg></span><span>Mapping</span></button>
       </div>
@@ -1018,7 +1002,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
   </section>
 
   <section id="screen-planner" class="screen">
-    <div class="pl-head"><h2>Planner</h2><span style="display:flex;gap:10px;align-items:center;"><button class="info-btn" onclick="showInfo('planner')" aria-label="How the planner works">i</button><button class="secondary sm" onclick="plOpenSetup()">Plan subjects</button></span></div>
+    <div class="pl-head"><h2>Planner</h2><span style="display:flex;gap:10px;align-items:center;"><button class="secondary sm" onclick="plOpenSetup()">Plan subjects</button></span></div>
     <div id="plBody"></div>
   </section>
 
@@ -1055,7 +1039,6 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
       <div class="grp-h">Questions and help</div>
       <button class="lrow" onclick="pfOpen('pyq')"><span>Previous year questions<small id="pfPyqSub"></small></span><span class="chev">&#8250;</span></button>
       <button class="lrow" onclick="dupOpen()"><span>Remove duplicate questions</span><span class="chev">&#8250;</span></button>
-      <button class="lrow" onclick="showInfo('starttest')"><span>How Test Maker works</span><span class="chev">›</span></button>
       <button class="lrow danger" style="margin-top:30px;" onclick="deleteAllFromSettings()">Delete all my questions</button>
     </div>
     <div id="pfSub-appearance" style="display:none;">
@@ -1064,7 +1047,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
     </div>
     <div id="pfSub-pyq" style="display:none;">
       <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>Previous year questions</h2></div>
-      <p class="muted" style="margin:4px 4px 10px;font-size:12.5px;">How many questions were asked from each subtopic in the past 10 years (<span id="pyqYears"></span>), from the Civilsdaily Prelims Microthemes PDF. Change any number you want; an empty box goes back to the PDF number.</p>
+      <span id="pyqYears" style="display:none;"></span>
       <div id="pyqList"></div>
       <button class="lrow danger" id="pyqClear" style="margin-top:14px;display:none;" onclick="pyqClearAll()">Reset all to the PDF numbers</button>
     </div>
@@ -1072,10 +1055,10 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
       <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>Revision method</h2></div>
       <div class="grp-h">Revision method</div>
     <div class="seg"><button id="rm-smart" onclick="setRevMode('smart')">Smart revision</button><button id="rm-manual" onclick="setRevMode('manual')">Manual spaced repetition</button></div>
-    <p class="muted" id="rmText" style="margin:8px 4px;"></p>
+    <p class="muted" id="rmText" style="display:none;"></p>
     <div class="grp-h" id="srManualHead">Manual spaced repetition</div>
     <div class="card" id="srManualCard" style="margin-top:0;">
-      <label class="st-sw" style="margin-top:0;"><input type="checkbox" id="srOnChk" class="sw" onchange="srSetOn(this.checked)">Bring my mistakes and flagged questions back for review</label>
+      <label class="st-sw" style="margin-top:0;"><input type="checkbox" id="srOnChk" class="sw" onchange="srSetOn(this.checked)">Review my mistakes and flagged questions</label>
       <div id="srSettingsBody">
         <div class="pf-lbl">Review them on these days</div>
         <div id="srSchedChips" class="chips"></div>
@@ -1089,7 +1072,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 
     <div class="grp-h">Mistakes reminder</div>
     <div class="card" style="margin-top:0;">
-      <label class="st-sw" style="margin-top:0;"><input type="checkbox" id="wyOnChk" class="sw" onchange="setWyOn(this.checked)">Remind me of my last day's mistakes, once a day when I first open the app</label>
+      <label class="st-sw" style="margin-top:0;"><input type="checkbox" id="wyOnChk" class="sw" onchange="setWyOn(this.checked)">Remind me of my last day's mistakes</label>
     </div>
 
     </div>
@@ -1101,7 +1084,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
       <div class="row pair"><button class="warn-btn" onclick="executeDelete()">Yes, delete</button><button class="secondary" onclick="cancelDelete()">Cancel</button></div>
     </div>
 
-    <div class="pl-vw" id="bkSeg" style="margin:0 0 12px;"><button class="on" data-v="add" onclick="bkSet('add')">Add</button><button data-v="lib" onclick="bkSet('lib')">Library</button></div>
+    <div class="pl-vw" id="bkSeg" style="margin:0 0 12px;display:none;"><button class="on" data-v="add" onclick="bkSet('add')">Add</button><button data-v="lib" onclick="bkSet('lib')">Library</button></div>
     <div id="bkAdd">
     <div class="card" id="pbCard">
       <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">PYQ book (PDF)</h3><button class="secondary sm" onclick="document.getElementById('pbFile').click()">Choose PDF</button><input id="pbFile" type="file" accept="application/pdf" style="display:none" onchange="pyqBookUpload(event)"></div>
@@ -1109,7 +1092,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
       <button class="primary" id="pbGo" style="display:none;margin-top:8px;" onclick="pyqBookAdd()">Add these questions</button>
     </div>
     <div class="card">
-      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Add new questions</h3><button class="info-btn" onclick="showInfo('add')">i</button></div>
+      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Add new questions</h3></div>
       <div class="addtabs" id="addTabs">
         <button type="button" class="on" data-m="pdf" onclick="setAddMode('pdf')">📄 PDF</button>
         <button type="button" data-m="paste" onclick="setAddMode('paste')">📋 Paste text</button>
@@ -1140,8 +1123,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
           <button class="secondary" onclick="document.getElementById('pdfInput2').click()">Choose answer key PDF</button>
           <input type="file" id="pdfInput2" accept="application/pdf" style="display:none;" onchange="handlePdfUpload2(event)">
         </div>
-        <p class="muted" style="font-size:11.5px;margin:0 0 6px;">No file? Paste the answers below.</p>
-        <p class="muted"><span id="pdfStatus2"></span></p>
+                <p class="muted"><span id="pdfStatus2"></span></p>
         <textarea id="solutionsArea" placeholder="Or paste the answer key / solutions / explanations text here..." style="width:100%;min-height:80px;"></textarea>
       </div>
       <div id="addPdfBottom">
@@ -1164,12 +1146,6 @@ Ans. (b)
         </div>
       </div>
       <div id="addAi" style="display:none;">
-        <p style="font-size:13.5px;line-height:1.5;margin:0 0 8px;"><b>Scanned paper or photo PDF?</b> Let an AI app like Gemini turn it into questions.</p>
-        <ol style="font-size:13px;line-height:1.6;margin:0 0 10px;padding-left:20px;">
-          <li>Tap <b>Get AI prompt</b> and copy it.</li>
-          <li>Open Gemini, add your PDF and paste the prompt.</li>
-          <li>Copy the reply, then tap <b>Paste text</b> here and paste it.</li>
-        </ol>
         <div class="row pair"><button class="primary" onclick="openGeminiPrompt()">✨ Get AI prompt</button><button class="secondary" onclick="setAddMode('paste')">Go to Paste text</button></div>
       </div>
     </div>
@@ -1190,12 +1166,13 @@ Ans. (b)
     </div>
 
     <div id="previewCard" class="card" style="display:none;">
-      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Check your questions</h3><button class="info-btn" onclick="showInfo('preview')">i</button></div>
+      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Check your questions</h3></div>
       <div id="batchTagRow" class="row" style="margin:8px 0 4px;display:none;">
         <input type="text" id="batchSubj" class="tag-input" placeholder="Subject (required)">
         <input type="text" id="batchTopic" class="tag-input" placeholder="Topic (optional)">
       </div>
       <p id="batchTagHint" class="muted" style="font-size:11px;margin:0 0 6px;display:none;"></p>
+      <div id="coversBox" style="margin:6px 0 8px;"><div id="coversChips" class="cvrow"></div><input type="text" id="coversIn" class="tag-input" style="width:100%;" placeholder="Topics &amp; subtopics this test covers (optional)"></div>
       <div id="previewList"></div>
       <div class="row" id="saveRow" style="margin-top:10px;">
         <button class="primary" id="saveBatchBtn" onclick="saveBatch()">Save questions</button>
@@ -1206,7 +1183,7 @@ Ans. (b)
     </div>
     <div id="bkLib" style="display:none;">
     <div class="card">
-      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">My questions</h3><button class="info-btn" onclick="showInfo('bank')">i</button></div>
+      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">My questions</h3></div>
       <p id="bkStatus" class="muted" style="font-size:12px;margin:0 0 6px;"></p>
       <p class="muted"><span id="bankCount">0</span> questions saved · <span id="flagCount">0</span> flagged for review · <span id="issueCount">0</span> marked as issues</p>
       <div class="row">
@@ -1224,7 +1201,7 @@ Ans. (b)
     </div>
 
     <div class="card">
-      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">My questions by subject</h3><button class="info-btn" onclick="showInfo('breakdown')">i</button></div>
+      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">My questions by subject</h3></div>
       <div id="bankBreakdown"></div>
     </div>
     </div>
@@ -1233,11 +1210,11 @@ Ans. (b)
   <section id="screen-test" class="screen">
     <h2 id="pracTitle">Start practising</h2>
     <div id="smartWrap">
-      <div class="smart-card"><div class="sc-ic">✨</div><div class="sc-tx"><b>Smart Practice</b><span>20 questions picked for you: weak topics, past mistakes and new ones</span></div><button onclick="startSmart()">Start</button></div>
+      <div class="smart-card"><div class="sc-ic">✨</div><div class="sc-tx"><b>Smart Practice</b></div><button onclick="startSmart()">Start</button></div>
       <div class="or-line"><span>or choose your own</span></div>
     </div>
     <div id="testIdle" class="card">
-      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Choose your own</h3><button class="info-btn" onclick="showInfo('starttest')">i</button></div>
+      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Choose your own</h3></div>
       <div class="row" id="kindRow" style="margin:8px 0 2px;"></div>
       <div class="filterSummary" style="margin:8px 0;">
         <span id="filterSummaryText">All subjects &amp; topics</span>
@@ -1266,7 +1243,6 @@ Ans. (b)
         <button class="modebtn active-mode" id="modePractice" onclick="setTestMode('practice')">Practice<span class="mdesc">see answer instantly</span></button>
         <button class="modebtn" id="modeExam" onclick="setTestMode('exam')">Exam<span class="mdesc">reveal at the end</span></button>
       </div>
-      <div class="row" id="srcRow" style="margin:8px 0;display:none;align-items:center;gap:8px;"></div>
       <details class="adv" id="tmOpts" ontoggle="updateSimNote(); if(this.open) setupPanelsClose('opts'); else if(examPickerOpen) toggleExamPicker();"><summary>More options</summary>
       <div class="grp-h">Which questions</div>
       <div class="card pf-card">
@@ -1292,8 +1268,7 @@ Ans. (b)
           <span id="tlBox" style="display:none;align-items:center;gap:6px;flex:1 1 100%;"><input type="number" id="tlMin" class="num-input" min="1" max="1000" step="1" inputmode="numeric" style="width:84px;" oninput="setTimeLimitMin(this.value)"><span class="muted">minutes</span></span>
         </div>
         <div class="pf-rw" id="qlRow"><label class="st-sw"><input type="checkbox" id="qlToggle" class="sw" onchange="setQlOn(this.checked)">Time per question</label>
-          <span id="qlBox" style="display:none;align-items:center;gap:6px;flex:1 1 100%;"><input type="number" id="qlSec" class="num-input" min="5" max="600" step="1" inputmode="numeric" style="width:84px;" oninput="setQlSec(this.value)"><span class="muted">seconds, then it moves on by itself</span></span>
-          <span class="muted" id="qlNote" style="display:none;flex:1 1 100%;font-size:12px;">Every time you open a question the timer starts again. In Practice it stops once you answer, so you can read the explanation.</span>
+          <span id="qlBox" style="display:none;align-items:center;gap:6px;flex:1 1 100%;"><input type="number" id="qlSec" class="num-input" min="5" max="600" step="1" inputmode="numeric" style="width:84px;" oninput="setQlSec(this.value)"><span class="muted">seconds</span></span>
         </div>
         <div class="pf-rw" id="rdRow" style="display:none;"><label class="st-sw"><input type="checkbox" id="rdToggle" class="sw" onchange="setRoundsOn(this.checked)">Solve in rounds</label>
           <span id="rdBox" style="display:none;flex:1 1 100%;gap:8px;align-items:flex-end;flex-wrap:wrap;">
@@ -1302,7 +1277,6 @@ Ans. (b)
             <label class="muted" style="flex:1;font-size:12px;">Round 2 (min)<input type="number" id="rdM1" class="num-input" min="1" inputmode="numeric" style="width:100%;" oninput="setRoundMin(1,this.value)"></label>
             <label class="muted" id="rdL2" style="flex:1;font-size:12px;">Round 3 (min)<input type="number" id="rdM2" class="num-input" min="1" inputmode="numeric" style="width:100%;" oninput="setRoundMin(2,this.value)"></label>
             <span class="muted" id="rdTot" style="font-size:12.5px;white-space:nowrap;padding-bottom:10px;"></span>
-            <span class="muted" style="flex:1 1 100%;font-size:12px;">A round's time is a guide: when it runs out the bottom bar turns red and you are told, but nothing stops. You start the next round yourself, and you finish the test yourself.</span>
           </span>
         </div>
         <div class="pf-rw" id="maskRow">
@@ -1325,7 +1299,7 @@ Ans. (b)
         <div id="markNote" class="muted" style="flex:1 1 100%;font-size:11.5px;"></div>
       </div>
       <div class="card pf-card">
-        <div class="pf-rw"><label class="st-sw"><input type="checkbox" id="sapToggle" class="sw" checked onchange="onSapChange()">Smart Adaptive Practice (SAP)</label><button class="info-btn" onclick="showInfo('sap')" style="flex:none;">i</button></div>
+        <div class="pf-rw"><label class="st-sw"><input type="checkbox" id="sapToggle" class="sw" checked onchange="onSapChange()">Smart Adaptive Practice (SAP)</label></div>
       </div>
       </details>
       <div class="row pair lead">
@@ -1338,7 +1312,7 @@ Ans. (b)
     <div id="testRunning" style="display:none;">
       <div class="navbar">
         <button class="secondary" id="prevBtn" onclick="prevQ()">‹ Prev</button>
-        <span style="display:inline-flex;align-items:center;gap:6px;"><button type="button" class="qmenu" id="qMenuBtn" onclick="toggleQPal()" aria-label="Question list" aria-expanded="false" title="Question list"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button><span id="qNav">Question 1 of 1</span><button class="info-btn" onclick="showInfo('running')">i</button></span>
+        <span style="display:inline-flex;align-items:center;gap:6px;"><button type="button" class="qmenu" id="qMenuBtn" onclick="toggleQPal()" aria-label="Question list" aria-expanded="false" title="Question list"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button><span id="qNav">Question 1 of 1</span></span>
         <button class="secondary" id="nextBtn" onclick="nextQ()">Next ›</button>
       </div>
       <div id="qPal" class="qpal" style="display:none;"></div>
@@ -1358,12 +1332,13 @@ Ans. (b)
     </div>
 
     <div class="card">
-      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">By subject</h3><button class="info-btn" onclick="showInfo('history')">i</button></div>
+      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">By subject</h3></div>
       <div id="historyList"><p class="empty">No attempts yet.</p></div>
     </div>
 
     <div class="card">
       <button type="button" id="allTestsBtn" onclick="atToggleAll()" aria-expanded="false" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:none;padding:2px 0;min-height:0;text-align:left;color:inherit;"><h3 style="margin:0;">All my tests</h3><span style="display:flex;align-items:center;gap:8px;"><span class="muted" id="allTestsCount"></span><span id="allTestsChev" style="display:inline-flex;transition:transform .2s;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></span></button>
+      <input type="search" id="atSearch" class="tag-input" style="width:100%;margin-top:8px;" placeholder="Search tests by topic" oninput="atSearchInput()">
       <div id="allTestsList" style="display:none;margin-top:8px;"></div>
     </div>
   </section>
@@ -1843,245 +1818,6 @@ function showToast(msg, type){
   root.appendChild(el);
   setTimeout(()=>{ el.classList.add('toast-out'); setTimeout(()=>el.remove(), 300); }, type==='error'?5500:(type==='warn'?4800:3200));
 }
-/* ---------- Info sheet: tap any (i) button to see a plain-language explanation of that section ---------- */
-const INFO_TEXT = {
-    add: {title:"Add new questions",
-    en:{items:[
-      ["1. Choose your PDF","Pick a PDF with real selectable text (not a photo or a scan). The app finds the topics for you."],
-      ["2. Pages","PDF with up to 150 pages: leave the boxes empty to read the whole PDF. Bigger PDF: pick 100 pages at a time, like 1-100, save, then 101-200, and so on. One range can be 100 pages at most."],
-      ["3. Create questions","Reads the pages and shows the topics and question numbers. You can merge topics before adding them. Subject and Topic are optional and can be changed before you save."],
-      ["Paste text","No PDF? Tap Paste text and paste your questions into the box."],
-      ["AI help","For scanned or photo PDFs. Copy the AI prompt, use it in Gemini with your PDF, then paste the reply under Paste text."],
-      ["Test series","For a coaching test paper. Add the question paper PDF, then its answer key (PDF or pasted answers). Answers and explanations are matched by question number."],
-      ["Formatting","Number each question like “1.” and write options as (a) (b) (c) (d), up to (e). Line breaks inside a question — for assertion-reason, match-the-following, pairs, or multi-statement questions — are kept exactly as you paste them."],
-      ["Create questions","Turns your text into individual questions that you can review before saving."],
-      ["✦ Gemini button","Opens a ready-made prompt. Paste it into Gemini (or any AI app) together with your PDF, then paste the AI's reply here and tap Create questions. Works for scanned PDFs and any coaching institute."]
-    ]},
-    hi:{items:[
-      ["1. Choose your PDF","असली सिलेक्ट होने वाले टेक्स्ट वाली PDF चुनें (फ़ोटो या स्कैन नहीं)। ऐप topics खुद पहचान लेता है।"],
-      ["2. Pages","150 पेज तक की PDF: बॉक्स खाली छोड़ें, पूरी PDF पढ़ी जाएगी। बड़ी PDF: एक बार में 100 पेज चुनें, जैसे 1-100, सेव करें, फिर 101-200, और ऐसे ही आगे। एक रेंज में ज़्यादा से ज़्यादा 100 पेज।"],
-      ["3. Create questions","पेज पढ़कर topics और प्रश्न नंबर दिखाता है। जोड़ने से पहले आप topics merge कर सकते हैं। Subject और Topic वैकल्पिक हैं, सेव करने से पहले बदल सकते हैं।"],
-      ["Paste text","PDF नहीं है? Paste text दबाएँ और प्रश्न बॉक्स में पेस्ट करें।"],
-      ["AI help","स्कैन या फ़ोटो वाली PDF के लिए। AI prompt कॉपी करें, Gemini में PDF के साथ इस्तेमाल करें, फिर जवाब Paste text में पेस्ट करें।"],
-      ["Test series","कोचिंग टेस्ट पेपर के लिए। पहले प्रश्नपत्र PDF, फिर उसकी answer key (PDF या पेस्ट किए उत्तर) जोड़ें। उत्तर और व्याख्या प्रश्न नंबर से जुड़ते हैं।"],
-      ["Formatting","हर प्रश्न को “1.” की तरह नंबर दें और विकल्प (a) (b) (c) (d) के रूप में लिखें, (e) तक। प्रश्न के अंदर की नई लाइनें — assertion-reason, match-the-following, pairs या कई कथनों वाले प्रश्नों के लिए — ठीक वैसी ही रहती हैं जैसी आप पेस्ट करते हैं।"],
-      ["Create questions","आपके टेक्स्ट को अलग-अलग प्रश्नों में बदलता है, जिन्हें आप सेव करने से पहले जाँच सकते हैं।"],
-      ["✦ Gemini","Gemini बटन एक तैयार prompt खोलता है। उसे अपनी PDF के साथ Gemini (या किसी भी AI एप) में पेस्ट करें, फिर AI का जवाब यहाँ पेस्ट करके Create questions दबाएँ।"]
-    ]}},
-
-  preview: {title:"Check your questions",
-    en:{items:[
-      ["Correct option","Tap the correct option on any question that isn't already highlighted green. The app tries to detect it automatically but isn't always right."],
-      ["Year / exam tag","Add one if it wasn't picked up on its own."],
-      ["✕ Remove","Removes a question you don't want."],
-      ["Save questions","Once everything looks correct, tap this to save the questions."],
-      ["Discard","Throws away this whole batch without saving."]
-    ]},
-    hi:{items:[
-      ["सही विकल्प","जिस प्रश्न का सही विकल्प पहले से हरे रंग में हाइलाइट नहीं है, उसमें सही विकल्प पर टैप करें। ऐप अपने आप पहचानने की कोशिश करता है, पर हमेशा सही नहीं होता।"],
-      ["Year / exam tag","अगर यह अपने आप नहीं मिला हो, तो साल/परीक्षा का टैग जोड़ें।"],
-      ["✕ Remove","जो प्रश्न नहीं चाहिए, उसे हटाता है।"],
-      ["Save questions","जब सब कुछ सही लगे, तो प्रश्नों को सेव करने के लिए इस पर टैप करें।"],
-      ["Discard","इस पूरे बैच को बिना सेव किए हटा देता है।"]
-    ]}},
-
-  bank: {title:"My questions",
-    en:{items:[
-      ["View flagged","Shows questions you marked to revisit during a test."],
-      ["View issues","Shows questions you marked as having a problem."],
-      ["Save a backup","Saves all your questions in a file. Worth doing regularly, since your data lives only on this device."],
-      ["Import","Brings a backup file back in."],
-      ["Delete all questions","Permanently deletes all questions and history, after asking you to confirm."],
-      ["Auto-backup","Tap the storage button (top right), turn on auto backup and choose where to save: a folder on this device (desktop Chrome/Edge) or Google Drive (works on phones)."],
-      ["After you choose","Every save and finished test then updates your backup quietly. You only hear from the app if a backup fails."]
-    ]},
-    hi:{items:[
-      ["View flagged","टेस्ट के दौरान जिन प्रश्नों को आपने दोबारा देखने के लिए चिह्नित किया था, उन्हें दिखाता है।"],
-      ["View issues","जिन प्रश्नों में आपने कोई समस्या चिह्नित की थी, उन्हें दिखाता है।"],
-      ["Save a backup","आपका पूरा बैंक एक फ़ाइल में सेव करता है। इसे नियमित रूप से करना अच्छा है, क्योंकि आपका डेटा केवल इसी डिवाइस पर रहता है।"],
-      ["Import","बैकअप फ़ाइल को वापस अंदर लाता है।"],
-      ["Delete all questions","पुष्टि माँगने के बाद सभी प्रश्न और हिस्ट्री हमेशा के लिए हटा देता है।"],
-      ["Auto-backup","स्टोरेज बटन (ऊपर दाएँ) पर टैप करें, auto backup चालू करें और चुनें कि डेटा कहाँ सेव होगा: इस डिवाइस का कोई फ़ोल्डर (डेस्कटॉप Chrome/Edge) या Google Drive (फ़ोन पर भी काम करता है)।"],
-      ["चुनने के बाद","हर सेव और पूरा हुआ टेस्ट आपके बैकअप को चुपचाप अपडेट कर देता है। बैकअप फ़ेल होने पर ही ऐप आपको बताएगा।"]
-    ]}},
-
-  storageDevice: {title:"Save on this device",
-    en:{items:[
-      ["Choose folder","Pick a folder on this device once. Test Maker makes a “Test Maker Backups” folder inside it and keeps your backup there."],
-      ["What is saved","Your questions, notes, test history and progress."],
-      ["Automatic","With auto backup on, the folder is updated after every save and finished test."],
-      ["On phones","Many phone browsers can't pick a folder. Use Google Drive there."],
-      ["Why back up","Your data lives inside this browser, and clearing browser data erases it. A backup keeps it safe."]
-    ]},
-    hi:{items:[
-      ["Choose folder","इस डिवाइस पर एक बार कोई फ़ोल्डर चुनें। Test Maker उसके अंदर “Test Maker Backups” नाम का फ़ोल्डर बनाकर आपका बैकअप वहीं रखता है।"],
-      ["क्या सेव होता है","आपके प्रश्न, नोट्स, टेस्ट हिस्ट्री और प्रोग्रेस।"],
-      ["अपने आप","Auto backup चालू होने पर हर सेव और पूरे हुए टेस्ट के बाद फ़ोल्डर अपडेट हो जाता है।"],
-      ["फ़ोन पर","कई फ़ोन ब्राउज़र फ़ोल्डर नहीं चुनने देते। वहाँ Google Drive का उपयोग करें।"],
-      ["बैकअप क्यों","आपका डेटा इसी ब्राउज़र के अंदर रहता है, और ब्राउज़र डेटा साफ़ करने पर मिट जाता है। बैकअप उसे सुरक्षित रखता है।"]
-    ]}},
-
-  breakdown: {title:"My questions by subject",
-    en:{items:[
-      ["Browse","Your saved questions are grouped by subject, then topic. Tap a subject to expand its topics."],
-      ["📤","Shares just that subject or topic as a file you can send to someone else."],
-      ["🗑","Permanently deletes every question in it, so use it carefully."]
-    ]},
-    hi:{items:[
-      ["ब्राउज़ करें","आपके सेव किए गए प्रश्न पहले विषय (subject) और फिर टॉपिक (topic) के अनुसार दिखते हैं। किसी subject पर टैप करके उसके topics खोलें।"],
-      ["📤","केवल उसी subject या topic को एक फ़ाइल के रूप में शेयर करता है, जिसे आप किसी और को भेज सकते हैं।"],
-      ["🗑","उसके सभी प्रश्न हमेशा के लिए हटा देता है, इसलिए सावधानी से इस्तेमाल करें।"]
-    ]}},
-
-  planner: {title:"How the Planner works",
-    en:{items:[
-      ["What it does","You say how many questions to practise in each subject and between which dates. The planner works out how many questions you must do each day, and every day it checks whether you are keeping up."],
-      ["Plan subjects","Type how many questions you want to practise in each subject. Dates are suggested from your daily goal (set on Home). Open a subject below and tap Edit to change its dates."],
-      ["Overall reading","All your subjects together: how many questions you have covered out of the total you planned."],
-      ["Calendar","Every subject is a coloured bar across its dates. Tap a day, or press and hold and drag over several days, to add a break or to set a subject's dates. Off days and breaks get no questions, and the plan slides later so no subject loses study days."],
-      ["Plan check","This is the honest check. For each subject it compares the questions you have DONE with where you SHOULD be today (the line on the bar). If you are one full day's work or more below that line, the subject is Behind. It no longer counts days practised, because 3 questions on a day is not the same as finishing the day's target."],
-      ["Missed days","A day is missed when you did less than 90% of that day's target, or did not use the app at all on a study day. Days are counted from the day this feature started, for the last 14 study days."],
-      ["Behind pop-up","Once a day, when you first open the app, you are told which subjects are behind and by how many questions. You can shift the plan from there."],
-      ["Shift the plan","If you are behind, open the subject and tap Shift the rest. The end date moves later. Plan check keeps count of how many days you have shifted in total, so late dates cannot quietly hide missed work."],
-      ["Reviews","Open a subject and tap the round + to add Review 1, 2 or 3. A review practises your flagged questions again. They are optional and appear one at a time, so nothing is cluttered."],
-      ["Days ahead","The next 14 days: how many questions are planned each day against your daily goal. A red date is planned above your goal."],
-      ["Time balance","Shows whether one subject is taking more of your time than your plan gave it. It appears after a few days of timed practice."],
-      ["What counts","A question counts when you answer it, or skip it but keep it on screen for 5 seconds. A stage is complete at 90% covered. You can also tick Mark reading as done yourself."]
-    ]},
-    hi:{items:[
-      ["यह क्या करता है","आप बताते हैं कि हर subject में कितने प्रश्न और किन तारीखों के बीच करने हैं। Planner हिसाब लगाता है कि रोज़ कितने प्रश्न करने होंगे, और हर दिन जाँचता है कि आप समय पर चल रहे हैं या नहीं।"],
-      ["Plan subjects","हर subject में कितने प्रश्न करने हैं, यह लिखें। तारीखें आपके daily goal (Home पर तय) से सुझाई जाती हैं। तारीखें बदलने के लिए नीचे subject खोलकर Edit दबाएँ।"],
-      ["Overall reading","सभी subjects मिलाकर: आपने जितने प्रश्न planned किए थे उनमें से कितने कवर हो चुके हैं।"],
-      ["Calendar","हर subject अपनी तारीखों पर एक रंगीन पट्टी है। किसी दिन पर टैप करें, या दबाकर कई दिनों पर खींचें, ताकि break जोड़ सकें या subject की तारीखें तय कर सकें। Off days और breaks में प्रश्न नहीं मिलते, और plan आगे खिसक जाता है ताकि किसी subject के पढ़ाई के दिन न घटें।"],
-      ["Plan check","यह सच्ची जाँच है। हर subject के लिए यह आपके किए हुए प्रश्नों की तुलना उस जगह से करता है जहाँ आज आपको होना चाहिए (बार पर लगी रेखा)। अगर आप उस रेखा से पूरे एक दिन के काम या उससे ज़्यादा पीछे हैं, तो subject Behind दिखता है। अब यह सिर्फ़ \"कितने दिन पढ़ा\" नहीं गिनता, क्योंकि एक दिन में 3 प्रश्न करना उस दिन का लक्ष्य पूरा करना नहीं है।"],
-      ["Missed days","जिस दिन आपने उस दिन के लक्ष्य का 90% से कम किया, या study day पर app इस्तेमाल ही नहीं किया, वह दिन missed गिना जाता है। गिनती इस सुविधा के शुरू होने के दिन से, पिछले 14 study days की होती है।"],
-      ["Behind pop-up","दिन में एक बार, app खोलते ही, बताया जाता है कि कौन से subjects कितने प्रश्न पीछे हैं। वहीं से आप plan आगे खिसका सकते हैं।"],
-      ["Shift the plan","अगर आप पीछे हैं, तो subject खोलकर Shift the rest दबाएँ। अंतिम तारीख आगे चली जाती है। Plan check कुल कितने दिन खिसकाए गए, इसका हिसाब रखता है, ताकि देर से की गई तारीखें छूटे हुए काम को चुपचाप छिपा न सकें।"],
-      ["Reviews","subject खोलकर गोल + दबाएँ और Review 1, 2 या 3 जोड़ें। Review में आपके flagged प्रश्न दोबारा कराए जाते हैं। ये वैकल्पिक हैं और एक-एक करके दिखते हैं, इसलिए स्क्रीन भरी नहीं लगती।"],
-      ["Days ahead","अगले 14 दिन: हर दिन के planned प्रश्न आपके daily goal के मुकाबले। लाल तारीख का मतलब है कि उस दिन goal से ज़्यादा planned है।"],
-      ["Time balance","दिखाता है कि कोई subject आपके plan से ज़्यादा समय तो नहीं ले रहा। कुछ दिन timed practice के बाद यह दिखता है।"],
-      ["क्या गिना जाता है","प्रश्न तब गिना जाता है जब आप उत्तर दें, या उसे skip करें पर 5 सेकंड तक स्क्रीन पर रखें। 90% कवर होने पर stage पूरा माना जाता है। आप खुद Mark reading as done भी टिक कर सकते हैं।"]
-    ]}},
-
-  starttest: {title:"Start a test",
-    en:{items:[
-      ["Choose","Limit the test to specific subjects or topics. Leave it on “All” to use all your questions."],
-      ["Flagged questions","Tick this at the top of the list to mix in every question you've flagged, from any subject."],
-      ["Exam & year","Pick one or more exams and a From / To year to practise only those papers. It works together with the subject and topic choice. Questions without an exam tag or year are left out while this is on."],
-      ["Questions","Sets how many questions the test has. Leave it blank and the test includes all matching questions."],
-      ["Practice mode","Shows you the right answer the instant you tap one."],
-      ["Exam mode","Hides every answer until you finish, closer to the real thing. You can change your answer as many times as you like before you finish the test."],
-      ["Marks","In Exam mode you can set the marks for a right answer and the marks deducted for a wrong one. Your score shows in the results and in History."]
-    ]},
-    hi:{items:[
-      ["Choose","टेस्ट को चुने हुए subjects या topics तक सीमित करें। पूरे बैंक से प्रश्न लेने के लिए इसे “All” पर रहने दें।"],
-      ["Flagged questions","लिस्ट में सबसे ऊपर इसे टिक करें ताकि किसी भी subject के आपके सभी flagged प्रश्न टेस्ट में जुड़ जाएँ।"],
-      ["Exam & year","एक या अधिक परीक्षाएँ चुनें और From / To साल तय करें, ताकि सिर्फ़ उन्हीं पेपरों से अभ्यास हो। यह subject और topic के चुनाव के साथ मिलकर काम करता है। जब यह चालू हो, तो बिना exam tag या साल वाले प्रश्न शामिल नहीं होते।"],
-      ["Questions","टेस्ट में कितने प्रश्न होंगे, यह तय करता है। इसे खाली छोड़ें तो सभी मेल खाते प्रश्न शामिल होते हैं।"],
-      ["Practice mode","किसी विकल्प पर टैप करते ही आपको सही उत्तर दिखा देता है।"],
-      ["Exam mode","टेस्ट खत्म होने तक हर उत्तर छिपाकर रखता है, जो असली परीक्षा के ज़्यादा करीब है। टेस्ट खत्म करने से पहले आप अपना उत्तर जितनी बार चाहें बदल सकते हैं।"],
-      ["Marks","Exam mode में आप सही उत्तर के अंक और गलत उत्तर पर कटने वाले अंक तय कर सकते हैं। आपका स्कोर नतीजों (results) और History में दिखता है।"]
-    ]}},
-
-  sap: {title:"Smart Adaptive Practice (SAP)",
-    en:{note:"We recommend leaving SAP ON during practice sessions and turning it off for completely random questions, which is better during exam mode.",
-      items:[
-      ["What it does","Picks your test questions more cleverly than pure chance."],
-      ["Extra priority","Goes to questions you haven't seen yet, ones you've practised only a little, and ones you often get wrong."],
-      ["Less often","Questions you keep getting right appear less often."],
-      ["30% random","About 30% of every test is still picked at random, so nothing gets forgotten."],
-      ["Why it helps","Your time goes where it improves your score the most."],
-      ["When it applies","SAP only changes which questions are chosen when you set a number in the Questions box. Switch it off for a fully random test."]
-    ]},
-    hi:{note:"हमारी सलाह है कि प्रैक्टिस सेशन के दौरान SAP को चालू (ON) रखें, और पूरी तरह रैंडम प्रश्नों के लिए इसे बंद करें, जो एग्ज़ाम मोड में बेहतर रहता है।",
-      items:[
-      ["यह क्या करता है","आपके टेस्ट के प्रश्न केवल संयोग के बजाय समझदारी से चुनता है।"],
-      ["अतिरिक्त प्राथमिकता","उन प्रश्नों को मिलती है जिन्हें आपने अभी तक नहीं देखा है, जिनका अभ्यास कम किया है, या जिनमें आप अक्सर गलती करते हैं।"],
-      ["कम बार","जिन प्रश्नों को आप बार-बार सही करते हैं, वे कम बार आते हैं।"],
-      ["30% रैंडम","हर टेस्ट के लगभग 30% प्रश्न फिर भी रैंडम चुने जाते हैं, ताकि कुछ भी छूट न जाए।"],
-      ["यह क्यों फायदेमंद है","आपका समय वहाँ लगता है जहाँ से आपका स्कोर सबसे ज़्यादा बढ़ता है।"],
-      ["कब लागू होता है","SAP तभी प्रश्न चुनने का तरीका बदलता है जब आप “Questions” बॉक्स में कोई संख्या डालते हैं। पूरी तरह रैंडम टेस्ट के लिए इसे बंद कर दें।"]
-    ]}},
-
-  running: {title:"Taking a test",
-    en:{items:[
-      ["Answer","Tap an option to answer, or press 1–5 on a keyboard."],
-      ["Move between questions","Use ‹ Prev / Next › or the arrow keys."],
-      ["Flag","Tap the flag, or press Space, to mark a question to come back to later. It'll show up under “Flagged for review”."],
-      ["💡 Explanation","In Practice mode, tap the 💡 under the options (or press E) to open or close the explanation of the question. It is dimmed when that question has no explanation. Exam mode keeps explanations hidden until the end."],
-      ["Green and red circles","The green circle on the left of ⚠ shows how many times you got this question right in earlier tests. The red circle shows how many times you got it wrong. A bigger red number means you should study that question more. 0 in both means you have not answered it in a test yet."],
-      ["⚠ Issue","Tap to mark a question that has a language, option or incomplete-question problem. It will show up under View issues in Library."],
-      ["Notes","In Practice mode, tap the notes icon next to the explanation button (or press N) to read, add to or edit your notes for this question's topic."],
-      ["Recall button","After you tap \"I recall it\" and answer correctly, a button with a thought bubble appears beside Notes. Tap it if what you had in mind was wrong and the options helped. The question is flagged and counts as half a miss."],
-      ["Keyboard keys","1 to 5 answer · Left / Right arrows move · Space flag · E explanation · N notes · R / T when options are hidden · B bookmark (Exam mode)."],
-      ["Finish test","Tap it at the bottom whenever you're done."]
-    ]},
-    hi:{items:[
-      ["उत्तर देना","उत्तर देने के लिए किसी विकल्प पर टैप करें (या कीबोर्ड पर 1–5 दबाएँ)।"],
-      ["प्रश्नों के बीच जाना","‹ Prev / Next › या एरो कीज़ का उपयोग करें।"],
-      ["Flag","किसी प्रश्न को बाद में दोबारा देखने के लिए चिह्नित करने हेतु फ़्लैग पर टैप करें या Space दबाएँ। वह “Flagged for review” में दिखेगा।"],
-      ["हरा और लाल गोला","⚠ के बाईं ओर हरे गोले में संख्या बताती है कि आपने पिछले टेस्ट में यह प्रश्न कितनी बार सही किया। लाल गोले में संख्या बताती है कि कितनी बार गलत किया। लाल संख्या जितनी बड़ी हो, उस प्रश्न को उतना अधिक पढ़ें। दोनों में 0 का मतलब है कि आपने अभी तक किसी टेस्ट में इसका उत्तर नहीं दिया।"],
-      ["⚠ Issue","ऐसे प्रश्न को चिह्नित करने के लिए टैप करें जिसमें भाषा, विकल्प या अधूरे प्रश्न की समस्या हो। वह Bank टैब में View issues के अंतर्गत दिखेगा।"],
-      ["💡 Explanation","Practice mode में विकल्पों के नीचे 💡 पर टैप करें (या E दबाएँ) ताकि प्रश्न की व्याख्या खुले या बंद हो। जिस प्रश्न की व्याख्या नहीं है उस पर यह फीका दिखता है। Exam mode में व्याख्या अंत तक छिपी रहती है।"],
-      ["नोट्स","प्रैक्टिस मोड में व्याख्या वाले बटन के पास नोट्स आइकन दबाएँ (या N कुंजी दबाएँ) — इस प्रश्न के टॉपिक के नोट्स देखने, उनमें और जोड़ने या उन्हें बदलने के लिए।"],
-      ["याद वाला बटन","\"मुझे याद है\" दबाकर सही उत्तर देने के बाद नोट्स के पास विचार-बुलबुले वाला बटन दिखता है। अगर आपने जो सोचा था वह गलत था और विकल्प देखकर सही उत्तर मिला, तो इसे दबाएँ। प्रश्न फ़्लैग हो जाता है और आधी गलती गिना जाता है।"],
-      ["कीबोर्ड कुंजियाँ","1 से 5 उत्तर · बाएँ / दाएँ तीर प्रश्न बदलें · Space फ़्लैग · E व्याख्या · N नोट्स · R / T जब विकल्प छिपे हों · B बुकमार्क (परीक्षा मोड)।"],
-      ["Finish test","जब भी आपका काम पूरा हो जाए, नीचे इस पर टैप करें।"]
-    ]}},
-
-  results: {title:"Test complete",
-    en:{items:[
-      ["Results","Your accuracy, time taken, and a breakdown of correct, incorrect and unattempted questions."],
-      ["Marks","If you took the test in Exam mode, your marks are shown at the top."],
-      ["Retest incorrect","Starts a fresh test using only the questions you got wrong — a quick way to drill your weak spots."]
-    ]},
-    hi:{items:[
-      ["नतीजे","उस टेस्ट के आपके नतीजे: accuracy, लगा हुआ समय, और सही, गलत तथा बिना हल किए प्रश्नों का विवरण।"],
-      ["Marks","अगर आपने टेस्ट Exam mode में दिया था, तो आपके अंक सबसे ऊपर दिखते हैं।"],
-      ["Retest incorrect","सिर्फ़ उन प्रश्नों के साथ नया टेस्ट शुरू करता है जो आपने गलत किए थे — अपनी कमज़ोर जगहों पर अभ्यास करने का तेज़ तरीका।"]
-    ]}},
-
-  history: {title:"Your progress",
-    en:{items:[
-      ["Accuracy","Tracks your accuracy over time, colour-coded: green is 80% or higher, orange is 60–79%, red is below 60%."],
-      ["Subject","Tap a subject to see its individual topics."],
-      ["Flagged / Test log","Inside a topic, you can open its flagged questions or the full test log."],
-      ["Marks","For Exam-mode tests, marks scored out of total marks appear beside accuracy, coloured the same way."]
-    ]},
-    hi:{items:[
-      ["Accuracy","समय के साथ आपकी accuracy दिखाता है, रंगों के साथ: हरा 80% या उससे ज़्यादा, नारंगी 60–79%, और लाल 60% से कम।"],
-      ["Subject","किसी subject पर टैप करके उसके अलग-अलग topics देखें।"],
-      ["Flagged / Test log","किसी topic के अंदर से आप उसके flagged प्रश्न या पूरा test log खोल सकते हैं।"],
-      ["Marks","Exam-mode टेस्ट के लिए, कुल अंकों में से पाए गए अंक accuracy के पास उसी रंग में दिखते हैं।"]
-    ]}}
-};
-/* Each info box is a list of points: the function name in bold, its explanation in normal text.
-   Every box has an English block (en) and a Hindi block (hi); an optional "note" shows as a highlighted callout. */
-function showInfo(key){
-  const d = INFO_TEXT[key];
-  if(!d) return;
-  document.getElementById('infoTitle').textContent = d.title;
-  const bd = document.getElementById('infoBody'); bd.textContent = '';
-  const render = (sec, lang)=>{
-    const wrap = document.createElement('div');
-    if(lang){ wrap.lang = lang; wrap.className = lang; }
-    if(sec.note){ const n = document.createElement('div'); n.className = 'info-note'; n.textContent = sec.note; wrap.appendChild(n); }
-    const ul = document.createElement('ul');
-    sec.items.forEach(([name, text])=>{
-      const li = document.createElement('li');
-      if(name){ const b = document.createElement('b'); b.textContent = name; li.appendChild(b); li.appendChild(document.createTextNode(' — ' + text)); }
-      else li.appendChild(document.createTextNode(text));
-      ul.appendChild(li);
-    });
-    wrap.appendChild(ul);
-    bd.appendChild(wrap);
-  };
-  render(d.en);
-  if(d.hi){ const dv = document.createElement('div'); dv.className = 'info-lang'; dv.textContent = 'हिन्दी'; bd.appendChild(dv); render(d.hi, 'hi'); }
-  bd.scrollTop = 0;
-  document.getElementById('infoOverlay').classList.add('open');
-}
-function closeInfo(){ document.getElementById('infoOverlay').classList.remove('open'); }
 
 /* Briefly glows a required field red and clears itself the moment the person types */
 function flagFieldError(el){
@@ -2101,53 +1837,31 @@ function fmtStamp(ms){ const d=new Date(ms); return d.toLocaleDateString(undefin
 function renderStorageSheet(){
   const box = document.getElementById('storageBody'); if(!box) return;
   const lb = Date.parse(settings.lastBackupAt||'') || 0;
-  const driveActive = backupTarget==='drive' && driveState.connected;
-  let h = '<p class="st-intro">Turn on auto backup and choose where to save, so you never lose your data. Your questions are kept in your online database; a copy can also be saved in a folder on this device.</p>';
+  let h = '';
   if(inClaudeViewer()){
-    h += '<div class="st-status">Folder and Google Drive backups work when you open the app in your normal browser (Chrome, Edge, Safari).</div>';
-    h += '<p class="st-intro" style="font-size:11px;margin:12px 0 0;opacity:.85;">\uD83D\uDC1E If something goes wrong (reading a PDF, creating questions, backing up, restoring, saving, or an unexpected app error), a short problem report is sent to the admin so the issue can be resolved. It has only technical details such as error messages, your device type and item counts (and, for parsing problems, a few words around the spot where a question failed to read), never your saved questions, answers or history. The one exception: when you mark a question with the \u26A0 Issue button, that question is sent so it can be corrected. The admin can also see anonymous usage numbers, such as how many students open the app.</p>';
+    h += '<div class="st-status">Folder backups work in your normal browser (Chrome, Edge, Safari).</div>';
     box.innerHTML = h; return;
   }
   h += '<label class="st-sw"><input type="checkbox" id="autoBackupChk" class="sw"'+(autoBackupOn?' checked':'')+' onchange="toggleAutoBackup(this.checked)">Auto backup</label>';
-  if(storageMode==='cloud') h += '<div class="st-status" style="margin:0 0 6px;">☁️ Also synced to the cloud on this browser.</div>';
-  else if(storageMode==='account') h += '<div class="st-status" style="margin:0 0 6px;">☁️ Also saved to your Claude account.</div>';
-  // Option 1: this device
-  const canFolder = canPickFolder();
-  let dev = '';
-  if(!canFolder) dev = '<div class="s">This browser can\'t pick a folder. Your questions are still safe in your online database.</div>';
-  else if(backupDirHandle) dev = '<div class="s">Folder: <b>'+escH(backupDirHandle.name||'chosen folder')+'</b>'+(folderPerm==='granted' ? '' : ' \u2014 <a href="#" onclick="allowFolder();return false;">tap to allow access</a>')+'</div>';
-  else dev = '<div class="s">No folder chosen yet.</div>';
-  h += '<div class="st-opt'+(driveActive?'':' active')+'"><div class="t"><span class="st-t">📁 This device<button class="info-btn" onclick="showInfo(\'storageDevice\')" aria-label="More about saving on this device">i</button></span>'+(driveActive?'':'<span class="badge">In use</span>')+'</div>'+dev+'<div class="row">';
-  if(canFolder) h += '<button class="secondary" onclick="chooseBackupFolder()">'+(backupDirHandle?'Change folder':'Choose folder')+'</button>';
-  if(driveActive && backupDirHandle) h += '<button class="secondary" onclick="setTarget(\'local\')">Use this device</button>';
-  h += '</div></div>';
-  // Option 2: Google Drive (no info button, keep it short)
-  let st2 = '', btn2 = '';
-  if(!driveReady()){
-    st2 = !GOOGLE_CLIENT_ID ? 'Not set up yet.' : (/^https?:$/.test(location.protocol) ? 'Not available here.' : 'Open the app from its web address (https) to use Google Drive.');
-  } else if(driveState.connected){
-    st2 = driveAuthLost ? 'Google Drive needs one tap to carry on backing up.' : 'Connected. It renews itself in the background.';
-    btn2 = (driveAuthLost ? '<button class="primary" onclick="driveSignIn()">Reconnect</button>' : '')
-         + (driveActive ? '' : '<button class="secondary" onclick="setTarget(\'drive\')">Use Google Drive</button>')
-         + '<button class="secondary" onclick="disconnectDrive()">Disconnect</button>';
-  } else {
-    st2 = 'Sign in once. Works on phones too.';
-    btn2 = '<button class="secondary" onclick="connectDrive()">Connect Google Drive</button>';
+  // Where: a folder on this device (Google Drive backup is switched off in the code)
+  if(canPickFolder()){
+    const nm = backupDirHandle ? '<b>'+escH(backupDirHandle.name||'folder')+'</b>'+(folderPerm==='granted' ? '' : ' \u2014 <a href="#" onclick="allowFolder();return false;">allow</a>') : 'No folder';
+    h += '<div class="row" style="align-items:center;justify-content:space-between;margin:6px 0;"><span class="s">'+nm+'</span><button class="secondary" onclick="chooseBackupFolder()">'+(backupDirHandle?'Change':'Choose folder')+'</button></div>';
   }
-  if(false) h += '<div class="st-opt'+(driveActive?' active':'')+'"><div class="t"><span>🗂️ Google Drive</span>'+(driveActive?'<span class="badge">In use</span>':'')+'</div><div class="s">'+st2+'</div>'+(btn2?'<div class="row">'+btn2+'</div>':'')+'</div>';
-  if(storageMode==='cloud'){ const tcOn=textCacheOn(); h += '<div class="st-opt'+(tcOn?' active':'')+'"><div class="t"><span>\uD83D\uDCF2 Question text on this device</span><span class="badge">'+(tcOn?'On':'Off')+'</span></div><div class="s">'+(tcOn?'Questions you open or use in a test are kept on this device, so the next test starts from the phone with no download. If the app ever feels slow because of this, switch to the online database only: the saved copy is deleted and questions load from the online database as before.':'Questions are loaded from the online database every time. Switch on to keep the questions you use on this device.')+'</div><div class="st-status" id="tcStat" style="margin:4px 0 6px;"></div><div class="row"><button class="secondary" onclick="setTextCache('+(tcOn?'false':'true')+')">'+(tcOn?'Use online database only':'Keep question text on this device')+'</button></div></div>'; }
+  if(storageMode==='cloud'){
+    const tcOn=textCacheOn();
+    h += '<label class="st-sw" style="margin-top:6px;"><input type="checkbox" class="sw"'+(tcOn?' checked':'')+' onchange="setTextCache(this.checked)">Keep questions on this device</label><div class="st-status" id="tcStat" style="margin:0 0 6px;"></div>';
+  }
   // Sync across devices (only when the cloud database is in use)
   if(storageMode==='cloud' && typeof firebase!=='undefined' && firebase.auth().currentUser){
-    if(syncAccount) h += '<div class="st-opt active"><div class="t"><span>\u2601\uFE0F Sync across devices</span><span class="badge">On</span></div><div class="s">Signed in as <b>'+escH(syncEmail())+'</b>. Open the app on another device with this account to see the same data. Changes show up there when the app is opened or refreshed.</div><div class="row pair"><button class="secondary" onclick="refreshFromCloud(true)">Refresh now</button><button class="secondary" onclick="googleSyncSignOut()">Sign out</button></div></div>';
-    else h += '<div class="st-opt"><div class="t"><span>\u2601\uFE0F Sync across devices</span></div><div class="s">Sign in with Google to use the same data on your phone and laptop.</div><div class="row"><button class="secondary" onclick="googleSyncSignIn()">Sign in with Google</button></div></div>';
+    if(syncAccount) h += '<div class="row" style="align-items:center;justify-content:space-between;margin:6px 0;"><span class="s">\u2601\uFE0F <b>'+escH(syncEmail())+'</b></span><span><button class="secondary" onclick="refreshFromCloud(true)">Refresh</button> <button class="secondary" onclick="googleSyncSignOut()">Sign out</button></span></div>';
+    else h += '<div class="row" style="margin:6px 0;"><button class="secondary" onclick="googleSyncSignIn()">Sign in with Google</button></div>';
   }
-  // Status: date and time only, plus a red line if the latest attempt failed
   h += '<div class="st-status">Last backup: <b>'+(lb ? fmtStamp(lb) : 'none yet')+'</b></div>';
   if(bkLastError) h += '<div class="st-status err">'+escH(bkLastError)+'</div>';
-  h += '<div class="row pair" style="justify-content:flex-start;margin-top:8px;"><button class="secondary" onclick="performBackup(\'manual\')">Back up now</button><button class="secondary" onclick="restoreFromBackup()">Restore</button></div><div class="muted" style="font-size:12px;margin:6px 0 0;">Have a backup file? <a href="#" onclick="document.getElementById(\'importFileInput\').click();return false;">Restore from a file</a>'+(driveReady()?' \u00B7 <a href="#" onclick="restoreFromDriveFolder();return false;">Choose a folder or files from Google Drive</a>':'')+'</div>';
-  if(storageMode==='cloud') h += '<label class="st-sw" style="margin-top:10px;"><input type="checkbox" class="sw"'+(loadLS('tm_pool_auto',true)?' checked':'')+' onchange="setPoolAuto(this.checked)">Help other students: share how a book is laid out</label><div class="muted" style="font-size:11px;margin:0 0 4px;">After a PDF is read completely, its repeated header/footer lines, file name and the subject you typed are shared so the app reads the same book better for others. Never your questions, answers or history. The admin checks it before anyone uses it. Switch off any time.</div>'+(poolAdmin()?'<div class="row" style="justify-content:flex-start;"><button class="secondary" onclick="openPoolAdmin()">Shared pool (admin)</button></div>':'');
-  h += '<div class="st-status" id="stCheck" style="margin-top:12px;">Checking storage\u2026</div>';
-  h += '<p class="st-intro" style="font-size:11px;margin:12px 0 0;opacity:.85;">\uD83D\uDC1E If something goes wrong (reading a PDF, creating questions, backing up, restoring, saving, or an unexpected app error), a short problem report is sent to the admin so the issue can be resolved. It has only technical details such as error messages, your device type and item counts (and, for parsing problems, a few words around the spot where a question failed to read), never your saved questions, answers or history. The one exception: when you mark a question with the \u26A0 Issue button, that question is sent so it can be corrected. The admin can also see anonymous usage numbers, such as how many students open the app. When a PDF is read completely, its repeated header/footer lines, file name and the subject you typed may be shared (after admin review) to help other students; you can switch this off above.</p>';
+  h += '<div class="row pair" style="justify-content:flex-start;margin-top:8px;"><button class="secondary" onclick="performBackup(\'manual\')">Back up now</button><button class="secondary" onclick="restoreFromBackup()">Restore</button></div><div class="muted" style="font-size:12px;margin:6px 0 0;"><a href="#" onclick="document.getElementById(\'importFileInput\').click();return false;">Restore from a file</a></div>';
+  if(storageMode==='cloud') h += '<label class="st-sw" style="margin-top:10px;"><input type="checkbox" class="sw"'+(loadLS('tm_pool_auto',true)?' checked':'')+' onchange="setPoolAuto(this.checked)">Share how a book is laid out</label>'+(poolAdmin()?'<div class="row" style="justify-content:flex-start;"><button class="secondary" onclick="openPoolAdmin()">Shared pool (admin)</button></div>':'');
+  h += '<div class="st-status" id="stCheck" style="margin-top:10px;"></div>';
   box.innerHTML = h;
   try{ tcFill(); }catch(e){}
   try{ fillStorageCheck(); }catch(e){}
@@ -2413,7 +2127,7 @@ function askSignInAgain(mk, midSession){
       +'<p style="margin:0 0 10px;font-size:14px;line-height:1.5;"><b>Your questions and progress are not lost.</b> They are safe in your Google account'+(mk.email?' (<b>'+escH(mk.email)+'</b>)':'')+'. Sign in again to get them back'+(midSession?' before you carry on':'')+'.</p>'
       +'<p id="rsMsg" class="muted" style="margin:0 0 10px;font-size:12.5px;min-height:0;"></p>'
       +'<div style="display:flex;flex-direction:column;gap:8px;"><button type="button" class="primary" id="rsGo">Sign in with Google</button><button type="button" class="secondary" id="rsLater">Not now</button></div>'
-      +'<p class="muted" style="margin:10px 0 0;font-size:11.5px;line-height:1.45;">If you tap Not now, this device starts empty for now and anything you do will not reach your account until you sign in.</p></div>';
+      +'</div>';
     document.body.appendChild(o);
     const msg=t=>{ const m=o.querySelector('#rsMsg'); if(m) m.textContent=t||''; };
     const done=u=>{ _gsAsking=false; o.remove(); resolve(u||null); };
@@ -3319,16 +3033,10 @@ async function fillStorageCheck(){
   const el=document.getElementById('stCheck'); if(!el) return;
   const mb=n=>(n/1048576).toFixed(n<1048576*10?1:0)+' MB';
   const act=bank.filter(q=>!q.arch).length, arc=bank.length-act, L=[];
-  L.push('Questions: <b>'+fmtN(act)+'</b> active'+(arc?' \u00B7 '+fmtN(arc)+' archived':''));
-  L.push('Kept in: <b>'+(dbNS ? 'your online database' : (useIdb ? 'this device' : 'this browser (old-style storage)'))+'</b>');
+  L.push('Questions: <b>'+fmtN(act)+'</b>'+(arc?' \u00B7 '+fmtN(arc)+' archived':''));
+  try{ if(navigator.storage && navigator.storage.estimate){ const e=await navigator.storage.estimate(); if(e && e.usage!=null) L.push('On this device: <b>'+mb(e.usage)+'</b>'); } }catch(e){}
   let ls=0; try{ for(const k of Object.keys(localStorage)) ls+=k.length+(localStorage.getItem(k)||'').length; }catch(e){}
-  L.push('Old-style browser storage: <b>'+mb(ls)+'</b> of about 5 MB'+(ls>4*1048576?' \u2014 nearly full':''));
-  try{ if(navigator.storage && navigator.storage.estimate){ const e=await navigator.storage.estimate(); if(e && e.usage!=null) L.push('This app on this device: <b>'+mb(e.usage)+'</b>'+(e.quota?' of '+mb(e.quota)+' allowed':'')); } }catch(e){}
-  try{
-    const r=JSON.parse(localStorage.getItem('gc_legacy_clean')||'null');
-    if(r && (r.bank||r.history)) L.push('Old browser copy: removed ('+fmtN(r.bank)+' questions, '+mb(r.bytes||0)+' freed)');
-    else if(r && r.kept) L.push('Old browser copy: kept, because '+fmtN(r.kept)+' item'+(r.kept===1?' is':'s are')+' not in the new storage yet');
-  }catch(e){}
+  if(ls>4*1048576) L.push('Old browser storage is nearly full ('+mb(ls)+' of about 5 MB)');
   el.innerHTML = L.map(x=>'<div>'+x+'</div>').join('');
 }
 function localStatusMsg(){ return useIdb ? 'idb' : 'local'; }
@@ -3359,7 +3067,6 @@ async function initApp(){
   try{ notes=(useIdb?await idbGet('gc_notes'):loadLS('gc_notes',null))||[]; }catch(e){ notes=loadLS('gc_notes',[]); } refreshNotesBtn(); notesCloudSoon(1200);
   try{ opIdxLoad(); setTimeout(()=>{ opCloudSync(true).catch(()=>{}); seenCloudSync(true).catch(()=>{}); },3500); }catch(e){}
   initSuggest(); backupSince(); ['pdfStatus','parseMsg','exportStatus'].forEach(addStatusClose);
-  showWelcome();
   try{ const ss=await loadSavedSession(); if(ss && bank.length && !session) askResumeTest(ss); }catch(e){}
   document.addEventListener('visibilitychange',()=>{ if(document.hidden && dirty.size) performBackup('auto'); else if(!document.hidden && syncAccount && Date.now()-_lastCloudLoad>120000) refreshFromCloud(false); });
   try{ srEnsure(); }catch(e){}
@@ -3889,8 +3596,8 @@ async function openPoolAdmin(){
 }
 function paRender(){
   const o=paEl(); let h='<div style="'+PA_SHEET+'"><div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:16px;">Shared source pool</b><button class="secondary" onclick="document.getElementById(\'poolAdminOv\').remove()">Close</button></div>';
-  h+='<div class="card" style="margin:10px 0;padding:10px;"><b>Teach the parser</b><div class="muted" style="font-size:12px;margin:4px 0 8px;">Improve how every student\u2019s app reads books, without touching the old rules: each change must first pass all saved test layouts.</div><div class="row" style="justify-content:flex-start;"><button class="primary sm" onclick="ptOpen()">Train from PDFs</button><button class="secondary sm" onclick="pkOpen()">Check a rules file</button></div></div>';
-  h+='<div class="muted" style="margin:6px 0;">Waiting for review: <b>'+PA.clusters.length+'</b>. Untick any line that could be real content. Name it like <b>Book name \u2014 Publisher</b> (the part before the dash is matched against file names), then approve.</div>';
+  h+='<div class="card" style="margin:10px 0;padding:10px;"><b>Teach the parser</b><div class="row" style="justify-content:flex-start;"><button class="primary sm" onclick="ptOpen()">Train from PDFs</button><button class="secondary sm" onclick="pkOpen()">Check a rules file</button></div></div>';
+  h+='<div class="muted" style="margin:6px 0;">Waiting for review: <b>'+PA.clusters.length+'</b>. </div>';
   PA.clusters.forEach((c,i)=>{
     h+='<div class="card" style="margin:10px 0;padding:10px;"><div><b>'+c.uids.size+' device'+(c.uids.size===1?'':'s')+'</b> \u00b7 '+c.subs.length+' submission'+(c.subs.length===1?'':'s')+(paTop(c.strat)?' \u00b7 style: '+escH(paTop(c.strat)):'')+'</div>';
     const hints=Object.keys(c.hints); if(hints.length) h+='<div class="muted" style="font-size:12px;">Files: '+escH(hints.slice(0,4).join(' | '))+'</div>';
@@ -3947,7 +3654,7 @@ function ptOpen(){
 }
 function ptDraw(){
   ptSheet(ptHead('Teach the parser \u2014 from PDFs','ptBack()')
-   +'<div class="muted" style="margin:6px 0;font-size:12.5px;">Choose up to '+PT_MAX+' book PDFs. Every page is read, however long it takes \u2014 keep this screen open. A book that reads completely teaches the app its repeated header and footer lines and its best reading style. Nothing goes to students until you publish, and nothing is kept unless it passes all saved test layouts, so the old rules cannot break.</div>'
+    +''
    +'<div class="row" style="margin:8px 0;"><button class="secondary sm" id="ptPick" onclick="document.getElementById(\'ptFile\').click()">Choose PDFs</button><button class="primary sm" id="ptStart" onclick="ptRun()" disabled>Start</button><button class="secondary sm" id="ptStop" onclick="ptStop()" style="display:none;">Stop</button><span class="muted" id="ptCount"></span></div>'
    +'<input type="file" id="ptFile" accept="application/pdf,.pdf" multiple style="display:none;" onchange="ptPicked(this)">'
    +'<div id="ptList"></div><div id="ptFoot"></div>');
@@ -4003,7 +3710,7 @@ function ptFoot(){
   let h='<div class="row" style="margin-top:10px;justify-content:flex-start;">';
   if(taught.length) h+='<button class="primary sm" onclick="ptPublish()">Publish '+taught.length+' book'+(taught.length===1?'':'s')+' to everyone</button><button class="secondary sm" onclick="ptDownloadRules()">Download rules file</button>';
   if(prob.length) h+='<button class="secondary sm" onclick="ptDownloadReport()">Download problem report</button>';
-  host.innerHTML=h+'</div><div class="muted" style="font-size:11.5px;margin-top:6px;">'+(prob.length?'The problem report holds the text around every spot that did not read, so Claude can write rules for it. ':'')+'The rules file is the same format you can upload under \u201cCheck a rules file\u201d.</div>';
+  host.innerHTML=h+'</div>';
 }
 async function ptRun(){
   if(PT.running) return;
@@ -4194,7 +3901,7 @@ function pkOpen(){
 }
 function pkDraw(){
   ptSheet(ptHead('Teach the parser \u2014 rules file','paRender()')
-   +'<div class="muted" style="margin:6px 0;font-size:12.5px;">Paste or choose the rules file Claude made from your PDFs. Each book is checked here first: it must pass every saved test layout, so the old rules cannot change, and if the file carries a sample it must make that sample read as promised. Nothing is published until you press Publish.</div>'
+    +''
    +'<textarea id="pkText" placeholder="Paste the rules file here\u2026" style="min-height:110px;margin:6px 0;"></textarea>'
    +'<div class="row" style="justify-content:flex-start;"><button class="primary sm" onclick="pkCheck()">Check rules</button><button class="secondary sm" onclick="document.getElementById(\'pkFile\').click()">Choose file</button><button class="secondary sm" onclick="pkCopySpec(this)">Copy instructions for Claude</button></div>'
    +'<input type="file" id="pkFile" accept=".json,.txt,application/json,text/plain" style="display:none;" onchange="pkLoadFile(this)">'
@@ -5553,7 +5260,7 @@ async function acFromPdf(pdf, st){
   if(parsed.entries.length<2) return false;
   const off=await acPageOffset(pdf,lastHit), N=pdf.numPages;
   autoChapters=acBuild(parsed).map(c=>{ const f=Math.min(N,Math.max(1,c.s+off)); return {...c, from:f, to:Math.min(N,Math.max(f,(c.e||c.s)+off))}; });
-  st.textContent=autoChapters.length+' topics found in the contents page. Check names & pages, then Add selected.';
+  st.textContent=autoChapters.length+' topics found.';
   document.getElementById('chapterCard').style.display='block'; renderChapterReview();
   document.getElementById('chapterCard').scrollIntoView({behavior:'smooth',block:'start'});
   return true;
@@ -5635,17 +5342,16 @@ function clearPdf(){
 function syncPdfUi(){
   const hint=$id('pdfRangeHint'), note=$id('bigPdfNote'), btn=$id('parseBtn'), ph=$id('parseHint');
   if(!pickedPdf){
-    hint.textContent='Choose a PDF to start.';
+    hint.textContent='';
     note.style.display='none'; btn.disabled=true; if(ph) ph.textContent=''; return;
   }
   const N=pickedPdf.numPages; btn.disabled=false; if(ph) ph.textContent='';
   if(N>PDF_WHOLE_MAX){
-    hint.textContent='Your PDF has '+N+' pages. Pick up to '+PDF_RANGE_MAX+' pages at a time.';
-    note.style.display='block';
-    note.innerHTML='<b>Big PDF? Do it in parts.</b><br>1. Type <b>'+bigPdfExample(1)+'</b>, tap Create questions, then Save.<br>2. Then type <b>'+bigPdfExample(101)+'</b>, and so on.';
+    hint.textContent=N+' pages, up to '+PDF_RANGE_MAX+' at a time';
+    note.style.display='none';
     if(!$id('pdfFrom').value && !$id('pdfTo').value){ $id('pdfFrom').value=1; $id('pdfTo').value=PDF_RANGE_MAX; pdfAuto=true; pdfResume=null; }
   } else {
-    hint.textContent='Your PDF has '+N+' pages. Leave empty to use all of it.';
+    hint.textContent=N+' pages';
     note.style.display='none';
   }
 }
@@ -5696,7 +5402,7 @@ async function doParsePdf(){
     }
     if(multiSegs.length>=2){
       const total=multiSegs.reduce((n,x)=>n+x.found.length,0);
-      st.textContent=total+' question(s) found in '+multiSegs.length+' topics. Check the names, merge if needed, then tap Add to my questions.'+cutNote;
+      st.textContent=total+' question(s) found in '+multiSegs.length+' topics.'+cutNote;
       { const ss=[...new Set(multiSegs.map(x=>x.subject).filter(Boolean))], named=multiSegs.every(x=>x.subject);   // the book names the subject: show it, so it is visible and can be changed
         $id('msSubject').value = (ss.length===1 && named) ? ss[0] : ''; $id('msSubject').placeholder = named ? 'Subject (blank = use the book\u2019s headings)' : 'Subject (required)'; }
       renderMultiSegs(); renderCheck(); $id('msCard').style.display='block';
@@ -5786,6 +5492,66 @@ function doParse(){
 /* A question can only be saved under a real subject name: typed by the student, or named by the book's own subject heading ('General' is only the placeholder). */
 const subjOk=q=>!!(q && String(q.subject||'').trim() && (q.subject!=='General' || q.sj));
 function syncSaveBtn(){ const b=document.getElementById('saveBatchBtn'); if(b) b.disabled = parsedBatch.some(q=>!subjOk(q)); }
+/* ===== Topics & subtopics a test covers (build index-50) =====
+   Typed on the "Check your questions" card before saving; kept on every saved question as q.tt (a short list of names). History > All my tests searches them,
+   together with the subjects and topics each test used, and each test can be attempted again from there. */
+var coversList=[], coversSeen=new Set();
+function coversSuggest(){
+  const out=new Set(), D=window.PYQ_DATA;
+  if(D && D.themes) D.themes.forEach(t=>{ out.add(t[0]); out.add(t[0]+' \u203A '+t[1]); });
+  const m=settings.myTopics||{}; Object.keys(m).forEach(s=>{ out.add(s); (m[s]||[]).forEach(t=>out.add(s+' \u203A '+t)); });
+  const seenS=new Set(); bank.forEach(q=>{ if(q.subject && !seenS.has(q.subject)){ seenS.add(q.subject); out.add(q.subject); } if(Array.isArray(q.tt)) q.tt.forEach(x=>out.add(x)); });
+  return [...out].sort((a,b)=>a.localeCompare(b));
+}
+function coversAdd(v){
+  v=String(v||'').replace(/\s+/g,' ').trim(); if(!v || v.length>90 || coversList.length>=20) return;
+  if(coversList.some(x=>x.toLowerCase()===v.toLowerCase())) return;
+  coversList.push(v); renderCovers();
+}
+function coversDel(i){ coversList.splice(i,1); renderCovers(); }
+function renderCovers(){
+  const el=document.getElementById('coversChips'); if(!el) return;
+  el.innerHTML=coversList.map((t,i)=>'<span class="cvchip">'+escH(t)+'<button type="button" aria-label="Remove" onclick="coversDel('+i+')">\u2715</button></span>').join('');
+}
+function coversSync(){   // a new batch starts with an empty list; the same batch (after a removal or a partial save) keeps it
+  const ids=parsedBatch.map(q=>q.tempId); if(!ids.length) return;
+  if(!ids.some(i=>coversSeen.has(i))){ coversList=[]; coversSeen=new Set(ids); }
+  renderCovers();
+}
+function coversInit(){
+  attachSuggest('coversIn',coversSuggest,null);
+  const ci=document.getElementById('coversIn'); if(!ci || ci.dataset.cv) return; ci.dataset.cv='1';
+  const take=()=>{ coversAdd(ci.value); ci.value=''; };
+  ci.addEventListener('change',take);
+  ci.addEventListener('keydown',e=>{ if(e.key==='Enter' || e.key===','){ e.preventDefault(); take(); } });
+}
+/* History: which questions a finished test had, the topics it covered, and a search over them */
+function histIds(h){
+  if(Array.isArray(h.qi) && h.qi.length) return h.qi;
+  if(Array.isArray(h.qr) && h.qr.length) return h.qr.map(r=>r && r.i).filter(Boolean);
+  return [];
+}
+function histTags(h,byId){   // names this test covers: saved with the test, plus what its questions carry now
+  const out=new Set(Array.isArray(h.tp)?h.tp:[]);
+  histIds(h).forEach(id=>{ const q=byId.get(id); if(q && Array.isArray(q.tt)) q.tt.forEach(x=>out.add(x)); });
+  return [...out];
+}
+function histHay(h,byId,tags){
+  const out=[]; Object.keys(h.topicBreakdown||{}).forEach(k=>out.push(k.split('|||').join(' \u203A ')));
+  tags.forEach(x=>out.push(x));
+  const seen=new Set(); histIds(h).concat(Array.isArray(h.wi)?h.wi:[]).forEach(id=>{ const q=byId.get(id); if(q) tagParts(q.sourceTag).forEach(x=>seen.add(x)); });
+  seen.forEach(x=>out.push(x));
+  return out.join(' \n ').toLowerCase();
+}
+function histRetake(date){
+  const h=(history||[]).find(x=>x && String(x.date)===date); if(!h) return;
+  if(session && !session.done){ switchTab('test'); showToast('Finish your current test first.','warn'); return; }
+  const byId=new Map(liveBank().map(q=>[q.id,q])), L=histIds(h).map(id=>byId.get(id)).filter(Boolean);
+  if(!L.length){ showToast('Those questions are no longer in your bank.','info'); return; }
+  testMode = h.tm==='exam' ? 'exam' : 'practice'; try{ setTestMode(testMode); }catch(e){}
+  switchTab('test'); beginSession(L,'retest');   // the same questions in the same order
+}
+function atSearchInput(){ const l=$h('allTestsList'); if(l && l.style.display==='none' && ($h('atSearch').value||'').trim()) atToggleAll(); else renderAllTests(); }
 function renderBatchTags(){
   const row=document.getElementById('batchTagRow'), hint=document.getElementById('batchTagHint'); if(!row) return;
   const subs=new Set(parsedBatch.map(q=>q.subject)), tops=new Set(parsedBatch.map(q=>q.topic));
@@ -5802,7 +5568,7 @@ function onBatchTag(){   // optional Subject / Topic typed above the review list
   syncSaveBtn();
 }
 function renderPreview(){
-  renderBatchTags();
+  renderBatchTags(); try{ coversSync(); }catch(e){}
   const el = document.getElementById('previewList');
   el.innerHTML = '';
   parsedBatch.forEach(q=>{
@@ -5836,7 +5602,7 @@ function saveBatch(){
   if(parsedBatch.some(q=>!subjOk(q))){ showToast('Type the subject name first.','error'); flagFieldError(document.getElementById('batchSubj')); return; }   // nothing is saved without a subject
   const ready = parsedBatch.filter(q=>q.correctKey);
   const skipped = parsedBatch.length - ready.length;
-  const allNew = ready.map(q=>({id:uid(), num:q.num, subject:q.subject, topic:q.topic, text:q.text, options:q.options, correctKey:q.correctKey, sourceTag:q.sourceTag||null, explanation:q.explanation||null, flagged:false, issue:false, attemptCount:0}));
+  const allNew = ready.map(q=>({id:uid(), num:q.num, subject:q.subject, topic:q.topic, text:q.text, options:q.options, correctKey:q.correctKey, sourceTag:q.sourceTag||null, explanation:q.explanation||null, flagged:false, issue:false, attemptCount:0, ...(coversList.length?{tt:coversList.slice()}:{})}));
   const dd = dedupeIncoming(allNew), newQs = dd.fresh;   // questions already in the bank (same text, options and answer) are not added again
   newQs.forEach(newQ=>bank.push(newQ));
   { let _tp=false; ready.forEach(q=>{ if(q.bk && q.bp && tposNote(q.subject,q.topic,q.bk,q.bp)) _tp=true; }); if(_tp) persistSettings(); }   // book position of each topic, so later sessions slot in at the right place
@@ -6344,7 +6110,7 @@ async function buildFilesA(keys, onFile){
       const part=i/CHUNK+1, sl=arr.slice(i,i+CHUNK), was=sl.filter(q=>LEAN.has(q));
       await qHydrate(sl);
       const bad=sl.find(q=>LEAN.has(q)); if(bad) throw new Error('could not read question '+bad.id+' from this device');
-      onFile('questions - '+name+' - '+part+'.json', JSON.stringify({subject:arr[0].subject,topic:arr[0].topic,part,items:sl.map(q=>({id:q.id,num:q.num,subject:q.subject,topic:q.topic,text:q.text,options:q.options,correctKey:q.correctKey,sourceTag:q.sourceTag||null,u:q.u||0,...(q.explanation?{explanation:q.explanation}:{})}))}));
+      onFile('questions - '+name+' - '+part+'.json', JSON.stringify({subject:arr[0].subject,topic:arr[0].topic,part,items:sl.map(q=>({id:q.id,num:q.num,subject:q.subject,topic:q.topic,text:q.text,options:q.options,correctKey:q.correctKey,sourceTag:q.sourceTag||null,u:q.u||0,...(q.explanation?{explanation:q.explanation}:{}),...(Array.isArray(q.tt)&&q.tt.length?{tt:q.tt}:{})}))}));
       qLeanify(was);
       if(was.length) await _tick();
     }
@@ -6478,6 +6244,7 @@ function updateBackupStatus(){
 /* Weekly tip for people who have not chosen where backups go (no folder, no Google Drive): one short note, closable, shown at most once a week.
    Skipped while the backup reminder is showing, and for people with nothing saved yet or whose browser can't pick a folder or use Drive. */
 function checkLocationNote(){
+  return;   // the weekly backup-location tip was removed
   const n=document.getElementById('locNote'); if(!n) return;
   const bk=document.getElementById('bkBanner');
   const want = (bank.length || history.length) && !backupDirHandle && !(backupTarget==='drive' && driveState.connected)
@@ -6517,7 +6284,7 @@ function checkBackupReminderCore(){
       if(!due){ b.style.display='none'; return; }
       saveLS('gc_nudge_at',Date.now()); b.dataset.nudge='1';
       b.className='bkb'; b.style.display='flex';
-      b.innerHTML='<span class="bkt">Your data is only on this device. Sign in with Google once and it is saved automatically, and follows you to any phone or laptop.</span><span class="bkbtns"><button class="primary" id="bkGo">Sign in with Google</button><button class="secondary" id="bkLater">Not now</button></span>';
+      b.innerHTML='<span class="bkt">Your data is only on this device.</span><span class="bkbtns"><button class="primary" id="bkGo">Sign in with Google</button><button class="secondary" id="bkLater">Not now</button></span>';
       document.getElementById('bkGo').onclick=async()=>{ b.style.display='none'; b.dataset.nudge='0'; await googleSyncSignIn(); checkBackupReminder(); };
       document.getElementById('bkLater').onclick=()=>{ b.style.display='none'; b.dataset.nudge='0'; };
       return; } }
@@ -6607,6 +6374,7 @@ function initSuggest(){
     return uniq((inSubj.length ? inSubj : bank).map(q=>q.topic).concat(pyqTopicsFor(s), myTopicsFor(s)));
   }, null);
   ['batchSubj','batchTopic'].forEach(id=>{ const el=document.getElementById(id); if(el) ['input','change'].forEach(ev=>el.addEventListener(ev,onBatchTag)); });
+  try{ coversInit(); }catch(e){}
   ['pdfFrom','pdfTo'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('input',()=>{ pdfAuto=false; pdfResume=null; const st=document.getElementById('pdfStatus'); if(st && /pages|page range|PDF/.test(st.textContent) && pickedPdf) st.textContent=''; }); });
   syncPdfUi();
 }
@@ -6636,16 +6404,6 @@ function addStatusClose(id){
   const sync=()=>{ b.style.display = el.textContent.trim() ? 'inline-block' : 'none'; };
   new MutationObserver(sync).observe(el,{childList:true,characterData:true,subtree:true}); sync();
 }
-/* First-open welcome: shown once, only when the app is brand new (no questions, no history) */
-function showWelcome(){
-  if(loadLS('gc_welcomed',false) || settings.welcomed || bank.length || history.length) return;
-  const o=document.createElement('div'); o.id='welcomeBox';
-  o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;';
-  o.onclick=e=>{ if(e.target===o) closeWelcome(); };
-  o.innerHTML='<div class="card" style="max-width:380px;margin:0;"><h3 style="margin:0 0 4px;font-size:18px;">Welcome 👋</h3><p class="muted" style="margin:0 0 10px;font-size:13.5px;">Test Maker turns your questions into practice tests.</p><ul class="wl"><li>Add new questions from a PDF or by pasting text</li><li>Practise with instant answers, or take an exam</li><li>Track your progress and revisit weak spots</li></ul><p class="muted" style="margin:0 0 14px;font-size:13px;">Stuck? Tap the <button class="info-btn" style="pointer-events:none;">i</button> button next to any heading for help.</p><button class="primary" onclick="closeWelcome()">Get started</button></div>';
-  document.body.appendChild(o);
-}
-function closeWelcome(){ saveLS('gc_welcomed',true); settings.welcomed=true; prefPersist(); const o=document.getElementById('welcomeBox'); if(o) o.remove(); }
 /* ===== Notes: written by the student, tied to a subject or topic, tagged, backed up and merged like everything else ===== */
 const RECALL_ICON='<svg class="nsvg" aria-hidden="true"><use href="#ico-recall"/></svg>';
 const LINE_ICON=n=>'<svg class="bico" aria-hidden="true"><use href="#ico-'+n+'"/></svg>';
@@ -6670,7 +6428,7 @@ function drawTagUi(){
   a.innerHTML=draftTags.map((t,i)=>'<span class="ntag nb" style="background:'+tagColor(t)+'">'+escH(t)+'<button type="button" class="nbx" data-rm="'+i+'" aria-label="Remove tag '+escH(t)+'">\u00d7</button></span>').join('');
   a.style.display=draftTags.length?'flex':'none';
   tagLeft=allTagChoices().filter(t=>!draftTags.includes(t));
-  p.innerHTML = draftTags.length>=5 ? '<span class="muted" style="font-size:11.5px;">Up to 5 tags per note.</span>'
+  p.innerHTML = draftTags.length>=5 ? ''
     : tagLeft.map((t,i)=>'<button type="button" class="ntp" data-add="'+i+'">+ '+escH(t)+'</button>').join('')
       + (tagInputOpen ? '<span class="ntp ntpin"><input id="ntagNew" maxlength="20" placeholder="New tag" autocomplete="off"><button type="button" data-ok="1">Add</button></span>' : '<button type="button" class="ntp" data-new="1">+ New tag</button>');
   a.onclick=e=>{ const b=e.target.closest('[data-rm]'); if(!b) return; draftTags.splice(+b.dataset.rm,1); drawTagUi(); };
@@ -7293,6 +7051,7 @@ function dedupeIncoming(list, onHit){
     if(onHit){ try{ onHit(hit,q); }catch(e){} }   // the caller can still use the repeated record (restore: its progress)
     const have=tagParts(hit.sourceTag), low=new Set(have.map(x=>x.toLowerCase())), add=tagParts(q.sourceTag).filter(x=>!low.has(x.toLowerCase()));
     if(add.length){ hit.sourceTag=have.concat(add).join(', '); tagged.add(hit); }
+    if(Array.isArray(q.tt) && q.tt.length){ const h0=Array.isArray(hit.tt)?hit.tt:[], lw=new Set(h0.map(x=>String(x).toLowerCase())), ad=q.tt.filter(x=>!lw.has(String(x).toLowerCase())); if(ad.length){ hit.tt=h0.concat(ad).slice(0,30); tagged.add(hit); } }
   });
   if(tagged.size){ const inBank=new Set(bank); tagged.forEach(q=>{ if(inBank.has(q)) persistQuestion(q); }); }   // tags on questions still waiting in this batch are saved with the batch
   return {fresh, dupes, tagged:tagged.size};
@@ -7307,7 +7066,7 @@ async function importFromText(text, quiet){
     const newQs = [];
     items.forEach(q=>{
       if(!q || !q.text || !Array.isArray(q.options) || !q.correctKey) return;
-      newQs.push({id:uid(), num:q.num||'', subject:q.subject||'General', topic:q.topic||'General', text:q.text, options:q.options, correctKey:q.correctKey, sourceTag:q.sourceTag||null, explanation:q.explanation||null, flagged:!!q.flagged, issue:!!q.issue, attemptCount:q.attemptCount||0, wc:q.wc||0, rs:q.rs||0, ls:q.ls||0, sr:srClean(q.sr), s:q.s||0});
+      newQs.push({id:uid(), num:q.num||'', subject:q.subject||'General', topic:q.topic||'General', text:q.text, options:q.options, correctKey:q.correctKey, sourceTag:q.sourceTag||null, explanation:q.explanation||null, flagged:!!q.flagged, issue:!!q.issue, attemptCount:q.attemptCount||0, wc:q.wc||0, rs:q.rs||0, ls:q.ls||0, sr:srClean(q.sr), s:q.s||0, ...(Array.isArray(q.tt)&&q.tt.length?{tt:q.tt.slice(0,30)}:{})});
       const nq=newQs[newQs.length-1];   // archive, attempt history and smart values that the file carries
       if(q.arch) nq.arch=q.arch;
       if(Array.isArray(q.h) && q.h.length) nq.h=hRows(q);
@@ -8036,7 +7795,7 @@ function opMakeDraw(){
   const old=opMkInc(), have=!!$h('opcN');
   const chk=(id,label,n,on,note)=>'<label class="opchk"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+(n?'':' disabled')+' onchange="opMakeCalc()"><span>'+label+' <span class="muted">('+n+')</span>'+(note?'<br><span class="muted" style="font-size:11.5px;">'+note+'</span>':'')+'</span></label>';
   $h('opMakeBox').innerHTML='<div class="gs-head"><h4>One-pager notes</h4><button class="back" onclick="opMakeClose()" aria-label="Close" style="font-size:16px;">\u2715</button></div>'
-    +'<p class="muted" style="margin:2px 0 10px;font-size:13px;"><b>'+escH(m.subject)+'</b>. Makes a file for Claude (or any AI) that turns your weak areas into a short, printable revision sheet.</p>'
+    +'<p class="muted" style="margin:2px 0 10px;font-size:13px;"><b>'+escH(m.subject)+'</b></p>'
     +chk('opcN','My notes',nN,have?old.notes:true)
     +chk('opcF','Flagged questions',tot('f'),have?old.flag:true)
     +chk('opcW','Other questions I got wrong',tot('w'),have?old.wrong:true,'Wrong at some point, not flagged now')
@@ -8049,7 +7808,7 @@ function opMakeDraw(){
     +'<div class="oprow2"><button type="button" class="secondary sm" onclick="opPromptReset()">Reset</button><button type="button" class="secondary sm" onclick="opCopyPrompt()">Copy</button></div></details>'
     +'<p id="opSize" class="muted" style="margin:8px 0;font-size:12.5px;"></p>'
     +'<div class="oprow3"><button type="button" class="secondary" onclick="opDownload()">Download file</button><button type="button" class="primary" onclick="opOpenClaude()">Open Claude</button></div>'
-    +'<p class="muted" style="margin:10px 0 0;font-size:12px;line-height:1.5;">Open Claude puts the instructions in the message box. On a phone it sends the file along through the share sheet (choose Claude). On a computer the file is downloaded: attach it with the + button in Claude, then send. Save the HTML sheet Claude makes and add it with <b>Upload one-pager</b> in this subject\u2019s menu.</p>';
+    +'';
   opMakeCalc();
 }
 function opTopAll(v){ document.querySelectorAll('#opMakeBox input[data-t]').forEach(c=>{ c.checked=v; }); opTopChg(); }
@@ -8440,7 +8199,6 @@ function renderExamPicker(){
   let h='<div class="row" style="margin:8px 0 4px;"><button class="secondary sm" onclick="clearExamFilter()">Reset (all exams &amp; years)</button></div>'
     +(yl.length>1 ? '<div class="row" style="gap:6px;margin:2px 0 4px;flex-wrap:wrap;"><span class="muted" style="font-size:12px;">Quick:</span><button class="secondary sm" onclick="setYearPreset(0)">Any year</button><button class="secondary sm" onclick="setYearPreset(5)">Last 5 yrs</button><button class="secondary sm" onclick="setYearPreset(10)">Last 10 yrs</button><span class="muted" style="font-size:12px;">in your bank: '+yl[0]+'\u2013'+yl[yl.length-1]+'</span></div>' : '')
     +'<div class="ex-yrs"><span class="muted">Years:</span><label>From <select onchange="setExamYear(\'from\',this.value)">'+opts(yearFrom)+'</select></label><label>To <select onchange="setExamYear(\'to\',this.value)">'+opts(yearTo)+'</select></label></div>'
-    +'<div class="ex-note">Tick one or more exams. Leave all unticked to include every exam.</div>'
     +'<div id="examList">'+(keys.length ? keys.map(k=>{ const o=idx.ex.get(k), n=o?o.n:0;
         return '<label class="ex-row'+(n?'':' zero')+'"><input type="checkbox" data-k="'+escH(k)+'"'+(examSel.has(k)?' checked':'')+' onchange="toggleExam(this.dataset.k)"><span class="ex-n">'+escH(examLabels.get(k)||k)+(o&&o.years.size>1?' <small class="muted">'+Math.min(...o.years)+'\u2013'+Math.max(...o.years)+'</small>':'')+'</span><span class="ex-c">'+n+'</span></label>'; }).join('')
       : '<p class="empty">No exam tags in these subjects yet.</p>')+'</div>';
@@ -8609,7 +8367,7 @@ function beginSession(source, mode, _skipKeys){
   if(document.getElementById('keysIntro')) return;
   if(!_skipKeys && !settings.keysIntroHide && !_keysIntroSeen){ _keysIntroSeen=true; showKeysIntro(()=>beginSession(source,mode,true)); return; }
   explOpen = {};
-  session = {questions:source, answers:{}, startTime:Date.now(), mode, testMode, done:false, currentIdx:0, marking: getMarking(), qt:{}, qAt:Date.now(), ord:{}, conf:{}, src:(anOn('da')||anOn('cm'))?testSrc:null, cfOn:(anOn('cm') && testConfPref), lim:(((mode==='all'||mode==='flagged') && testTL.on && testTL.min>0) ? Math.round(testTL.min*60) : 0), ql:(((mode==='all'||mode==='flagged') && testQL.on && testQL.sec>=5) ? Math.round(testQL.sec) : 0), qv:Date.now()};
+  session = {questions:source, answers:{}, startTime:Date.now(), mode, testMode, done:false, currentIdx:0, marking: getMarking(), qt:{}, qAt:Date.now(), ord:{}, conf:{}, src:(anOn('da')||anOn('cm'))?(testKindNow()==='series'?'series':'pyq'):null, cfOn:(anOn('cm') && testConfPref), lim:(((mode==='all'||mode==='flagged') && testTL.on && testTL.min>0) ? Math.round(testTL.min*60) : 0), ql:(((mode==='all'||mode==='flagged') && testQL.on && testQL.sec>=5) ? Math.round(testQL.sec) : 0), qv:Date.now()};
   if(testMode==='exam' && testRd.on && rdTotal()>0 && (mode==='all'||mode==='flagged')){ session.rd={m:testRd.m.slice(0,testRd.n).map(x=>Math.max(0,Math.round(x*60)))}; session.rdOf={}; session.lim=0; session.rc=0; session.ra=[0]; session.rdWarn={}; session.rdShown=0; }   // rounds: only a guide, the student moves on and finishes
   session.mask = (testMode==='practice') ? buildMasks(source, mode) : {};
   document.getElementById('testIdle').style.display='none';
@@ -8983,7 +8741,6 @@ function issuePick(q, done){
   d.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;';
   d.innerHTML='<div style="background:var(--card);color:var(--text);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow:auto;box-shadow:0 -4px 24px rgba(0,0,0,.25);">'
    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b>What is wrong with this question?</b><button type="button" class="secondary" id="ipX" aria-label="Close" style="padding:2px 10px;">\u2715</button></div>'
-   +'<div class="muted" style="font-size:.85rem;margin-bottom:8px;">Tick everything that applies.</div>'
    +ISSUE_REASONS.map((r,i)=>'<label style="display:flex;gap:10px;align-items:center;padding:9px 4px;border-top:1px solid var(--border);cursor:pointer;"><input type="checkbox" value="'+i+'" style="width:20px;height:20px;flex:none;"><span>'+escH(r)+'</span></label>').join('')
    +'<div style="display:flex;gap:8px;margin-top:12px;"><button type="button" class="secondary" id="ipSkip" style="flex:1;">Skip</button><button type="button" id="ipSend" style="flex:2;">Send</button></div></div>';
   document.body.appendChild(d);
@@ -9106,7 +8863,6 @@ function applyAttempts(sess, avgTimeQ){
   return {correct, incorrect, dayNew, dayRev, wrongIds, reviewItems, maskTally, topicBreakdown, marksBy, subSec};
 }
 /* ===== Test analysis: off by default, switched on in Profile > Test analysis. Stage 1 = capture (confidence, source, per-question record). ===== */
-let testSrc='practice';
 function anOn(k){ return !!(settings.an && settings.an[k]===true); }
 function afwOn(){ return settings.afw!==false; }   /* flag wrong answers automatically: on by default, as before */
 function setAn(k,v){ settings.an=settings.an||{}; settings.an[k]=!!v; persistSettings(); try{ renderProfile(); renderSrcRow(); }catch(e){} }
@@ -9135,13 +8891,7 @@ function confNudge(idx){
   const r=document.getElementById('cf-'+idx); if(r){ try{ r.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:260}); }catch(e){} }
 }
 function confLock(idx){ if(!session || session.testMode==='exam') return; const r=document.getElementById('cf-'+idx); if(r) r.querySelectorAll('button').forEach(b=>{ b.disabled=true; }); }
-function setTestSrc(k){ testSrc=k; renderSrcRow(); }
-function renderSrcRow(){
-  try{ renderCfRow(); }catch(e){}
-  const el=document.getElementById('srcRow'); if(!el) return;
-  const on=anOn('da')||anOn('cm'); el.style.display=on?'flex':'none'; if(!on) return;
-  el.innerHTML=[['series','Test series'],['pyq','PYQ'],['practice','Combined']].map(c=>'<button type="button" class="modebtn'+(testSrc===c[0]?' active-mode':'')+'" style="flex:1;" onclick="setTestSrc(\''+c[0]+'\')">'+c[1]+'</button>').join('');
-}
+function renderSrcRow(){ try{ renderCfRow(); }catch(e){} }   /* the PYQ / Test series choice at the top of Choose your own now also tells the analysis which kind of test this is */
 /* One compact record per answered question, kept inside the test's own history entry (the 8-attempt log is not used for this). c: s=sure, b=50-50, t=1 in 3, g=guess. */
 function addAnalysis(entry,sess,mk){
   entry.src=sess.src||'practice';
@@ -9258,7 +9008,7 @@ function anConfCard(){
   const qrAll=_anE.qr, qrC=qrAll.filter(r=>r.c); if(!qrC.length) return '';   // only answers that were marked for confidence
   const sc=_anE.sch||{r:1,w:0}, tally=(rs)=>CL.map(c=>{ const x=rs.filter(r=>r.c===c[0]); return [c[1],x.length,x.filter(r=>r.o).length]; });
   const subs={}; qrC.forEach(r=>{ (subs[r.s]=subs[r.s]||[]).push(r); });
-  let h='<div class="card"><h3 style="margin:0 0 2px;">How sure vs how right</h3><div class="muted" style="font-size:12px;">Marking: +'+fmtM(sc.r)+' right, \u2212'+fmtM(sc.w)+' wrong (this test). Black tick = break-even accuracy.</div>'+tally(qrC).map(t=>anRow(t[0],t[1],t[2],sc)).join('');
+  let h='<div class="card"><h3 style="margin:0 0 2px;">How sure vs how right</h3>'+tally(qrC).map(t=>anRow(t[0],t[1],t[2],sc)).join('');
   const G=qrC.filter(r=>r.o).length*sc.r-qrC.filter(r=>!r.o).length*sc.w;
   h+='<div style="border-top:1px solid var(--border);padding-top:8px;font-size:13px;">All marked answers: net <b>'+(G>=0?'+':'\u2212')+fmtM(Math.abs(G))+'</b> marks</div><h3 style="margin:14px 0 2px;font-size:14px;">By subject, this test only</h3>';
   Object.keys(subs).forEach(n=>{ const t=tally(subs[n]), open=!!_anCS[n];
@@ -9323,6 +9073,7 @@ function finishTest(){
   if(R.subSec && Object.keys(R.subSec).length){ Object.keys(R.subSec).forEach(k=>{ R.subSec[k]=Math.round(R.subSec[k]); }); entry.subSec=R.subSec; }
   /* per round: n answered, c right, w wrong, m marks, t = seconds really spent (null = never started), p = planned seconds */
   if(session.rd){ const rn=session.rd.m.length, rows=Array.from({length:rn},()=>({n:0,c:0,w:0})); Object.keys(session.answers).forEach(i=>{ const q=session.questions[i]; if(!q) return; const row=rows[Math.min(rn-1,session.rdOf[i]||0)]; row.n++; if(String(session.answers[i]).toUpperCase()===String(q.correctKey).toUpperCase()) row.c++; else row.w++; }); rows.forEach((r,i)=>{ r.m=mk?Math.round((r.c*mk.r-r.w*mk.w)*100)/100:null; r.p=session.rd.m[i]; const a=(session.ra||[0])[i], b=(session.ra||[0])[i+1]; r.t = (a===undefined) ? null : Math.max(0,(b!==undefined ? b : timeSec)-a); }); session.rdRes=rows; entry.rd=rows; }
+  try{ entry.qi=session.questions.map(q=>q.id); const _tp=new Set(); session.questions.forEach(q=>{ if(Array.isArray(q.tt)) q.tt.forEach(x=>_tp.add(x)); }); if(_tp.size) entry.tp=[..._tp].slice(0,40); }catch(e){}   // which questions the test had (to attempt it again) and the topics it covered (to search for it)
   if(wrongIds.length) entry.wi=wrongIds.slice();   // which questions were wrong, so History can offer Practice mistakes
   if(session.ql>0){ entry.ql=session.ql; entry.tk=session.tkN; }   // time per question used, and how many questions the timer skipped
   try{ if(anOn('cm')||anOn('da')) addAnalysis(entry,session,mk); }catch(e){ console.warn(e); }
@@ -9341,7 +9092,7 @@ function renderResults(total,correct,incorrect,unattempted,accuracy,timeSec,wron
   const ss = String(timeSec%60).padStart(2,'0');
   const avgQ = answeredCount ? Math.round(timeSec/answeredCount) : 0;
   const el = document.getElementById('testResults');
-  el.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Test complete</h3><button class="info-btn" onclick="showInfo('results')">i</button></div>
+  el.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Test complete</h3></div>
     <div class="stats">
       ${mkInfo ? `<div class="stat" style="grid-column:span 2;"><div class="num">${fmtM(mkInfo.marks)} / ${fmtM(mkInfo.max)}</div><div class="lbl">Marks (+${fmtM(mkInfo.r)} right, &minus;${fmtM(mkInfo.w)} wrong)</div></div>` : ''}
       <div class="stat"><div class="num" style="color:${accColor(accuracy)}">${accuracy}%</div><div class="lbl">Accuracy</div></div>
@@ -9432,16 +9183,21 @@ function renderAllTests(){
   if(el.style.display==='none') return;
   if(!list.length){ el.innerHTML = '<p class="empty">No tests yet.</p>'; return; }
   const _live=new Set(liveBank().map(q=>q.id));
-  el.innerHTML = list.map(h=>{
+  const toks=((($h('atSearch')||{}).value)||'').trim().toLowerCase().split(/\s+/).filter(Boolean), byId=new Map(bank.map(q=>[q.id,q])), tagsOf=new Map();
+  let shown=list;
+  if(toks.length){ shown=list.filter(h=>{ const tg=histTags(h,byId); tagsOf.set(h,tg); const hay=histHay(h,byId,tg); return toks.every(t=>hay.includes(t)); }); if(cnt) cnt.textContent=shown.length+' of '+list.length; }
+  if(!shown.length){ el.innerHTML = '<p class="empty">No test matches.</p>'; return; }
+  el.innerHTML = shown.map(h=>{
     const c = h.correct||0, i = h.incorrect||0, tot = h.total||(c+i+(h.unattempted||0)), ans = c+i;
     const acc = ans ? Math.round(c/ans*100) : 0;
     const d = new Date(h.date), ts = isNaN(d) ? String(h.date) : d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
     const sec = Math.floor(h.timeSec||0), mm = String(Math.floor(sec/60)).padStart(2,'0'), ss = String(sec%60).padStart(2,'0');
     const tags = [h.tm==='exam'?'Exam':'', h.mode==='flagged'?'Flagged':'', h.mode==='retest'?'Retest':'', h.mode==='review'?'Review':'', h.mode==='smart'?'Today':'', AN_SL[h.src]||'', (h.ql>0)?('\u23F3 '+h.ql+'s \u00b7 '+(h.tk||0)+' skipped'):''].filter(Boolean).join(' \u00b7 ');
     const subs=[]; Object.keys(h.topicBreakdown||{}).forEach(k=>{ const x=k.split('|||')[0]; if(x && subs.indexOf(x)<0) subs.push(x); });
+    const tg = tagsOf.get(h) || histTags(h,byId), tgLine = tg.length ? '<br><span style="font-size:12px;">'+tg.slice(0,4).map(escH).join(' \u00b7 ')+(tg.length>4?' +'+(tg.length-4):'')+'</span>' : '';
     const marks = (h.maxMarks>0) ? '<br>'+marksHtml(h.marks||0,h.maxMarks) : '';
-    return '<div class="hrow"><span class="muted">'+ts+(tags?' \u00b7 <b>'+tags+'</b>':'')+(subs.length?'<br><b style="color:var(--text);">'+subs.map(escH).join(', ')+'</b>':'')+'<br><b style="color:var(--green);">'+c+'</b> | <b style="color:var(--red);">'+i+'</b> of '+tot+' \u00b7 '+mm+':'+ss+'</span><span class="metrics"><b style="color:'+accColor(acc)+'">'+acc+'%</b>'+marks+'</span></div>'
-      + (()=>{ const w=histWrongIds(h).filter(id=>_live.has(id)); return w.length ? '<div class="row" style="padding:0 2px 8px;"><button class="flagbtn" onclick="histPracticeMistakes(\''+esc(String(h.date))+'\')">Practice mistakes ('+w.length+')</button></div>' : ''; })();
+    return '<div class="hrow"><span class="muted">'+ts+(tags?' \u00b7 <b>'+tags+'</b>':'')+(subs.length?'<br><b style="color:var(--text);">'+subs.map(escH).join(', ')+'</b>':'')+tgLine+'<br><b style="color:var(--green);">'+c+'</b> | <b style="color:var(--red);">'+i+'</b> of '+tot+' \u00b7 '+mm+':'+ss+'</span><span class="metrics"><b style="color:'+accColor(acc)+'">'+acc+'%</b>'+marks+'</span></div>'
+      + (()=>{ const w=histWrongIds(h).filter(id=>_live.has(id)), r=histIds(h).filter(id=>_live.has(id)); let b=''; if(r.length) b+='<button class="flagbtn" onclick="histRetake(\''+esc(String(h.date))+'\')">Attempt again ('+r.length+')</button>'; if(w.length) b+='<button class="flagbtn" onclick="histPracticeMistakes(\''+esc(String(h.date))+'\')">Practice mistakes ('+w.length+')</button>'; return b ? '<div class="row" style="padding:0 2px 8px;gap:8px;">'+b+'</div>' : ''; })();
   }).join('');
 }
 function renderHistory(){
@@ -9583,7 +9339,7 @@ function renderHome(){
   $h('dgBtn').textContent = left ? 'Practise '+left+' more' : 'Goal reached · practise more';
   const wv=weakView(), wk=wv.rows.slice(0,4), box=$h('hmWeak');
   box.innerHTML = wk.length ? wk.map(w=>wkRowHtml(w,wv.mode,false)).join('')
-    : '<p class="wk-empty">Finish a test and your weakest topics will show up here.</p>';
+    : '<p class="wk-empty">No weak topics yet.</p>';
   try{ plRenderHome(); }catch(e){ console.warn(e); }
   $h('hmChallenge').style.display = (typeof EDITION!=='undefined' && EDITION==='full') ? '' : 'none';
 }
@@ -9941,9 +9697,9 @@ function plRender(){
   plList=items.map(x=>x.s);
   let sumN=0,sumC=0,nDone=0; items.forEach(x=>{ sumN+=x.inf.stg.N; sumC+=x.inf.stg.readDone?x.inf.stg.N:Math.min(x.inf.stg.c1,x.inf.stg.N); if(x.inf.allDone) nDone++; });
   const op=sumN?Math.round(sumC/sumN*100):0;
-  let h='<div class="card pl-card"><div class="pl-row1"><b>Overall reading</b><span class="pl-chip n">'+nDone+' of '+items.length+' fully done</span></div><div class="pl-bar" style="margin-top:10px;"><i style="width:'+op+'%"></i></div><div class="pl-cap"><span>'+op+'% covered</span><span>'+fmtN(sumC)+' of '+fmtN(sumN)+' questions</span></div></div>';
+  let h='<div class="card pl-card"><div class="pl-row1"><b>Overall reading</b><span class="pl-chip n">'+nDone+' of '+items.length+' fully done</span></div><div class="pl-bar" style="margin-top:10px;"><i style="width:'+op+'%"></i></div><div class="pl-cap"><span>'+op+'% covered</span><span>'+fmtN(sumC)+' of '+fmtN(sumN)+' questions</span></div>'+plCheckMsg(P,items)+'</div>';
   h+=plCalHtml(P,items,names);
-  h+=plCheckHtml(P,items); h+=plStripHtml(P,cov,names); h+=plBalHtml(P,bal,names);
+  h+=plStripHtml(P,cov,names); h+=plBalHtml(P,bal,names);
   items.forEach((x,i)=>{ h+=plCardHtml(i,x.s,P.subs[x.s],x.inf,bal); });
   box.innerHTML=h;
 }
@@ -10227,30 +9983,28 @@ function plBehindBy(cur){
   const q=cur.status==='overdue'?Math.max(1,cur.rem):Math.max(1,Math.ceil((cur.exp||0)-cur.dn));
   return {q:q,per:per,days:per?Math.max(1,Math.ceil(q/per)):0};
 }
-function plCheckHtml(P,items){
-  const rows=[], beh=[]; let any=false;
-  items.forEach(x=>{
-    const cur=x.inf.cur; if(!cur||cur.status==='wait'||!cur.total) return;
-    any=true;
-    const bad=cur.status==='behind'||cur.status==='overdue', pool=Math.max(1,cur.pool), dn=cur.dn;
-    const should=cur.status==='overdue'||cur.status==='ready'?cur.T:Math.round(cur.exp||0);
-    const w=Math.min(100,Math.round(dn/pool*100)), mk=Math.min(100,should/pool*100);
-    let txt, chip;
-    if(bad){ const b=plBehindBy(cur); beh.push({s:x.s,b:b,od:cur.status==='overdue'});
-      chip='<span class="pl-chip r">'+(cur.status==='overdue'?'Overdue':'Behind')+'</span>';
-      txt=cur.status==='overdue'?'The planned end ('+plFmt(cur.e)+') has passed. '+fmtN(cur.rem)+' question'+(cur.rem===1?'':'s')+' to go.':'You have done '+fmtN(dn)+'. You should be at '+fmtN(should)+'. That is '+fmtN(b.q)+' question'+(b.q===1?'':'s')+(b.days?' (about '+b.days+' day'+(b.days===1?'':'s')+' of work)':'')+' behind.'; }
-    else if(cur.status==='ready'){ chip='<span class="pl-chip g">Ready</span>'; txt='You have covered '+PL_PASS+'% or more.'; }
-    else { chip='<span class="pl-chip g">'+(cur.status==='ahead'?'Ahead':'On track')+'</span>'; txt='You have done '+fmtN(dn)+'. You should be at about '+fmtN(should)+' by now.'; }
-    rows.push('<div class="pl-stg" style="border-top:none;margin-top:10px;padding-top:0;"><div class="pl-r1"><span>'+escH(x.s)+(cur.k>0?' <em>review '+cur.k+'</em>':'')+'</span><span>'+chip+'</span></div><div class="pl-bar"><i class="'+(bad?'r':'')+'" style="width:'+w+'%"></i>'+(should>0?'<u style="left:'+mk.toFixed(1)+'%"></u>':'')+'</div><div class="pl-cap"><span>'+txt+'</span></div></div>');
-  });
+/* Plan check, merged into the Overall reading card and the subject cards (build index-50): the per-subject bars and lines now live on each subject card (plDoneTxt); this keeps only the summary lines. */
+function plShouldAt(cur){ return cur.status==='overdue'||cur.status==='ready'?cur.T:Math.round(cur.exp||0); }
+function plDoneTxt(cur){
+  if(!cur||cur.status==='wait'||!cur.total) return '';
+  const dn=cur.dn, should=plShouldAt(cur);
+  if(cur.status==='overdue') return 'The planned end ('+plFmt(cur.e)+') has passed. '+fmtN(cur.rem)+' question'+(cur.rem===1?'':'s')+' to go.';
+  if(cur.status==='behind'){ const b=plBehindBy(cur); return 'Done '+fmtN(dn)+', should be at '+fmtN(should)+'. '+fmtN(b.q)+' question'+(b.q===1?'':'s')+' behind'+(b.days?' (about '+b.days+' day'+(b.days===1?'':'s')+' of work)':'')+'.'; }
+  if(cur.status==='ready') return 'You have covered '+PL_PASS+'% or more.';
+  return 'Done '+fmtN(dn)+', should be at about '+fmtN(should)+' by now.';
+}
+function plCheckMsg(P,items){
+  const beh=[]; let any=false;
+  items.forEach(x=>{ const cur=x.inf.cur; if(!cur||cur.status==='wait'||!cur.total) return; any=true;
+    if(cur.status==='behind'||cur.status==='overdue') beh.push({s:x.s,b:plBehindBy(cur),od:cur.status==='overdue'}); });
   if(!any) return '';
   let msg='';
-  if(beh.length){ const f=beh[0]; msg='<div class="pl-warn" style="margin-top:10px;">'+escH(f.s)+(f.od?' is past its planned end.':' is '+fmtN(f.b.q)+' question'+(f.b.q===1?'':'s')+' behind'+(f.b.days?' (about '+f.b.days+' day'+(f.b.days===1?'':'s')+' of work).':'.'))+(beh.length>1?' '+(beh.length-1)+' more subject'+(beh.length>2?'s are':' is')+' behind too.':'')+' Catch up, or open the subject and shift the plan.</div>'; }
+  if(beh.length){ const f=beh[0]; msg='<div class="pl-warn" style="margin-top:10px;">'+escH(f.s)+(f.od?' is past its planned end.':' is '+fmtN(f.b.q)+' question'+(f.b.q===1?'':'s')+' behind'+(f.b.days?' (about '+f.b.days+' day'+(f.b.days===1?'':'s')+' of work).':'.'))+(beh.length>1?' '+(beh.length-1)+' more subject'+(beh.length>2?'s are':' is')+' behind too.':'')+'</div>'; }
   else msg='<div class="pl-ok" style="margin-top:10px;">You are on track in every subject.</div>';
   const m=plMissed(P,items);
   if(m.tot>0) msg+='<div class="'+(m.miss?'pl-warn':'pl-ok')+'" style="margin-top:8px;">'+(m.miss?'You missed your daily target on '+m.miss+' of the last '+m.tot+' study day'+(m.tot===1?'':'s')+'.':'You reached your daily target on every one of the last '+m.tot+' study day'+(m.tot===1?'':'s')+'.')+'</div>';
   if(P.shd>0) msg+='<div class="pl-cap" style="margin-top:8px;"><span>You have shifted this plan '+P.shd+' day'+(P.shd===1?'':'s')+' later so far.</span></div>';
-  return '<div class="card pl-card"><div class="pl-row1"><b>Plan check</b><span class="pl-sub" style="margin:0;">done against where you should be</span></div>'+msg+rows.join('')+'<div class="pl-cap" style="margin-top:8px;"><span>The line on each bar is where you should be today.</span></div></div>';
+  return msg;
 }
 /* Next 14 days: planned questions per day against the daily goal (red = above it) */
 function plStripHtml(P,cov,names){
@@ -10267,8 +10021,8 @@ function plStripHtml(P,cov,names){
   const leg=Object.keys(used).map(s=>'<span><b style="background:'+plCol(P,s)+'"></b>'+escH(s)+'</span>').join('');
   return '<div class="card pl-card"><div class="pl-row1"><b>Days ahead</b></div>'
     +'<div class="pl-sub" style="margin:2px 0 0;">Daily goal '+fmtN(B)+'</div>'
-    +(any?'<div class="pl-days">'+cols+'<div class="pl-bud" style="bottom:'+Math.round(B/mx*H)+'px"></div></div><div class="pl-dl">'+lab+'</div><div class="pl-leg">'+leg+'</div><div class="pl-cap" style="margin-top:6px;"><span>Dashed line is your daily goal. A red date is planned above it.</span></div>'
-        :'<p class="pl-note">Nothing is scheduled in the next 14 days. Open a subject below to set dates.</p>')+'</div>';
+    +(any?'<div class="pl-days">'+cols+'<div class="pl-bud" style="bottom:'+Math.round(B/mx*H)+'px"></div></div><div class="pl-dl">'+lab+'</div><div class="pl-leg">'+leg+'</div>'
+        :'<p class="pl-note">Nothing scheduled.</p>')+'</div>';
 }
 function plBalHtml(P,bal,names){
   if(!bal.ok) return '';
@@ -10283,7 +10037,7 @@ function plBalHtml(P,bal,names){
   if(msgs.length) h+=msgs.map(t=>'<div class="pl-warn" style="margin-top:10px;">'+t+'</div>').join('');
   else h+='<div class="pl-ok" style="margin-top:10px;">Your time is following your plan.</div>';
   h+=subs.map(s=>{ const cl=bal.flag[s]==='over'?'y':(bal.flag[s]==='low'?'r':'g'); return '<div class="pl-b"><span class="pl-bn">'+escH(s)+'</span><span class="pl-bt"><i class="'+cl+'" style="width:'+(bal.share[s]/mx*100).toFixed(1)+'%"></i><u style="left:'+((bal.plan[s]||0)/mx*100).toFixed(1)+'%"></u></span><span class="pl-bv">'+Math.round(bal.share[s]*100)+'%</span></div>'; }).join('');
-  h+='<div class="pl-cap" style="margin-top:8px;"><span>'+(bal.bySize?'No schedule in this period, so the dashed line is each subject\u2019s size.':'Dashed line is each subject\u2019s planned share from your schedule.')+' Time comes from your own question timers.</span></div></div>';
+  h+='</div>';
   return h;
 }
 function plPlanned(inf,pl){ return !!(pl.blocks&&pl.blocks.length); }
@@ -10300,7 +10054,7 @@ function plCardHtml(i,s,pl,inf,bal){
     if(cur.exp!=null&&cur.pool) mk=Math.min(100,cur.exp/cur.pool*100);
   }
   const nRev=inf.bl.filter(o=>o.k>0).length, sum='Reading'+(nRev?' + '+nRev+' review'+(nRev>1?'s':''):'');
-  let h='<div class="card pl-card"><div class="pl-hd" onclick="plToggle('+i+')"><div class="pl-row1"><b>'+nm+'</b>'+head+'</div><p class="pl-sub">'+line+'</p><div class="pl-bar"><i class="'+(bad?'r':(!cur?'g':''))+'" style="width:'+pct+'%"></i>'+(mk!=null?'<u style="left:'+mk.toFixed(1)+'%"></u>':'')+'</div><div class="pl-dots"><span>'+sum+'</span><em>'+(open?'tap to close':'tap to open')+'</em></div></div>';
+  let h='<div class="card pl-card"><div class="pl-hd" onclick="plToggle('+i+')"><div class="pl-row1"><b>'+nm+'</b>'+head+'</div><p class="pl-sub">'+line+'</p><div class="pl-bar"><i class="'+(bad?'r':(!cur?'g':''))+'" style="width:'+pct+'%"></i>'+(mk!=null?'<u style="left:'+mk.toFixed(1)+'%"></u>':'')+'</div>'+(cur&&plDoneTxt(cur)?'<div class="pl-cap" style="margin-top:6px;"><span'+(bad?' style="color:var(--red)"':'')+'>'+plDoneTxt(cur)+'</span></div>':'')+'<div class="pl-dots"><span>'+sum+'</span><em>'+(open?'tap to close':'tap to open')+'</em></div></div>';
   if(open){
     const rdo=inf.bl.find(x=>x.k===0);
     let rows='';
@@ -10322,13 +10076,13 @@ function plCardHtml(i,s,pl,inf,bal){
     if(stg.c4>0) h+='<p class="pl-note">'+fmtN(stg.c4)+' question'+(stg.c4>1?'s have':' has')+' been practised 4 or more times.</p>';
     let note='';
     if(cur){
-      if(cur.status==='ready') note=cur.k===0?'You have covered '+PL_PASS+'% or more. Tick reading as done when you are ready, or keep going to cover the rest.':(cur.pool===0?'Nothing is flagged here yet. Mark this review complete, or keep practising.':'You have covered '+PL_PASS+'% or more. Mark it complete, or keep going to cover the rest.');
+      if(cur.status==='ready') note=cur.k===0?'You have covered '+PL_PASS+'% or more.':(cur.pool===0?'Nothing is flagged here yet.':'You have covered '+PL_PASS+'% or more.');
       else if(cur.blocked) note='This review waits until the reading is complete.';
       else if(cur.need>0&&cur.e) note='Needs about '+fmtN(cur.need)+' a day to finish by '+plFmt(cur.e)+'.';
-      if(cur.k===0&&cur.avail===0&&!cur.canMark) note='Every '+nm+' question you added is covered. Add more to continue (you planned '+fmtN(stg.N)+').';
+      if(cur.k===0&&cur.avail===0&&!cur.canMark) note='Every '+nm+' question you added is covered (you planned '+fmtN(stg.N)+').';
       if(cur.k>0&&cur.avail===0&&!cur.canMark&&!cur.blocked) note='No flagged questions are waiting for this review.';
     }
-    const fl=bal.flag[s]; if(fl==='over') note+=(note?' ':'')+'This subject is using more than its planned share of your time.'; else if(fl==='low') note+=(note?' ':'')+'This subject is getting less than its planned share of your time.';
+    const fl=bal.flag[s]; if(fl==='over') note+=(note?' ':'')+'Taking more than its planned time.'; else if(fl==='low') note+=(note?' ':'')+'Getting less than its planned time.';
     if(note) h+='<p class="pl-note">'+note+'</p>';
     let btns='';
     if(cur){
@@ -10341,7 +10095,6 @@ function plCardHtml(i,s,pl,inf,bal){
     if(sh>=1) btns+='<button class="secondary" onclick="plShift('+i+')">Shift the rest by '+sh+' day'+(sh>1?'s':'')+'</button>';
     if(inf.bl.some(o=>o.b.done&&o.k>0)) btns+='<button class="secondary" onclick="plUndo('+i+')">Undo complete</button>';
     if(btns) h+='<div class="pl-btns" style="flex-wrap:wrap;">'+btns+'</div>';
-    if(cur&&cur.k>0&&!cur.canMark) h+='<div class="pl-cap" style="margin-top:6px;"><span>Mark complete unlocks at '+PL_PASS+'%.</span></div>';
   }
   return h+'</div>';
 }
@@ -10518,6 +10271,7 @@ function plSaveSetup(){
 var bkSegV='add';
 function bkSet(v){ bkSegV=v==='lib'?'lib':'add'; const a=$h('bkAdd'), l=$h('bkLib'); if(a) a.style.display=bkSegV==='add'?'':'none'; if(l) l.style.display=bkSegV==='lib'?'':'none';
   document.querySelectorAll('#bkSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===bkSegV)); try{ updateSaveFab(); }catch(e){} if(bkSegV==='lib') try{ renderBank(); }catch(e){} }
+function goLib(){ switchTab('bank'); bkSet('lib'); window.scrollTo(0,0); }
 function goAdd(){ switchTab('bank'); bkSet('add'); setTimeout(()=>{ const c=$h('addTabs'); if(c) c.scrollIntoView({behavior:'smooth',block:'center'}); },80); }
 /* ---------- Mapping (build index-39): mapping.html opens on top of the app; its own cross button closes it. Data: mapping-data.js ---------- */
 function mapOpen(){ if($h('mapOv')) return; const ov=document.createElement('div'); ov.id='mapOv'; ov.style.cssText='position:fixed;inset:0;z-index:9000;background:var(--bg);'; const fr=document.createElement('iframe'); fr.src='mapping.html'; fr.title='Mapping'; fr.style.cssText='border:0;width:100%;height:100%;display:block;'; ov.appendChild(fr); document.body.appendChild(ov); }
@@ -10527,7 +10281,7 @@ window.addEventListener('message', e=>{ if(e.origin===location.origin && e.data 
 /* Starting practice from Home / Smart Practice */
 function startPractice(source){
   if(session && !session.done){ switchTab('test'); showToast('Finish your current test first.','warn'); return; }
-  if(!source || !source.length){ showToast('Add some questions first.','warn'); switchTab('bank'); return; }
+  if(!source || !source.length){ showToast('Add some questions first.','warn'); switchTab('bank'); bkSet('add'); return; }
   testMode='practice'; try{ setTestMode('practice'); }catch(e){}
   switchTab('test'); beginSession(source,'all');
 }
@@ -10809,7 +10563,7 @@ function renderRevTile(){
   $h('rvText').textContent = n ? n+' question'+(n===1?'':'s')+' pending for revision' : 'Nothing pending for revision';
   let sub='';
   if(B){ sub='Budget '+B+' a day · '+done+' revised today'; const d=examDays(), days=Math.ceil(n/B); if(n && d!==null && d>=0) sub+=' · about '+days+' day'+(days===1?'':'s')+' to clear what is pending'; }
-  else sub = n ? 'Set a daily budget if you want one, or choose the number each time.' : 'You are all caught up.';
+  else sub = n ? '' : 'You are all caught up.';
   $h('rvSub').textContent=sub;
   $h('rvStart').disabled=!n;
   $h('rvBudBtn').textContent = B ? 'Budget: '+B+' a day' : 'Set budget';
@@ -10827,7 +10581,7 @@ function openRevision(){
   if(session && !session.done){ switchTab('test'); showToast('Finish your current test first.','warn'); return; }
   const N=due.length, B=revBudget(), left=Math.max(0,B-revDoneToday());
   $h('srTitle').textContent='Revision';
-  $h('srPending').textContent=N+' question'+(N===1?'':'s')+' pending. How many do you want to revise now? The timer starts when you tap.';
+  $h('srPending').textContent=N+' question'+(N===1?'':'s')+' pending.';
   $h('srChoices').innerHTML='<button class="sr-pick" onclick="startReview(10)"><b>10</b><small>questions</small></button>'
     +'<button class="sr-pick" onclick="startReview(50)"><b>50</b><small>questions</small></button>'
     +'<button class="sr-pick" onclick="startReview(100)"><b>100</b><small>questions</small></button>'
@@ -10918,9 +10672,9 @@ function dupOpen(){
   dupState={plan, removed:0, auto:0, chosen:0, queue:[], i:0};
   dupBox('<h3 style="margin:0 0 8px;">Remove duplicates</h3>'
     +'<p style="margin:0 0 6px;">Found <b>'+groups.length+'</b> repeated question'+(groups.length===1?'':'s')+'.</p>'
-    +(same?'<p class="muted" style="margin:0 0 6px;font-size:13px;">Extra copies inside the same topic ('+same+') are merged automatically.</p>':'')
-    +(cross?'<p class="muted" style="margin:0 0 6px;font-size:13px;">'+cross+' question'+(cross===1?' is':'s are')+' in more than one topic. Each is kept in the most specific topic (not General or Other); if that does not decide it, the copy with an explanation, then the one you practised most, then the one you added first.</p>':'')
-    +'<p class="muted" style="margin:0 0 12px;font-size:12.5px;">Attempts, wrong counts, flags and review dates from every copy are added to the question you keep.</p>'
+    +''
+    +''
+    +''
     +'<div class="row pair" style="justify-content:flex-end;gap:8px;"><button class="secondary" onclick="dupClose()">Cancel</button><button class="primary" onclick="dupStart()">Merge now</button></div>');
 }
 const DUP_GENERIC=/^(general|other|others|misc|miscellaneous|mixed|uncategori[sz]ed|unsorted|default|none|untitled|various)$/i;
@@ -11271,7 +11025,7 @@ function simRender(){
   const rows=simRows(pg); if(leanGuard(rows, simRender)) return;
   const body=pg.map(gi=>{ const g=SIM.G[gi].slice(0,50), sure=g.every(q=>simBest(q,g)[0]>=2);
     return '<div class="pq" style="margin:8px 0;padding:8px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span class="muted" style="font-size:11.5px;">Group '+(gi+1)+' of '+SIM.G.length+' \u00B7 <b style="color:'+(sure?'var(--green,#16a34a)':'var(--warn,#b45309)')+';">'+(sure?'Sure match':'Check carefully')+'</b></span><button class="secondary" style="font-size:11.5px;padding:3px 10px;" onclick="simSplit('+gi+',null)">Not similar</button></div>'+g.map(q=>simRow(q,g,gi)).join('')+'</div>'; }).join('');
-  archBox(head('<p class="muted" style="font-size:12px;margin:6px 0;">Batch '+(SIM.p+1)+' of '+SIM.pages.length+' \u00B7 '+rows.length+' questions. Ticked ones are archived; the unticked one stays and gets their tags and attempt history. Check that each group really is the same question.'
+  archBox(head('<p class="muted" style="font-size:12px;margin:6px 0;">Batch '+(SIM.p+1)+' of '+SIM.pages.length+' \u00B7 '+rows.length+' questions'
     +(NOTSIM.size?' <span role="button" tabindex="0" onclick="simForget()" style="text-decoration:underline;cursor:pointer;">Forget my "not similar" choices ('+NOTSIM.size+')</span>':'')+'</p>')
     +body+'<div style="position:sticky;bottom:-14px;background:var(--card);padding:10px 0 2px;border-top:1px solid var(--border);margin-top:8px;"><span class="pair"><button class="secondary" onclick="simNext()">Skip this batch</button><button class="primary" id="simGo" onclick="simApply()">Archive ticked ('+simTickN()+') &amp; next</button></span></div>');
   const o=document.getElementById('archBox'); if(o&&o.firstElementChild) o.firstElementChild.scrollTop=0;
@@ -11563,7 +11317,7 @@ function renderDayChart(){
   const L=settings.dayLog||{}, days=[], today=new Date();
   for(let i=dayRange-1;i>=0;i--){ const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()-i), k=localDayStr(d), e=L[k]||{n:0,r:0}; days.push({k,d,n:e.n||0,r:e.r||0}); }
   const tn=days.reduce((a,x)=>a+x.n,0), tr=days.reduce((a,x)=>a+x.r,0);
-  $h('dcSum').textContent = (tn||tr) ? ('Last '+dayRange+' days: '+fmtN(tn)+' new · '+fmtN(tr)+' revised') : 'Your daily counts will appear here from today. Earlier days cannot be split into new and revised.';
+  $h('dcSum').textContent = (tn||tr) ? ('Last '+dayRange+' days: '+fmtN(tn)+' new · '+fmtN(tr)+' revised') : '';
   const tot=days.map(x=>x.n+x.r), max=Math.max(10,...tot), pad=14, top=24, Ht=150, slot=days.length<=14?Math.floor(312/days.length):26;
   const W=Math.max(340, pad*2+slot*days.length), base=Ht-6, hh=base-top;
   const X=i=>pad+slot*(i+0.5), Y=v=>base-(v/max)*hh;
@@ -11615,9 +11369,8 @@ function renderMaskCount(list){
   const n=list.length;
   if(!n || testMode==='exam'){ el.style.display='none'; el.textContent=''; return; }
   const m=settings.maskMode||'off', c=hideCount(list);
-  let t='\uD83E\uDDE0 '+c.can+' of '+n+' question'+(n===1?'':'s')+' here can have options hidden';
-  if(m==='off') t+=' \u00B7 Hide options is Off';
-  else if(m==='repeats') t+=' \u00B7 '+c.will+' would start hidden now';
+  let t='\uD83E\uDDE0 '+c.can+' of '+n+' question'+(n===1?'':'s')+' can have options hidden';
+  if(m==='repeats') t+=' \u00B7 '+c.will+' would start hidden now';
   el.textContent=t; el.style.display='';
 }
 function maskAttempts(){ const a=settings.maskAttempts; return (a&&a.length)?a:[2,3]; }
