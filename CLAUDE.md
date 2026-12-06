@@ -247,3 +247,13 @@ Owner's rule: this app is for himself, so no help text, hints or explanations. D
 - Removed paragraphs and notes: planner setup notes, breaks and exam-date notes, AI-prompt steps, "scanned PDF" steps and big-PDF steps on the Add screen, PYQ page intro, time-per-question and rounds explanations, Smart Practice subtitle, weekly backup-location tip, sign-in "Not now" note, planner chart captions, Mark-complete hints, one-pager Claude instructions, duplicate-removal explanations, similar-question review text, parser/rules-file explanations, mapping hint line. Elements that code writes into stay in the page but are hidden (`plBud`, `plBkSize`, `pyqYears`, `rmText`).
 - Labels were shortened (mistakes reminder, spaced-repetition switch, plan-later switch). Toasts and error messages were left as they are.
 - `sw.js` cache is now `testmaker-shell-v5`.
+
+## Button system and step order (build index-52)
+Asked for by the owner: buttons lacked hierarchy (colour, shape) and the flows (making tests, adding PDFs, analysing) should go one step after another. Built as one CSS layer (`<style id="btnSystem">`, last in the head) plus small markup edits. No logic was changed.
+- **Three levels + danger.** Primary = solid ink (the ONE next step in a group). Secondary = soft tonal fill (other useful choices). Quiet (`button.quiet`) = text only (small extras such as Add a note). Danger (`warn-btn`) = soft red. All share radius 12px. Sizes: lg 50px (main action), md 44px, sm 36px (`.sm`). Duel buttons (`.dl-btn`, `.alt`, `.red`) use the same look. Do not add new button looks; pick a level.
+- **Action groups** use `.actions` (primary full width, then a `.pair` row of equals, then `.qrow` quiet extras).
+- **Results screen:** numbers lead (marks hero, then Correct / Incorrect / Unattempted, then time, per question, total). Actions: Retest incorrect is the only primary when there are mistakes (else New test); Detailed analysis and New test are secondary; Add a note is quiet. `enhanceResults` still finds `button.primary[onclick^="startRetest"]`, so keep that.
+- **Test screen:** Next is the filled button; Finish test is tonal until the last question is shown or every question is answered (`#footerBar.on-last`, set in `updateFooter`).
+- **Add questions:** step bar Add / Check / Save (`#addSteps`, `addStepsSync`). Choose your PDF is the filled button until a PDF is chosen, then Create questions leads. The PYQ book card moved to the end as a dashed side option.
+- **Practice setup:** two numbered steps (1 Choose questions, 2 Choose mode), then More options, then Start test (primary) with Flagged and Notes as equals below.
+- `sw.js` cache is now `testmaker-shell-v6`.

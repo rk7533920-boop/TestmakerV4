@@ -787,6 +787,64 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 .opimg{padding:8px;text-align:center;}
 .opimg img{max-width:100%;height:auto;}
 </style>
+<style id="btnSystem">
+/* ===== Button system: three levels + danger. One filled button per group = the next step. =====
+   Primary   solid ink            -> the one thing to do next
+   Secondary tonal (soft fill)    -> other useful choices
+   Quiet     text only            -> small extras (note, cancel, see all)
+   Danger    soft red             -> anything that deletes
+   Sizes: lg 50px (main action of a screen), md 44px (default), sm 36px (inside lists and pickers). Shape: radius 12px everywhere. */
+button.primary:not(.fab),button.secondary:not(.explfab),button.warn-btn,button.quiet,.dl-btn{box-sizing:border-box;min-height:44px;padding:10px 16px;border:1.5px solid transparent;border-radius:12px;font-size:14px;font-weight:600;line-height:1.25;text-align:center;}
+button.primary:not(.fab),.dl-btn{background:var(--ink)!important;color:var(--ink-text)!important;font-weight:700;box-shadow:none!important;}
+button.secondary:not(.explfab),.dl-btn.alt{background:var(--ink-bg)!important;color:var(--text)!important;border-color:transparent;}
+button.warn-btn,.dl-btn.red{background:var(--red-bg)!important;color:var(--red)!important;border-color:transparent;font-weight:700;}
+button.quiet{background:none;color:var(--muted);font-weight:600;min-height:40px;padding:8px 12px;}
+button.quiet:active{background:var(--ink-bg);color:var(--text);}
+button.primary:active:not(:disabled):not(.fab),button.secondary:active:not(:disabled):not(.explfab),button.warn-btn:active:not(:disabled),.dl-btn:active:not(:disabled){transform:scale(.98);}
+button:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
+button:disabled,.dl-btn:disabled{opacity:.4;}
+button.primary.lg,.actions>button.primary,.dl-btn.big{min-height:50px;font-size:15px;width:100%;}
+button.primary.sm,button.secondary.sm,button.quiet.sm,.dl-btn.sm{min-height:36px;padding:6px 12px;font-size:12.5px;border-radius:10px;}
+/* Small list buttons (flagged, test log, attempt again) share one size */
+.hrow+.row .flagbtn,.row>.flagbtn:not(.archbtn){min-height:34px;padding:6px 12px;font-size:12.5px;font-weight:600;border-radius:10px;border:1.5px solid transparent;background:var(--ink-bg);color:var(--text);}
+.hrow+.row .flagbtn.on,.row>.flagbtn.on:not(.archbtn){background:var(--ink);color:var(--ink-text);}
+/* Text links share one look */
+.linkbtn,.seeall{color:var(--muted);font-weight:600;text-decoration:underline;text-underline-offset:3px;}
+/* Action group: one primary, then a row of equals, then quiet extras */
+.actions{display:grid;gap:10px;margin-top:16px;}
+.actions .pair{margin:0;}
+.actions .qrow{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:-2px;}
+/* Test screen: the forward button leads; Finish test leads only on the last question */
+#nextBtn:not(:disabled){background:var(--ink)!important;color:var(--ink-text)!important;}
+#footerBar:not(.on-last)>button.primary{background:var(--ink-bg)!important;color:var(--text)!important;}
+/* Step bars: Add questions and Practice */
+.steps{display:flex;align-items:center;list-style:none;margin:2px 0 14px;padding:0;}
+.steps li{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;}
+.steps li b{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:var(--ink-bg);color:var(--muted);flex:none;}
+.steps li::after{content:"";display:block;width:clamp(14px,7vw,40px);height:2px;margin:0 10px;background:var(--border);border-radius:2px;}
+.steps li:last-child::after{display:none;}
+.steps li.on,.steps li.done{color:var(--text);}
+.steps li.on b{background:var(--ink);color:var(--ink-text);}
+.steps li.done b{background:var(--green-bg);color:var(--green);}
+.steps li.done::after{background:var(--green);}
+.stp{display:flex;align-items:center;gap:8px;margin:16px 0 6px;font-size:13.5px;font-weight:700;color:var(--text);}
+.stp b{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;background:var(--ink);color:var(--ink-text);flex:none;}
+.stp.first{margin-top:6px;}
+header.topbar button.secondary{min-height:38px;padding:5px 10px;border-radius:12px;}
+#pbCard.side{background:transparent;box-shadow:none;border:1.5px dashed var(--border);}
+#pbCard.side h3{font-size:14.5px;font-weight:600;color:var(--muted);}
+
+/* Results numbers: marks lead, then right / wrong / skipped, then time details */
+.res-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.res-stats .stat{padding:12px 6px;}
+.res-stats .stat.hero{grid-column:1/-1;background:var(--ink-bg);border-color:transparent;padding:14px;}
+.res-stats .stat.hero .num{font-size:30px;line-height:1.1;}
+.res-stats .stat.hero .num small{font-size:16px;font-weight:600;color:var(--muted);}
+.res-stats .stat.g3 .num{font-size:26px;}
+.res-stats .stat.flat{background:none;border:none;border-top:1px solid var(--border);border-radius:0;padding:10px 4px 2px;}
+.res-stats .stat.flat .num{font-size:16px;}
+.res-stats .stat.flat.wide{grid-column:1/-1;}
+</style>
 
 </head>
 <body data-tab="home">
@@ -1086,12 +1144,8 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 
     <div class="pl-vw" id="bkSeg" style="margin:0 0 12px;display:none;"><button class="on" data-v="add" onclick="bkSet('add')">Add</button><button data-v="lib" onclick="bkSet('lib')">Library</button></div>
     <div id="bkAdd">
-    <div class="card" id="pbCard">
-      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">PYQ book (PDF)</h3><button class="secondary sm" onclick="document.getElementById('pbFile').click()">Choose PDF</button><input id="pbFile" type="file" accept="application/pdf" style="display:none" onchange="pyqBookUpload(event)"></div>
-      <div id="pbStatus" class="muted" style="font-size:12.5px;margin-top:6px;"></div>
-      <button class="primary" id="pbGo" style="display:none;margin-top:8px;" onclick="pyqBookAdd()">Add these questions</button>
-    </div>
-    <div class="card">
+    <ol class="steps" id="addSteps" aria-label="Steps"><li class="on" data-s="1"><b>1</b>Add</li><li data-s="2"><b>2</b>Check</li><li data-s="3"><b>3</b>Save</li></ol>
+        <div class="card">
       <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Add new questions</h3></div>
       <div class="addtabs" id="addTabs">
         <button type="button" class="on" data-m="pdf" onclick="setAddMode('pdf')">📄 PDF</button>
@@ -1180,6 +1234,11 @@ Ans. (b)
       </div>
     </div>
 
+    <div class="card side" id="pbCard">
+      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Have the PYQ book PDF?</h3><button class="secondary sm" onclick="document.getElementById('pbFile').click()">Choose PDF</button><input id="pbFile" type="file" accept="application/pdf" style="display:none" onchange="pyqBookUpload(event)"></div>
+      <div id="pbStatus" class="muted" style="font-size:12.5px;margin-top:6px;"></div>
+      <button class="primary" id="pbGo" style="display:none;margin-top:8px;" onclick="pyqBookAdd()">Add these questions</button>
+    </div>
     </div>
     <div id="bkLib" style="display:none;">
     <div class="card">
@@ -1215,6 +1274,7 @@ Ans. (b)
     </div>
     <div id="testIdle" class="card">
       <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Choose your own</h3></div>
+      <div class="stp first"><b>1</b>Choose questions</div>
       <div class="row" id="kindRow" style="margin:8px 0 2px;"></div>
       <div class="filterSummary" style="margin:8px 0;">
         <span id="filterSummaryText">All subjects &amp; topics</span>
@@ -1239,6 +1299,7 @@ Ans. (b)
         <label class="muted">Questions:</label>
         <input type="number" id="qCount" class="num-input" min="1" placeholder="all" oninput="markQCount()">
       </div>
+      <div class="stp"><b>2</b>Choose mode</div>
       <div class="row" style="margin:8px 0;">
         <button class="modebtn active-mode" id="modePractice" onclick="setTestMode('practice')">Practice<span class="mdesc">see answer instantly</span></button>
         <button class="modebtn" id="modeExam" onclick="setTestMode('exam')">Exam<span class="mdesc">reveal at the end</span></button>
@@ -8768,7 +8829,7 @@ function updateFooter(){
   const ss = String(elapsed%60).padStart(2,'0');
   const fi = document.getElementById('footerInfo');
   { const fb=document.getElementById('footerBar'), nb=document.getElementById('rdNextBtn');
-    if(fb){ fb.classList.toggle('rd-on', !!session.rd); if(!session.rd) fb.classList.remove('rd-over'); }
+    if(fb){ fb.classList.toggle('rd-on', !!session.rd); if(!session.rd) fb.classList.remove('rd-over'); fb.classList.toggle('on-last', answered>=total || session.currentIdx>=total-1); }
     if(nb && !session.rd) nb.style.display='none'; }
   if(session.rd){   // rounds: the time of the round is a guide only; over time the bar turns red and the student is told once
     const n=session.rd.m.length, rc=rdCur(), left=rdLeft(), over=left<0, fb=document.getElementById('footerBar'), nb=document.getElementById('rdNextBtn');
@@ -9093,23 +9154,21 @@ function renderResults(total,correct,incorrect,unattempted,accuracy,timeSec,wron
   const avgQ = answeredCount ? Math.round(timeSec/answeredCount) : 0;
   const el = document.getElementById('testResults');
   el.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Test complete</h3></div>
-    <div class="stats">
-      ${mkInfo ? `<div class="stat" style="grid-column:span 2;"><div class="num">${fmtM(mkInfo.marks)} / ${fmtM(mkInfo.max)}</div><div class="lbl">Marks (+${fmtM(mkInfo.r)} right, &minus;${fmtM(mkInfo.w)} wrong)</div></div>` : ''}
-      <div class="stat"><div class="num" style="color:${accColor(accuracy)}">${accuracy}%</div><div class="lbl">Accuracy</div></div>
-      <div class="stat"><div class="num">${mm}:${ss}</div><div class="lbl">Time taken</div></div>
-      <div class="stat"><div class="num" style="color:var(--green)">${correct}</div><div class="lbl">Correct</div></div>
-      <div class="stat"><div class="num" style="color:var(--red)">${incorrect}</div><div class="lbl">Incorrect</div></div>
-      <div class="stat"><div class="num">${unattempted}</div><div class="lbl">Unattempted</div></div>
-      <div class="stat"><div class="num">${total}</div><div class="lbl">Total</div></div>
-      <div class="stat" style="grid-column:span 2;"><div class="num">${avgQ}s</div><div class="lbl">Avg time / question</div></div>
-      ${(session && session.ql>0) ? `<div class="stat" style="grid-column:span 2;"><div class="num" style="color:${session.tkN?'var(--red)':'var(--green)'}">${session.tkN}</div><div class="lbl">Skipped by timer (${session.ql}s per question)</div></div>` : ''}
+    <div class="stats res-stats">
+      ${mkInfo ? `<div class="stat hero"><div class="num">${fmtM(mkInfo.marks)} <small>/ ${fmtM(mkInfo.max)}</small></div><div class="lbl">Marks (+${fmtM(mkInfo.r)} right, &minus;${fmtM(mkInfo.w)} wrong)</div></div>` : ''}
+      <div class="stat g3"><div class="num" style="color:var(--green)">${correct}</div><div class="lbl">Correct</div></div>
+      <div class="stat g3"><div class="num" style="color:var(--red)">${incorrect}</div><div class="lbl">Incorrect</div></div>
+      <div class="stat g3"><div class="num">${unattempted}</div><div class="lbl">Unattempted</div></div>
+      <div class="stat flat"><div class="num">${mm}:${ss}</div><div class="lbl">Time taken</div></div>
+      <div class="stat flat"><div class="num">${avgQ}s</div><div class="lbl">Per question</div></div>
+      <div class="stat flat"><div class="num">${total}</div><div class="lbl">Total</div></div>
+      ${(session && session.ql>0) ? `<div class="stat flat wide"><div class="num" style="color:${session.tkN?'var(--red)':'var(--green)'}">${session.tkN}</div><div class="lbl">Skipped by timer (${session.ql}s per question)</div></div>` : ''}
     </div>
     ${plResultHtml()}${rdResultHtml()}
-    <div class="row">
-      ${wrongIds.length ? `<button class="primary" onclick='startRetest(${JSON.stringify(wrongIds)})'>Retest incorrect (${wrongIds.length})</button>` : ''}
-      <button class="secondary" onclick="openNotesAfterTest()"><svg class="nsvg" aria-hidden="true"><use href="#ico-notes"/></svg> Add a note</button>
-      ${(typeof anOn==='function' && anOn('da') && session && session.hEntry && session.hEntry.qr) ? '<button class="primary" onclick="openAnalysis()">Detailed analysis</button>' : ''}
-      <button class="secondary" onclick="backToIdle()">New test</button>
+    <div class="actions">
+      ${wrongIds.length ? `<button class="primary" onclick='startRetest(${JSON.stringify(wrongIds)})'>Retest incorrect (${wrongIds.length})</button>` : '<button class="primary" onclick="backToIdle()">New test</button>'}
+      ${(()=>{ const an=(typeof anOn==='function' && anOn('da') && session && session.hEntry && session.hEntry.qr) ? '<button class="secondary" onclick="openAnalysis()">Detailed analysis</button>' : '', nt=wrongIds.length ? '<button class="secondary" onclick="backToIdle()">New test</button>' : ''; return (an||nt) ? '<div class="pair">'+an+nt+'</div>' : ''; })()}
+      <div class="qrow"><button class="quiet" onclick="openNotesAfterTest()"><svg class="nsvg" aria-hidden="true"><use href="#ico-notes"/></svg> Add a note</button></div>
     </div></div>
     ${buildReviewHtml(reviewItems)}`;
   el.style.display='block';
@@ -10269,6 +10328,25 @@ function plSaveSetup(){
 
 
 var bkSegV='add';
+
+/* Add questions: the step bar follows what is on screen (Add -> Check -> Save) */
+function addStepsSync(){
+  const ol=document.getElementById('addSteps'); if(!ol) return;
+  const vis=id=>{ const e=document.getElementById(id); return !!e && e.style.display!=='none' && e.offsetParent!==null; };
+  const checking = vis('previewCard') || vis('chapterCard') || vis('msCard') || vis('checkCard');
+  const named = checking && vis('previewCard') && !!(((document.getElementById('batchSubj')||{}).value)||'').trim();
+  { const pk=document.getElementById('pdfPickBtn'), fn=document.getElementById('pdfFileName'); if(pk && fn){ const has=!!fn.textContent.trim(); pk.classList.toggle('primary',!has && !checking); pk.classList.toggle('secondary',has || checking); } }
+  const st = named ? 3 : (checking ? 2 : 1);
+  ol.querySelectorAll('li').forEach(li=>{ const n=+li.dataset.s; li.classList.toggle('on', n===st); li.classList.toggle('done', n<st); });
+}
+(function(){ try{
+  const ids=['previewCard','chapterCard','msCard','checkCard'];
+  const mo=new MutationObserver(addStepsSync);
+  ids.forEach(id=>{ const e=document.getElementById(id); if(e) mo.observe(e,{attributes:true,attributeFilter:['style','class']}); });
+  document.addEventListener('input',e=>{ if(e.target && e.target.id==='batchSubj') addStepsSync(); });
+  const fnEl=document.getElementById('pdfFileName'); if(fnEl) new MutationObserver(addStepsSync).observe(fnEl,{childList:true,characterData:true,subtree:true});
+  addStepsSync();
+}catch(e){} })();
 function bkSet(v){ bkSegV=v==='lib'?'lib':'add'; const a=$h('bkAdd'), l=$h('bkLib'); if(a) a.style.display=bkSegV==='add'?'':'none'; if(l) l.style.display=bkSegV==='lib'?'':'none';
   document.querySelectorAll('#bkSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===bkSegV)); try{ updateSaveFab(); }catch(e){} if(bkSegV==='lib') try{ renderBank(); }catch(e){} }
 function goLib(){ switchTab('bank'); bkSet('lib'); window.scrollTo(0,0); }
