@@ -257,3 +257,16 @@ Asked for by the owner: buttons lacked hierarchy (colour, shape) and the flows (
 - **Add questions:** step bar Add / Check / Save (`#addSteps`, `addStepsSync`). Choose your PDF is the filled button until a PDF is chosen, then Create questions leads. The PYQ book card moved to the end as a dashed side option.
 - **Practice setup:** two numbered steps (1 Choose questions, 2 Choose mode), then More options, then Start test (primary) with Flagged and Notes as equals below.
 - `sw.js` cache is now `testmaker-shell-v6`.
+
+## Pace check and account button (build index-53)
+Asked for by the owner: learn which question number to be at for each clock time on the real exam watch (9:30 to 11:30), and a permanent sign in / sign out button.
+- **Switch:** More options, Exam mode only, "Pace check" (off by default), with "every 15 min" (10 / 15 / 20 / 30). Saved in `settings.pace = {on, iv}` (syncs like other settings). Code block starts at `const PACE_START` just before `renderRunning`.
+- **Targets are automatic and even:** Q = round(minutes / 120 x number of questions), checked every `iv` minutes. The exam clock always starts at 9:30 when Start is pressed, whatever the real time. "Done" = answered + skipped (questions moved past, `session.pv`). The paper length is fixed at 120 minutes (not the Time limit setting).
+- **Card (`#paceBox`):** status line (green on pace or ahead, amber 1 to 3 behind, red more than 3, set at each checkpoint and live after it), a Time bar and a Questions bar, and the watch dial (blue dial, silver batons and hands, no brand text) with checkpoint dots on the rim and the target Q number inside the dial. Rendered once a second only when the minute, done count, layout or width changes.
+- **Where it shows:** on wide screens with at least 190px free beside `.container` (iPad landscape, desktop) it is a fixed card in the side space; otherwise inline above the question, with a "Hide clock / Show clock" button (stored in localStorage `tm_pace_watch`; the bars stay).
+- **Session:** `session.pc = {iv, cp:{minute:{g,d}}}` and `session.pv` are saved in the running-test snapshot and restored on resume. Results show "Pace at each check" (`paceResultHtml`). Nothing about pace is written to the history entry.
+- **Account button:** person icon in the header (`#acctBtn`, `#acctPop`). Green dot = signed in, amber = not signed in, grey = cloud not available. Tap: email + Refresh + Sign out (uses `googleSyncSignOut`, which still confirms), or Sign in with Google. The header is hidden while a test is running.
+- `sw.js` cache is now `testmaker-shell-v7`.
+
+## My own pace targets (build index-54)
+Optional override of the automatic pace targets. In More options (Exam, Pace check on) the quiet button "Set my own targets" opens the sheet `#paceTgOverlay`: one number per checkpoint ("By 9:45 -> Q __"). Blank = automatic (the placeholder shows the even pace for 100 questions). Saved per checkpoint gap in `settings.pace.tg[iv]` (syncs with settings); copied into `session.pc.tg` when the test starts, so it survives resume. `paceTarget()` uses a typed number first (capped at the test's question count) and never lets a target go down as time goes on. "Use automatic" clears the saved targets for that gap. `sw.js` cache is now `testmaker-shell-v8`.

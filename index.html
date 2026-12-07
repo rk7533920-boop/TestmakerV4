@@ -603,6 +603,12 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 .pf-in.pf-sub{font-size:13.5px;font-weight:600;margin-top:8px;color:var(--muted);}
 #examOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:none;align-items:flex-end;justify-content:center;}
 #examOverlay.open{display:flex;}
+#paceTgOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:none;align-items:flex-end;justify-content:center;}
+#paceTgOverlay.open{display:flex;}
+@media (min-width:700px){#paceTgOverlay{align-items:center;} #paceTgOverlay .info-sheet{border-radius:20px;max-width:420px;}}
+.pt-r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;font-weight:600;}
+.pt-r:last-child{border-bottom:none;}
+.pt-r input{width:96px;text-align:center;}
 @media (min-width:700px){#examOverlay{align-items:center;} #examOverlay .info-sheet{border-radius:20px;max-width:460px;}}
 /* Planner */
 #plOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:none;align-items:flex-end;justify-content:center;}
@@ -844,6 +850,54 @@ header.topbar button.secondary{min-height:38px;padding:5px 10px;border-radius:12
 .res-stats .stat.flat{background:none;border:none;border-top:1px solid var(--border);border-radius:0;padding:10px 4px 2px;}
 .res-stats .stat.flat .num{font-size:16px;}
 .res-stats .stat.flat.wide{grid-column:1/-1;}
+
+/* Pace check card and account button */
+.pace{position:relative;background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:10px 12px 12px;margin:0 0 12px;}
+.pace-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;}
+.pace-hd button.quiet{min-height:30px;padding:4px 8px;}
+.pace-top{display:flex;align-items:center;gap:12px;}
+.pace-w{flex:none;width:108px;}
+.pace-w svg{display:block;width:100%;height:auto;}
+.pace-tx{min-width:0;flex:1;}
+.pace-s{font-size:15px;font-weight:700;line-height:1.25;}
+.pace-d{font-size:13px;color:var(--muted);margin-top:2px;}
+.pace-n{font-size:13px;color:var(--text);margin-top:6px;font-weight:600;}
+.pace-lh{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:10px 0 2px;}
+.pace-lane{position:relative;margin:0 18px;}
+.navbar>span{white-space:nowrap;font-size:12.5px;min-width:0;gap:4px!important;}
+.navbar>button.secondary,.navbar>button#nextBtn{padding-left:12px;padding-right:12px;}
+.pace-lane.t{height:46px;}
+.pace-lane.q{height:18px;}
+.pace-trk{position:absolute;left:0;right:0;top:17px;height:8px;border-radius:4px;background:var(--ink-bg);}
+.pace-trk.q{top:4px;}
+.pace-fill{position:absolute;left:0;top:17px;height:8px;border-radius:4px;}
+.pace-fill.q{top:4px;}
+.pace-tick{position:absolute;top:14px;width:2px;height:14px;background:var(--border);}
+.pace-tick.on{top:11px;height:20px;background:var(--text);}
+.pace-tick.q{top:1px;height:14px;}
+.pace-now{position:absolute;top:15px;width:10px;height:12px;border-radius:3px;background:var(--ink);}
+.pace-tq,.pace-tt{position:absolute;transform:translateX(-50%);font-size:10.5px;color:var(--muted);white-space:nowrap;}
+.pace-tq{top:0;}
+.pace-tt{top:32px;}
+.pace-tq.on,.pace-tt.on{color:var(--text);font-weight:700;}
+.pace.side{position:fixed;top:112px;margin:0;z-index:5;max-height:calc(100vh - 220px);overflow:auto;}
+.pace.side .pace-top{flex-direction:column;align-items:stretch;text-align:center;}
+.pace.side .pace-w{width:100%;max-width:200px;margin:0 auto;}
+.pace-res{margin-top:12px;border-top:1px solid var(--border);padding-top:10px;}
+.pace-rh{font-size:13px;font-weight:700;margin-bottom:6px;}
+.pace-rr{display:flex;align-items:baseline;gap:10px;font-size:13px;padding:3px 0;}
+.pace-rr .pr-t{width:46px;font-weight:700;}
+.pace-rr .pr-q{flex:1;color:var(--muted);}
+.pace-rr .pr-d{font-weight:700;white-space:nowrap;}
+.acct-dot{position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;border:2px solid var(--card);background:var(--muted);}
+.acct-dot.in{background:var(--green);}
+.acct-dot.out{background:var(--warn);}
+.acct-pop{position:fixed;z-index:60;width:min(300px,calc(100vw - 16px));background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:14px;box-shadow:var(--shadow);}
+.acct-x{position:absolute;top:6px;right:6px;}
+.acct-h{font-size:14px;font-weight:700;padding-right:32px;}
+.acct-e{font-size:13px;color:var(--muted);margin:4px 0 12px;word-break:break-word;}
+.acct-b{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));}
+@media (max-width:430px){#streakW{display:none;}}
 </style>
 
 </head>
@@ -941,6 +995,13 @@ header.topbar button.secondary{min-height:38px;padding:5px 10px;border-radius:12
     <div class="pl-pick" id="plSelPick" style="margin-top:12px;"></div>
   </div>
 </div>
+<div id="paceTgOverlay" onclick="if(event.target===this) closePaceTargets()">
+  <div class="info-sheet" style="max-height:90vh;overflow-y:auto;">
+    <div class="gs-head"><h4>My targets</h4><button class="back" onclick="closePaceTargets()" aria-label="Close" style="font-size:16px;">✕</button></div>
+    <div id="ptList" style="margin-top:8px;"></div>
+    <div class="row pair" style="margin-top:14px;"><button class="primary" onclick="savePaceTargets()">Save</button><button class="secondary" onclick="savePaceTargets(true)">Use automatic</button></div>
+  </div>
+</div>
 <div id="examOverlay" onclick="if(event.target===this) closeExamDate()">
   <div class="info-sheet">
     <div class="gs-head"><h4>My exam date</h4><button class="back" onclick="closeExamDate()" aria-label="Close" style="font-size:16px;">✕</button></div>
@@ -975,6 +1036,7 @@ header.topbar button.secondary{min-height:38px;padding:5px 10px;border-radius:12
     <div class="row pair"><button class="primary" onclick="copyGeminiPrompt()">Copy prompt</button><button class="secondary" onclick="window.open('https://gemini.google.com/app','_blank','noopener')">Open Gemini</button><button class="secondary" onclick="closeGeminiPrompt()">Close</button></div>
   </div>
 </div>
+<div id="acctPop" class="acct-pop" style="display:none;"></div>
 <header class="topbar">
   <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap;">
     <div>
@@ -983,6 +1045,7 @@ header.topbar button.secondary{min-height:38px;padding:5px 10px;border-radius:12
     <div style="display:flex;gap:6px;flex:0 0 auto;align-items:center;">
       <span id="streakChip" class="chip" title="Days in a row you practised">🔥 <span id="streakN">0</span> <span id="streakW">days</span></span>
       <button id="storageBtn" class="secondary" onclick="openStorage()" title="Backup &amp; storage" aria-label="Backup &amp; storage" style="padding:5px 10px;line-height:1;display:inline-flex;align-items:center;justify-content:center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><circle cx="7" cy="6.5" r="1" fill="currentColor" stroke="none"/><circle cx="7" cy="17.5" r="1" fill="currentColor" stroke="none"/><line x1="12" y1="6.5" x2="17" y2="6.5"/><line x1="12" y1="17.5" x2="17" y2="17.5"/></svg></button>
+      <button id="acctBtn" class="secondary" onclick="openAcct()" title="Account" aria-label="Account" style="padding:5px 10px;line-height:1;position:relative;display:inline-flex;align-items:center;justify-content:center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="acctDot" class="acct-dot local"></span></button>
       <button id="themeToggleBtn" class="secondary" onclick="toggleTheme()" title="Switch light / dark theme" style="padding:5px 10px;font-size:15px;line-height:1;">🌙</button>
     </div>
   </div>
@@ -1331,6 +1394,9 @@ Ans. (b)
         <div class="pf-rw" id="qlRow"><label class="st-sw"><input type="checkbox" id="qlToggle" class="sw" onchange="setQlOn(this.checked)">Time per question</label>
           <span id="qlBox" style="display:none;align-items:center;gap:6px;flex:1 1 100%;"><input type="number" id="qlSec" class="num-input" min="5" max="600" step="1" inputmode="numeric" style="width:84px;" oninput="setQlSec(this.value)"><span class="muted">seconds</span></span>
         </div>
+        <div class="pf-rw" id="pcRow" style="display:none;flex-wrap:wrap;align-items:center;gap:8px;"><label class="st-sw"><input type="checkbox" id="pcToggle" class="sw" onchange="setPaceOn(this.checked)">Pace check</label>
+          <span id="pcIvBox" class="muted" style="display:none;align-items:center;gap:6px;font-size:12.5px;">every <select id="pcIv" onchange="setPaceIv(this.value)" style="width:auto;"><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option></select> min</span>
+          <button type="button" id="pcTgBtn" class="quiet sm" style="display:none;" onclick="openPaceTargets()">Set my own targets</button></div>
         <div class="pf-rw" id="rdRow" style="display:none;"><label class="st-sw"><input type="checkbox" id="rdToggle" class="sw" onchange="setRoundsOn(this.checked)">Solve in rounds</label>
           <span id="rdBox" style="display:none;flex:1 1 100%;gap:8px;align-items:flex-end;flex-wrap:wrap;">
             <span style="flex:1 1 100%;display:flex;gap:8px;"><button type="button" class="modebtn" id="rdN2" style="flex:1;" onclick="setRoundCount(2)">2 rounds</button><button type="button" class="modebtn" id="rdN3" style="flex:1;" onclick="setRoundCount(3)">3 rounds</button></span>
@@ -1376,6 +1442,7 @@ Ans. (b)
         <span style="display:inline-flex;align-items:center;gap:6px;"><button type="button" class="qmenu" id="qMenuBtn" onclick="toggleQPal()" aria-label="Question list" aria-expanded="false" title="Question list"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button><span id="qNav">Question 1 of 1</span></span>
         <button class="secondary" id="nextBtn" onclick="nextQ()">Next ›</button>
       </div>
+      <div id="paceBox" class="pace" style="display:none;"></div>
       <div id="qPal" class="qpal" style="display:none;"></div>
       <div id="qList"></div>
     </div>
@@ -6191,7 +6258,7 @@ function buildMeta(){
 const SESS_KEY='gc_session'; let _sessAt=0, _sessT=null;
 function sessSnapshot(){
   if(!session || session.done) return null;
-  return {v:1, ord:session.ord||{}, ids:session.questions.map(q=>q.id), answers:session.answers, cur:session.currentIdx, elapsed:Math.floor(((session.pausedAt||Date.now())-session.startTime)/1000), qt:(qBank(),session.qt), mode:session.mode, testMode:session.testMode, marking:session.marking||null, am:session.arch||{}, bmk:session.bm||{}, mk:session.mask||{}, cf:session.conf||{}, co:(session.cfOn===undefined?undefined:(session.cfOn?1:0)), lm:session.lim||0, ql:session.ql||0, tk:Object.keys(session.tsk||{}), rd:session.rd||null, rc:session.rc||0, ra:session.ra||[0], rw:session.rdWarn||{}, ro:session.rdOf||{}, src:session.src||null, rm:session.recallMiss||{}, pf:Object.keys(session.pendFlag||{}), lf:Object.keys(session.liveFlag||{}), savedAt:Date.now()};
+  return {v:1, ord:session.ord||{}, ids:session.questions.map(q=>q.id), answers:session.answers, cur:session.currentIdx, elapsed:Math.floor(((session.pausedAt||Date.now())-session.startTime)/1000), qt:(qBank(),session.qt), mode:session.mode, testMode:session.testMode, marking:session.marking||null, am:session.arch||{}, bmk:session.bm||{}, mk:session.mask||{}, cf:session.conf||{}, co:(session.cfOn===undefined?undefined:(session.cfOn?1:0)), lm:session.lim||0, ql:session.ql||0, tk:Object.keys(session.tsk||{}), rd:session.rd||null, pc:session.pc||null, pv:Object.keys(session.pv||{}), rc:session.rc||0, ra:session.ra||[0], rw:session.rdWarn||{}, ro:session.rdOf||{}, src:session.src||null, rm:session.recallMiss||{}, pf:Object.keys(session.pendFlag||{}), lf:Object.keys(session.liveFlag||{}), savedAt:Date.now()};
 }
 function saveSession(){
   clearTimeout(_sessT); _sessAt=Date.now();
@@ -6257,6 +6324,7 @@ function resumeSession0(s){
   session.recallMiss={}; Object.keys(s.rm||{}).forEach(i=>{ if(map[i]!==undefined) session.recallMiss[map[i]]=1; });
   session.conf={}; Object.keys(s.cf||{}).forEach(i=>{ if(map[i]!==undefined) session.conf[map[i]]=s.cf[i]; }); session.src=s.src||null;
   session.cfOn = (s.co===undefined) ? anOn('cm') : !!s.co; session.lim = s.lm||0; session.ql = s.ql||0; session.tsk = {}; (s.tk||[]).forEach(i=>{ const j=map[i]; session.tsk[j!==undefined?j:i]=1; });
+  session.pc=s.pc||null; session.pv={}; (s.pv||[]).forEach(i=>{ const j=map[i]; if(j!==undefined) session.pv[j]=1; });
   session.rd=s.rd||null; session.rdOf={}; Object.keys(s.ro||{}).forEach(i=>{ if(map[i]!==undefined) session.rdOf[map[i]]=s.ro[i]; }); if(session.rd){ const m=session.rd.m, el=s.elapsed||0;
     if(s.rc===undefined){ const c=Math.min(m.length-1, el<m[0] ? 0 : (el<m[0]+(m[1]||0) ? 1 : 2)); session.rc=c; session.ra=[0,m[0],m[0]+(m[1]||0)].slice(0,c+1); }   // a test saved before rounds were manual
     else { session.rc=s.rc; session.ra=s.ra||[0]; }
@@ -8288,6 +8356,7 @@ function renderRdRow(){
   { const l2=document.getElementById('rdL2'); if(l2) l2.style.display = testRd.n===3 ? '' : 'none'; }
   const tt=document.getElementById('rdTot'); if(tt) tt.textContent=rdTotal()+' min';
   const tl=document.getElementById('tlRow'); if(tl) tl.style.display = on ? 'none' : '';   // the rounds set the total time
+  try{ renderPcRow(); }catch(e){}
 }
 function setRoundCount(n){ testRd.n = (n===2) ? 2 : 3; renderRdRow(); }
 function setRoundsOn(v){ testRd.on=!!v; if(testRd.on) testTL.on=false; renderTlRow(); renderRdRow(); }
@@ -8430,6 +8499,7 @@ function beginSession(source, mode, _skipKeys){
   explOpen = {};
   session = {questions:source, answers:{}, startTime:Date.now(), mode, testMode, done:false, currentIdx:0, marking: getMarking(), qt:{}, qAt:Date.now(), ord:{}, conf:{}, src:(anOn('da')||anOn('cm'))?(testKindNow()==='series'?'series':'pyq'):null, cfOn:(anOn('cm') && testConfPref), lim:(((mode==='all'||mode==='flagged') && testTL.on && testTL.min>0) ? Math.round(testTL.min*60) : 0), ql:(((mode==='all'||mode==='flagged') && testQL.on && testQL.sec>=5) ? Math.round(testQL.sec) : 0), qv:Date.now()};
   if(testMode==='exam' && testRd.on && rdTotal()>0 && (mode==='all'||mode==='flagged')){ session.rd={m:testRd.m.slice(0,testRd.n).map(x=>Math.max(0,Math.round(x*60)))}; session.rdOf={}; session.lim=0; session.rc=0; session.ra=[0]; session.rdWarn={}; session.rdShown=0; }   // rounds: only a guide, the student moves on and finishes
+  session.pc = (testMode==='exam' && paceOn()) ? {iv:paceIv(), cp:{}, tg:paceManual(paceIv())} : null; session.pv={};
   session.mask = (testMode==='practice') ? buildMasks(source, mode) : {};
   document.getElementById('testIdle').style.display='none';
   document.getElementById('testResults').style.display='none';
@@ -8661,7 +8731,142 @@ function updateExplFab(){
   b.classList.toggle('on', open); b.classList.toggle('none', !(q && q.explanation));
   b.setAttribute('aria-label', (open?'Hide':'Show')+' explanation (E)');
 }
+/* ---- Pace check (Exam only): a bar and a watch on the exam clock, 9:30 to 11:30 ----
+   Targets are even across the paper (Q = round(minutes / 120 * number of questions)) and checked every settings.pace.iv minutes (default 15).
+   "Done" = answered + skipped (moved past). session.pc = {iv, cp:{minute:{g:target, d:done}}}; session.pv = questions visited.
+   The watch sits in the side space on wide screens (iPad landscape) and inline on phones, where a button hides it (tm_pace_watch). */
+const PACE_START=570, PACE_T=120, PACE_IVS=[10,15,20,30];
+function paceOn(){ return !!(settings.pace && settings.pace.on===true); }
+function paceIv(){ const v=settings.pace && settings.pace.iv; return PACE_IVS.indexOf(v)>=0 ? v : 15; }
+function setPaceOn(v){ settings.pace=Object.assign({}, settings.pace||{}, {on:!!v, iv:paceIv()}); prefPersist(); renderPcRow(); }
+function setPaceIv(v){ v=+v; settings.pace=Object.assign({}, settings.pace||{}, {on:paceOn(), iv:PACE_IVS.indexOf(v)>=0 ? v : 15}); prefPersist(); renderPcRow(); }
+function renderPcRow(){
+  const r=document.getElementById('pcRow'); if(!r) return;
+  r.style.display = (testMode==='exam') ? 'flex' : 'none';
+  const t=document.getElementById('pcToggle'); if(t) t.checked=paceOn();
+  const b=document.getElementById('pcIvBox'); if(b) b.style.display=paceOn()?'flex':'none';
+  const s=document.getElementById('pcIv'); if(s) s.value=String(paceIv());
+  const tb=document.getElementById('pcTgBtn'); if(tb){ tb.style.display=paceOn()?'inline-flex':'none'; tb.textContent=paceManual(paceIv()) ? 'My targets (edit)' : 'Set my own targets'; }
+}
+function paceManual(iv){ const m=settings.pace && settings.pace.tg && settings.pace.tg[iv]; return (m && Object.keys(m).length) ? JSON.parse(JSON.stringify(m)) : null; }
+function openPaceTargets(){
+  const iv=paceIv(), m=paceManual(iv)||{}; let h='';
+  for(let t=iv;t<=PACE_T;t+=iv) h+='<div class="pt-r"><span>By '+paceClk(t)+'</span><span>Q <input type="number" inputmode="numeric" class="num-input pt-in" min="0" max="999" data-t="'+t+'" value="'+(m[t]!==undefined?m[t]:'')+'" placeholder="auto '+Math.round(t/PACE_T*100)+'"></span></div>';
+  document.getElementById('ptList').innerHTML=h;
+  document.getElementById('paceTgOverlay').classList.add('open');
+}
+function closePaceTargets(){ document.getElementById('paceTgOverlay').classList.remove('open'); }
+function savePaceTargets(reset){
+  const iv=paceIv(), m={};
+  if(!reset) document.querySelectorAll('#ptList .pt-in').forEach(i=>{ const v=parseInt(i.value,10); if(!isNaN(v) && v>=0) m[i.dataset.t]=Math.min(999,v); });
+  const tg=Object.assign({}, (settings.pace&&settings.pace.tg)||{}); if(Object.keys(m).length) tg[iv]=m; else delete tg[iv];
+  settings.pace=Object.assign({}, settings.pace||{}, {on:paceOn(), iv:iv, tg:tg}); prefPersist(); closePaceTargets(); renderPcRow();
+}
+function paceClk(t){ const tot=PACE_START+t; return (Math.floor(tot/60)%12||12)+':'+String(tot%60).padStart(2,'0'); }
+function paceTarget(t,N){
+  const auto=Math.min(N, Math.round(t/PACE_T*N)), m=session && session.pc && session.pc.tg;
+  if(!m) return auto;
+  let v=(m[t]!==undefined) ? Math.min(N,m[t]) : auto;
+  Object.keys(m).forEach(k=>{ if(+k<t) v=Math.max(v, Math.min(N,m[k])); });   // a target never goes down as time goes on
+  return v;
+}
+function paceDone(){ const a=session.answers, v=session.pv||{}, c=session.currentIdx; let n=0; for(let i=0;i<session.questions.length;i++){ if(a[i]!==undefined || (v[i] && i!==c)) n++; } return n; }
+function paceState(){
+  const s=session, iv=s.pc.iv, N=s.questions.length, el=Math.min(sElapsed()/60, PACE_T+1), cps=[];
+  for(let t=iv;t<=PACE_T;t+=iv) cps.push(t);
+  const last=Math.floor(Math.min(el,PACE_T)/iv)*iv, next=cps.find(t=>t>el);
+  return {N, iv, el, cps, last, next, done:paceDone()};
+}
+function paceLevel(df){ return df>=0 ? 'var(--green)' : (df>=-3 ? 'var(--warn)' : 'var(--red)'); }
+function paceTick(){
+  if(!session || session.done || !session.pc){ const b=document.getElementById('paceBox'); if(b) b.style.display='none'; return; }
+  const st=paceState();
+  if(st.last>0 && !session.pc.cp[st.last]){ session.pc.cp[st.last]={g:paceTarget(st.last,st.N), d:st.done}; try{ saveSessionSoon(); }catch(e){} }
+  paceRender();
+}
+function paceWatchOn(){ try{ return localStorage.getItem('tm_pace_watch')!=='0'; }catch(e){ return true; } }
+function paceToggleWatch(){ try{ localStorage.setItem('tm_pace_watch', paceWatchOn()?'0':'1'); }catch(e){} paceRender(true); }
+function paceSide(){
+  const c=document.querySelector('.container'); if(!c) return null;
+  const r=c.getBoundingClientRect(), space=(window.innerWidth-r.width)/2;
+  return space>=190 ? {left:Math.round(r.right+12), w:Math.min(230,Math.round(space-24))} : null;
+}
+function paceWatchSvg(st, ccp){
+  const pt=(a,r)=>[110+r*Math.sin(a*Math.PI/180), 110-r*Math.cos(a*Math.PI/180)], f=n=>n.toFixed(1);
+  let s='<svg viewBox="0 0 220 220" role="img" aria-label="Watch showing '+paceClk(Math.min(st.el,PACE_T))+'"><defs><radialGradient id="pwD" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#2a4fb0"/><stop offset="1" stop-color="#13286b"/></radialGradient><linearGradient id="pwC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef0f4"/><stop offset="1" stop-color="#aab1bc"/></linearGradient></defs>';
+  s+='<circle cx="110" cy="110" r="108" fill="url(#pwC)"/><circle cx="110" cy="110" r="92" fill="url(#pwD)"/>';
+  for(let i=0;i<60;i++){ if(i%5===0) continue; const a=pt(i*6,86), b=pt(i*6,90); s+='<line x1="'+f(a[0])+'" y1="'+f(a[1])+'" x2="'+f(b[0])+'" y2="'+f(b[1])+'" stroke="#c9d3ee" stroke-width="1" opacity=".7"/>'; }
+  for(let i=0;i<12;i++){ const a=pt(i*30,70), b=pt(i*30,88); s+='<line x1="'+f(a[0])+'" y1="'+f(a[1])+'" x2="'+f(b[0])+'" y2="'+f(b[1])+'" stroke="#e4e8ef" stroke-width="'+(i%3===0?5:3.5)+'"/>'; }
+  const start=st.last>0 ? st.last : st.iv;
+  st.cps.filter(t=>t>=start && t<start+60).forEach(t=>{
+    const ang=((PACE_START+t)%60)*6, isNext=t===st.next, passed=t<=st.el, rec=session.pc.cp[t];
+    const dp=pt(ang,100), lb=pt(ang,58);
+    if(passed) s+='<circle cx="'+f(dp[0])+'" cy="'+f(dp[1])+'" r="4.5" fill="'+(rec?paceLevel(rec.d-rec.g):'#7b8494')+'"/>';
+    else if(isNext) s+='<circle cx="'+f(dp[0])+'" cy="'+f(dp[1])+'" r="7" fill="#ffd84d" stroke="#13286b" stroke-width="1.5"/>';
+    else s+='<circle cx="'+f(dp[0])+'" cy="'+f(dp[1])+'" r="3.5" fill="none" stroke="#6b7487" stroke-width="1.6"/>';
+    s+='<text x="'+f(lb[0])+'" y="'+f(lb[1]+4)+'" text-anchor="middle" font-size="15" font-weight="700" fill="'+(isNext?'#ffd84d':'#ffffff')+'" opacity="'+(isNext?1:.85)+'">Q'+paceTarget(t,st.N)+'</text>';
+  });
+  const tot=PACE_START+Math.min(st.el,PACE_T), ha=((tot/60)%12)*30, ma=(tot%60)*6;
+  const h1=pt(ha,50), h0=pt(ha+180,12), m1=pt(ma,76), m0=pt(ma+180,16);
+  s+='<line x1="'+f(h0[0])+'" y1="'+f(h0[1])+'" x2="'+f(h1[0])+'" y2="'+f(h1[1])+'" stroke="#0d1840" stroke-width="8" stroke-linecap="round"/><line x1="'+f(h0[0])+'" y1="'+f(h0[1])+'" x2="'+f(h1[0])+'" y2="'+f(h1[1])+'" stroke="#e9ecf2" stroke-width="5" stroke-linecap="round"/>';
+  s+='<line x1="'+f(m0[0])+'" y1="'+f(m0[1])+'" x2="'+f(m1[0])+'" y2="'+f(m1[1])+'" stroke="#0d1840" stroke-width="6" stroke-linecap="round"/><line x1="'+f(m0[0])+'" y1="'+f(m0[1])+'" x2="'+f(m1[0])+'" y2="'+f(m1[1])+'" stroke="#e9ecf2" stroke-width="3.2" stroke-linecap="round"/>';
+  s+='<circle cx="110" cy="110" r="6" fill="#e9ecf2" stroke="#0d1840" stroke-width="1.5"/></svg>';
+  return s;
+}
+function paceRender(force){
+  const box=document.getElementById('paceBox'); if(!box) return;
+  if(!session || session.done || !session.pc){ box.style.display='none'; return; }
+  const st=paceState(), sd=paceSide(), watch=paceWatchOn();
+  const key=[Math.floor(st.el), st.done, st.iv, sd?(sd.left+'_'+sd.w):'i', watch?1:0, st.N].join('|');
+  if(!force && box.dataset.k===key) return;
+  box.dataset.k=key;
+  let col='var(--muted)', l1, l2='', l3='';
+  if(st.el>=PACE_T){ l1='Exam time is over'; l2='You did '+st.done+' of '+st.N; col='var(--text)'; }
+  else if(st.last===0){ l1='First check at '+paceClk(st.iv); l2='Be at Q'+paceTarget(st.iv,st.N)+' by then'; col='var(--text)'; }
+  else { const g=paceTarget(st.last,st.N), df=st.done-g; col=paceLevel(df); l1=paceClk(st.last)+' check: '+(df>0?df+' ahead':(df===0?'on pace':(-df)+' behind')); l2='Should be at Q'+g+' \u00b7 you are at Q'+st.done; }
+  if(st.next && st.el<PACE_T) l3='By '+paceClk(st.next)+' be at Q'+paceTarget(st.next,st.N);
+  const every=sd ? Math.max(1,Math.ceil(st.cps.length/4)) : (st.cps.length>8 ? 2 : 1), fillc=(st.last>0 && st.el<PACE_T) ? paceLevel(st.done-paceTarget(st.last,st.N)) : 'var(--brand)';
+  let tl='<div class="pace-trk"></div><div class="pace-fill" style="width:'+Math.min(100,st.el/PACE_T*100)+'%;background:var(--border);"></div>';
+  st.cps.forEach((t,i)=>{ const on=t===st.last, x=t/PACE_T*100;
+    tl+='<div class="pace-tick'+(on?' on':'')+'" style="left:calc('+x+'% - 1px);"></div>';
+    if(i%every===0 || on) tl+='<div class="pace-tq'+(on?' on':'')+'" style="left:'+x+'%;">Q'+paceTarget(t,st.N)+'</div><div class="pace-tt'+(on?' on':'')+'" style="left:'+x+'%;">'+paceClk(t)+'</div>'; });
+  tl+='<div class="pace-now" style="left:calc('+Math.min(100,st.el/PACE_T*100)+'% - 5px);"></div>';
+  let ql='<div class="pace-trk q"></div><div class="pace-fill q" style="width:'+(st.N?st.done/st.N*100:0)+'%;background:'+fillc+';"></div>';
+  if(st.last>0) ql+='<div class="pace-tick q on" style="left:calc('+(st.N?paceTarget(st.last,st.N)/st.N*100:0)+'% - 1px);"></div>';
+  box.innerHTML='<div class="pace-hd"><span>'+(sd?'Pace check':'Pace check \u00b7 9:30 to 11:30')+'</span><button type="button" class="quiet sm" onclick="paceToggleWatch()">'+(watch?'Hide clock':'Show clock')+'</button></div>'
+    +'<div class="pace-top">'+(watch?'<div class="pace-w">'+paceWatchSvg(st)+'</div>':'')+'<div class="pace-tx"><div class="pace-s" style="color:'+col+'">'+l1+'</div><div class="pace-d">'+l2+'</div>'+(l3?'<div class="pace-n">'+l3+'</div>':'')+'</div></div>'
+    +'<div class="pace-lh"><span>Time</span><span>9:30 to 11:30</span></div><div class="pace-lane t">'+tl+'</div>'
+    +'<div class="pace-lh"><span>Questions done</span><span>0 to '+st.N+'</span></div><div class="pace-lane q">'+ql+'</div>';
+  box.classList.toggle('side', !!sd);
+  if(sd){ box.style.left=sd.left+'px'; box.style.width=sd.w+'px'; } else { box.style.left=''; box.style.width=''; }
+  box.style.display='block';
+}
+window.addEventListener('resize', ()=>{ try{ paceRender(true); }catch(e){} });
+function paceResultHtml(){
+  const pc=session && session.pc; if(!pc) return '';
+  const ks=Object.keys(pc.cp||{}).map(Number).sort((a,b)=>a-b); if(!ks.length) return '';
+  let h='<div class="pace-res"><div class="pace-rh">Pace at each check</div>';
+  ks.forEach(t=>{ const r=pc.cp[t], df=r.d-r.g; h+='<div class="pace-rr"><span class="pr-t">'+paceClk(t)+'</span><span class="pr-q">Should be Q'+r.g+' \u00b7 you were at Q'+r.d+'</span><span class="pr-d" style="color:'+paceLevel(df)+'">'+(df>0?'+'+df:(df===0?'on pace':df))+'</span></div>'; });
+  return h+'</div>';
+}
+/* ---- Account button: sign in / sign out is always one tap away ---- */
+function acctMode(){ try{ if(typeof firebase==='undefined' || storageMode!=='cloud' || !firebase.auth().currentUser) return 'local'; }catch(e){ return 'local'; } return syncAccount ? 'in' : 'out'; }
+function renderAcctBtn(){ const d=document.getElementById('acctDot'), b=document.getElementById('acctBtn'); if(!d||!b) return; const m=acctMode(); d.className='acct-dot '+m; b.setAttribute('aria-label', m==='in' ? 'Account, signed in' : 'Account, not signed in'); }
+function closeAcct(){ const p=document.getElementById('acctPop'); if(p) p.style.display='none'; }
+function openAcct(){
+  const p=document.getElementById('acctPop'), b=document.getElementById('acctBtn'); if(!p||!b) return;
+  if(p.style.display==='block'){ closeAcct(); return; }
+  const m=acctMode(); let h='<button type="button" class="quiet sm acct-x" onclick="closeAcct()" aria-label="Close">\u2715</button>';
+  if(m==='in') h+='<div class="acct-h">Signed in</div><div class="acct-e">'+escH(syncEmail())+'</div><div class="acct-b"><button class="secondary" onclick="closeAcct();refreshFromCloud(true)">Refresh</button><button class="secondary" onclick="closeAcct();googleSyncSignOut()">Sign out</button></div>';
+  else if(m==='out') h+='<div class="acct-h">Not signed in</div><div class="acct-e">Sign in to open your questions on other devices.</div><div class="acct-b"><button class="primary" onclick="closeAcct();googleSyncSignIn()">Sign in with Google</button></div>';
+  else h+='<div class="acct-h">Not signed in</div><div class="acct-e">Sign-in works with the cloud database. Open Backup &amp; storage to check it.</div><div class="acct-b"><button class="secondary" onclick="closeAcct();openStorage()">Backup &amp; storage</button></div>';
+  p.innerHTML=h; const r=b.getBoundingClientRect(); p.style.top=Math.round(r.bottom+8)+'px'; p.style.right=Math.max(8,Math.round(window.innerWidth-r.right))+'px'; p.style.display='block';
+}
+document.addEventListener('click', e=>{ const p=document.getElementById('acctPop'); if(p && p.style.display==='block' && !p.contains(e.target) && !(e.target.closest && e.target.closest('#acctBtn'))) closeAcct(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeAcct(); });
+setInterval(()=>{ try{ renderAcctBtn(); }catch(e){} }, 2500);
 function renderRunning(){
+  if(session && session.pc){ (session.pv=session.pv||{})[session.currentIdx]=1; try{ paceRender(true); }catch(e){} }
   const el = document.getElementById('qList');
   el.innerHTML = '';
   const idx = session.currentIdx;
@@ -8822,6 +9027,7 @@ function nextQ(){ if(session && session.currentIdx < session.questions.length-1)
 function prevQ(){ if(session && session.currentIdx > 0){ qBank(); session.currentIdx--; qResume(); renderRunning(); focusQuestion(); saveSessionSoon(); } }
 function updateFooter(){
   if(!session) return;
+  try{ paceTick(); }catch(e){}
   const answered = Object.keys(session.answers).length;
   const total = session.questions.length;
   const elapsed = Math.floor(((session.pausedAt||Date.now())-session.startTime)/1000);
@@ -9164,7 +9370,7 @@ function renderResults(total,correct,incorrect,unattempted,accuracy,timeSec,wron
       <div class="stat flat"><div class="num">${total}</div><div class="lbl">Total</div></div>
       ${(session && session.ql>0) ? `<div class="stat flat wide"><div class="num" style="color:${session.tkN?'var(--red)':'var(--green)'}">${session.tkN}</div><div class="lbl">Skipped by timer (${session.ql}s per question)</div></div>` : ''}
     </div>
-    ${plResultHtml()}${rdResultHtml()}
+    ${plResultHtml()}${rdResultHtml()}${paceResultHtml()}
     <div class="actions">
       ${wrongIds.length ? `<button class="primary" onclick='startRetest(${JSON.stringify(wrongIds)})'>Retest incorrect (${wrongIds.length})</button>` : '<button class="primary" onclick="backToIdle()">New test</button>'}
       ${(()=>{ const an=(typeof anOn==='function' && anOn('da') && session && session.hEntry && session.hEntry.qr) ? '<button class="secondary" onclick="openAnalysis()">Detailed analysis</button>' : '', nt=wrongIds.length ? '<button class="secondary" onclick="backToIdle()">New test</button>' : ''; return (an||nt) ? '<div class="pair">'+an+nt+'</div>' : ''; })()}
