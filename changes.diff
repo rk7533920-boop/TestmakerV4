@@ -1,0 +1,172 @@
+--- /home/claude/app/TestmakerV4-main/index.html	2026-12-07 06:53:02.000000000 +0000
++++ new/index.html	2026-12-08 12:13:29.635315375 +0000
+@@ -1,5 +1,5 @@
+ <!DOCTYPE html>
+-<html lang="en" data-theme="light">
++<html lang="en" data-theme="light" data-look="new">
+ <head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+@@ -16,6 +16,7 @@
+ <meta name="mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-title" content="Test Maker">
+ <script>try{var _s=JSON.parse(localStorage.getItem("gc_settings")||"{}"),_t=_s&&_s.theme;if(!_t||_t==="auto")_t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",_t==="dark"?"dark":"light")}catch(e){}</script>
++<script>try{document.documentElement.setAttribute("data-look",localStorage.getItem("gc_look")==="classic"?"classic":"new")}catch(e){}</script>
+ 
+ <style>
+ :root{
+@@ -899,6 +900,77 @@
+ .acct-b{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));}
+ @media (max-width:430px){#streakW{display:none;}}
+ </style>
++<style id="lookNew">
++/* New look layer (build index-55). Every rule starts with html[data-look="new"], so Classic stays exactly as it was.
++   Colours change in light mode only; dark mode keeps its own colours and only gets the new shapes. */
++html[data-look="new"][data-theme="light"]{--bg:#fff;--border:#E3E5EC;--ink:#1B2470;--ink-bg:#E4E9FF;--muted:#5A6078;--text:#1B2033;--brand-bg:#E4E9FF;}
++
++/* Cards: outlined, with a thicker bottom edge */
++html[data-look="new"] .card{border-width:2px;border-bottom-width:5px;border-radius:18px;}
++
++/* Buttons (same three levels, new shape) */
++html[data-look="new"] button.primary:not(.fab),html[data-look="new"] button.secondary:not(.explfab),html[data-look="new"] button.warn-btn,html[data-look="new"] button.quiet,html[data-look="new"] .dl-btn{border-radius:14px;}
++html[data-look="new"] button.primary:not(.fab),html[data-look="new"] .dl-btn{border-bottom:4px solid rgba(0,0,0,.3);}
++html[data-look="new"] button.secondary:not(.explfab),html[data-look="new"] .dl-btn.alt{background:var(--card)!important;color:var(--ink)!important;border:2px solid var(--ink);border-bottom-width:4px;}
++html[data-look="new"] button.primary.sm,html[data-look="new"] button.secondary.sm,html[data-look="new"] .dl-btn.sm{border-bottom-width:3px;border-radius:12px;}
++html[data-look="new"] button.warn-btn{border-bottom:3px solid rgba(0,0,0,.18);}
++html[data-look="new"] .linkbtn,html[data-look="new"] .seeall{color:var(--ink);}
++html[data-look="new"] .chips button,html[data-look="new"] .seg button{border-radius:14px;}
++html[data-look="new"] .seg button.on,html[data-look="new"] .chips button.on{background:var(--ink);border-color:var(--ink);color:var(--ink-text);}
++
++/* Top bar */
++html[data-look="new"] header.topbar button.secondary{background:var(--ink-bg)!important;color:var(--ink)!important;border:none!important;border-radius:14px;min-height:44px;min-width:44px;}
++html[data-look="new"] .chip{border:2px solid var(--border);border-bottom-width:4px;border-radius:14px;font-weight:700;}
++
++/* Bottom tabs: only the icon gets the pill */
++@media (max-width:699px){
++  html[data-look="new"] nav.tabs{border-top:2px solid var(--border);}
++  html[data-look="new"] nav.tabs button{font-size:12px;}
++  html[data-look="new"] nav.tabs button.active{background:none;color:var(--ink);font-weight:700;}
++  html[data-look="new"] nav.tabs button .ic{width:44px;height:34px;border-radius:12px;align-items:center;justify-content:center;border:2px solid transparent;}
++  html[data-look="new"] nav.tabs button.active .ic{background:var(--ink-bg);border-color:#8FA6FF;}
++  html[data-look="new"][data-theme="dark"] nav.tabs button.active .ic{border-color:var(--hi);}
++}
++
++/* Home */
++html[data-look="new"][data-theme="light"] .goal-tile{background:#1B2470;}
++html[data-look="new"] .goal-tile{border-radius:22px;border-bottom:6px solid rgba(0,0,0,.35);}
++html[data-look="new"] .gt-bar{height:10px;border-radius:5px;}
++html[data-look="new"] .gt-bar i{border-radius:5px;}
++html[data-look="new"] .day-card .rg-fg{stroke:var(--ink);}
++html[data-look="new"] .day-card .rg-bg{stroke:var(--ink-bg);}
++html[data-look="new"] #dgBtn{background:var(--hi)!important;color:#14183B!important;border-bottom:4px solid #D9A800;}
++html[data-look="new"][data-theme="light"] .sr-card.rv-card{background:#FFF4E0;border-color:#FFC46B;}
++html[data-look="new"][data-theme="dark"] .sr-card.rv-card{background:var(--orange-bg);border-color:#8A5A1E;}
++html[data-look="new"] .sr-card{border-left-width:2px;border-left-color:var(--border);}
++html[data-look="new"] .sr-card #rvStart{background:var(--card)!important;color:var(--ink)!important;border:2px solid var(--ink);border-bottom-width:4px;}
++html[data-look="new"] .tile{background:var(--card)!important;border:2px solid var(--border);border-bottom-width:5px;color:var(--ink);}
++html[data-look="new"] .tile .ti{width:40px;height:40px;border-radius:12px;background:var(--ink-bg);color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none;}
++html[data-look="new"] .hm-name{font-size:28px;}
++html[data-look="new"] .resume{border-radius:18px;}
++
++/* Practice setup */
++html[data-look="new"] .smart-card{border-radius:20px;border-bottom:6px solid #D9A800;}
++html[data-look="new"] .modebtn{position:relative;border-width:2px;border-bottom-width:5px;border-radius:16px;}
++html[data-look="new"] .modebtn.active-mode{background:var(--ink-bg);border-color:var(--ink);color:var(--text);}
++html[data-look="new"] .modebtn.active-mode::after{content:"";position:absolute;top:8px;right:8px;width:16px;height:16px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-9'/%3E%3C/svg%3E") center/11px no-repeat;}
++html[data-look="new"][data-theme="dark"] .modebtn.active-mode::after{background-color:var(--hi);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314183B' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-9'/%3E%3C/svg%3E");}
++
++/* Test screen and results */
++html[data-look="new"][data-theme="light"]{--testbg:#fff;}
++html[data-look="new"] .opt{border-width:2px;border-bottom-width:4px;border-radius:14px;padding:12px 14px;background:var(--card);}
++html[data-look="new"] #nextBtn:not(:disabled){background:var(--hi)!important;color:#14183B!important;border-bottom:4px solid #D9A800;}
++html[data-look="new"] #footerBar:not(.on-last)>button.primary{background:var(--card)!important;color:var(--ink)!important;border:2px solid var(--ink);border-bottom-width:4px;}
++html[data-look="new"] .sticky-footer{border-top-width:2px;}
++html[data-look="new"] .stat{border-width:2px;border-bottom-width:4px;border-radius:14px;}
++html[data-look="new"] .res-stats ~ .actions>button.primary{background:var(--hi)!important;color:#14183B!important;border-bottom:4px solid #D9A800;}
++html[data-look="new"] .res-stats .stat:nth-child(2){background:var(--green-bg);border-color:var(--green);}
++html[data-look="new"] .res-stats .stat:nth-child(3){background:var(--red-bg);border-color:var(--red);}
++
++/* Home lists */
++html[data-look="new"] .wk-row{border-width:2px;border-bottom-width:4px;border-radius:16px;}
++
++</style>
+ 
+ </head>
+ <body data-tab="home">
+@@ -1165,6 +1237,8 @@
+     <div id="pfSub-appearance" style="display:none;">
+       <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>Appearance</h2></div>
+       <div class="seg"><button id="thm-light" onclick="setThemePref('light')">☀️ Light</button><button id="thm-auto" onclick="setThemePref('auto')">Auto</button><button id="thm-dark" onclick="setThemePref('dark')">🌙 Dark</button></div>
++      <div class="grp-h">Look</div>
++      <div class="seg"><button id="look-new" onclick="setLookPref('new')">New</button><button id="look-classic" onclick="setLookPref('classic')">Classic</button></div>
+     </div>
+     <div id="pfSub-pyq" style="display:none;">
+       <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>Previous year questions</h2></div>
+@@ -2029,9 +2103,12 @@
+   if(settings.theme==='dark' || settings.theme==='light') return settings.theme;
+   return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';   // Auto (the default): follow the device
+ }
++/* Look (build index-55): 'new' is the default, 'classic' is the old appearance. Chosen in Profile > Appearance, saved in settings.look. */
++function applyLook(){ let l=null; try{ if(settings && (settings.look==='classic'||settings.look==='new')) l=settings.look; }catch(e){} if(!l){ try{ l=(localStorage.getItem('gc_look')==='classic')?'classic':'new'; }catch(e){ l='new'; } } document.documentElement.setAttribute('data-look',l); try{ localStorage.setItem('gc_look',l); }catch(e){} }
+ function applyTheme(){
+   const eff = effectiveTheme();
+   document.documentElement.setAttribute('data-theme', eff);
++  applyLook();
+   const btn = document.getElementById('themeToggleBtn');
+   if(btn) btn.textContent = eff==='dark' ? '☀️' : '🌙';
+ }
+@@ -10656,7 +10733,7 @@
+   const nm=settings.name||'';
+   $h('pfName').value=nm; $h('pfAvatar').textContent=(nm.trim().charAt(0)||'S').toUpperCase();
+   $h('pfExam').value=settings.examName||'';
+-  renderThemeSeg(); renderSrSettings(); { const ch=$h('autoUnflagChk'); if(ch) ch.checked=autoUnflagOn(); }
++  renderThemeSeg(); renderLookSeg(); renderSrSettings(); { const ch=$h('autoUnflagChk'); if(ch) ch.checked=autoUnflagOn(); }
+   { const m={afwChk:afwOn(),anCm:anOn('cm'),anCr:anOn('cr'),anDa:anOn('da'),anSf:anOn('sf')}; Object.keys(m).forEach(id=>{ const e=$h(id); if(e) e.checked=m[id]; }); const c=$h('anCr'); if(c) c.disabled=!anOn('cm'); const f=$h('anSf'); if(f) f.disabled=!anOn('da'); }
+   { const t=(settings.theme==='dark'||settings.theme==='light')?settings.theme:'auto'; const e=$h('pfThemeSub'); if(e) e.textContent=t==='auto'?'Auto':(t==='dark'?'Dark':'Light'); const r=$h('pfRevSub'); if(r) r.textContent=smartOn()?'Smart revision':'Manual spaced repetition'; }
+   { const e=$h('pfPyqSub'); if(e){ const n=Object.keys(pyqManual()).length; e.textContent = n ? n+' number'+(n===1?'':'s')+' changed' : 'Past 10 years, '+PYQ_FROM+' to '+PYQ_TO; } }
+@@ -10812,6 +10889,11 @@
+   const cur=(settings.theme==='dark'||settings.theme==='light') ? settings.theme : 'auto';
+   ['light','auto','dark'].forEach(k=>{ const b=$h('thm-'+k); if(b) b.classList.toggle('on',k===cur); });
+ }
++function renderLookSeg(){
++  const cur=(settings.look==='classic')?'classic':'new';
++  ['new','classic'].forEach(k=>{ const b=$h('look-'+k); if(b) b.classList.toggle('on',k===cur); });
++}
++function setLookPref(k){ settings.look=(k==='classic')?'classic':'new'; persistSettings(); applyLook(); renderLookSeg(); }
+ function setThemePref(k){ settings.theme=k; persistSettings(); applyTheme(); renderThemeSeg(); try{ renderProfile(); }catch(e){} }
+ function deleteAllFromSettings(){ switchTab('bank'); bkSet('lib'); window.scrollTo(0,0); requestDelete('all'); }
+ 
+--- /home/claude/app/TestmakerV4-main/sw.js	2026-12-07 06:53:02.000000000 +0000
++++ new/sw.js	2026-12-08 12:13:29.636439776 +0000
+@@ -6,7 +6,7 @@
+    - The page itself is network-first, so users always get your latest version when online;
+      the cached copy is used only when offline or the network fails.
+    Bump CACHE only if you change the precache list. */
+-const CACHE = 'testmaker-shell-v8';
++const CACHE = 'testmaker-shell-v9';
+ const SHELL = ['./', './index.html', './manifest.webmanifest',
+                './icon.png', './mapping.html', './mapping-data.js', './pyq-data.js'];
+ 
+--- /home/claude/app/TestmakerV4-main/CLAUDE.md	2026-12-07 06:53:02.000000000 +0000
++++ new/CLAUDE.md	2026-12-08 12:16:09.784952022 +0000
+@@ -18,6 +18,7 @@
+ - The owner has an Android/iPad/desktop mix; test on iPad Chrome behaviour when touching inputs and navigation.
+ - Pop-up messages always have a close (cross) button.
+ - Prefer free solutions (Firestore quota is limited; no paid notifications, no server for silent renewals, no TTL policies; the app cleans up its own expired data).
++- Never remove anything (feature, button, text, code) unless the owner says so. Restyling is not removing: everything that exists must still be there afterwards.
+ 
+ ## Architecture
+ - Hosted on GitHub; Firebase (Firestore) is shared by all students. Every user is linked.
+@@ -270,3 +271,12 @@
+ 
+ ## My own pace targets (build index-54)
+ Optional override of the automatic pace targets. In More options (Exam, Pace check on) the quiet button "Set my own targets" opens the sheet `#paceTgOverlay`: one number per checkpoint ("By 9:45 -> Q __"). Blank = automatic (the placeholder shows the even pace for 100 questions). Saved per checkpoint gap in `settings.pace.tg[iv]` (syncs with settings); copied into `session.pc.tg` when the test starts, so it survives resume. `paceTarget()` uses a typed number first (capped at the test's question count) and never lets a target go down as time goes on. "Use automatic" clears the saved targets for that gap. `sw.js` cache is now `testmaker-shell-v8`.
++
++## New look and the Look switch (build index-55)
++Asked for by the owner: the app looked too much like AI made, so redesign it, but improve what exists instead of changing it completely. The new look is the default; a student can go back to the old appearance from the profile.
++- **Switch:** `settings.look` is `'new'` (also when missing) or `'classic'`. `applyLook()` (called from `applyTheme`) sets `<html data-look>`. The choice is also kept in `localStorage gc_look`, read by a tiny script at the top of the head so the page never flashes the wrong look. Profile > Appearance > **Look** (New | Classic: `setLookPref`, `renderLookSeg`). It syncs like any other setting.
++- **One CSS layer:** `<style id="lookNew">` (after `btnSystem`). Every rule starts with `html[data-look="new"]`, so Classic is the app exactly as it was (checked pixel by pixel on Home, Practice, Progress, Planner and Profile, light and dark). To change the new look, edit only inside `#lookNew`.
++- **Nothing removed or hidden:** no HTML or JS was deleted and no `display:none` was added. Home still has the title, streak, backup and account buttons, exam chip, big goal, today's goal, plan, revision, weak topics and the four tiles.
++- **What it changes:** outlined cards with a thicker bottom edge; buttons with radius 14 and a bottom edge (primary solid ink, secondary outlined in ink; same three levels as before); yellow marks the ONE main action (Practise more, Next, the results primary); bottom tabs put the pill on the icon only; tinted Revision card; white tiles with a tinted icon square; option cards with a tick on the selected one; chunky answer options; green/red result boxes. Light colours: page white, ink #1B2470, border #E3E5EC. Dark mode keeps its own colours and only gets the new shapes. Wide screens keep the classic tab layout.
++- **Not built yet** (shown in the mockups, needs new logic): the "On track" line in the big goal tile and the last-7-days strip on Home. Ask the owner before adding.
++- `sw.js` cache is now `testmaker-shell-v9`.

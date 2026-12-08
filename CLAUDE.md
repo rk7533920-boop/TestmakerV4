@@ -18,6 +18,7 @@ This file travels with the app. It records the owner's decisions and working pre
 - The owner has an Android/iPad/desktop mix; test on iPad Chrome behaviour when touching inputs and navigation.
 - Pop-up messages always have a close (cross) button.
 - Prefer free solutions (Firestore quota is limited; no paid notifications, no server for silent renewals, no TTL policies; the app cleans up its own expired data).
+- Never remove anything (feature, button, text, code) unless the owner says so. Restyling is not removing: everything that exists must still be there afterwards.
 
 ## Architecture
 - Hosted on GitHub; Firebase (Firestore) is shared by all students. Every user is linked.
@@ -270,3 +271,12 @@ Asked for by the owner: learn which question number to be at for each clock time
 
 ## My own pace targets (build index-54)
 Optional override of the automatic pace targets. In More options (Exam, Pace check on) the quiet button "Set my own targets" opens the sheet `#paceTgOverlay`: one number per checkpoint ("By 9:45 -> Q __"). Blank = automatic (the placeholder shows the even pace for 100 questions). Saved per checkpoint gap in `settings.pace.tg[iv]` (syncs with settings); copied into `session.pc.tg` when the test starts, so it survives resume. `paceTarget()` uses a typed number first (capped at the test's question count) and never lets a target go down as time goes on. "Use automatic" clears the saved targets for that gap. `sw.js` cache is now `testmaker-shell-v8`.
+
+## New look and the Look switch (build index-55)
+Asked for by the owner: the app looked too much like AI made, so redesign it, but improve what exists instead of changing it completely. The new look is the default; a student can go back to the old appearance from the profile.
+- **Switch:** `settings.look` is `'new'` (also when missing) or `'classic'`. `applyLook()` (called from `applyTheme`) sets `<html data-look>`. The choice is also kept in `localStorage gc_look`, read by a tiny script at the top of the head so the page never flashes the wrong look. Profile > Appearance > **Look** (New | Classic: `setLookPref`, `renderLookSeg`). It syncs like any other setting.
+- **One CSS layer:** `<style id="lookNew">` (after `btnSystem`). Every rule starts with `html[data-look="new"]`, so Classic is the app exactly as it was (checked pixel by pixel on Home, Practice, Progress, Planner and Profile, light and dark). To change the new look, edit only inside `#lookNew`.
+- **Nothing removed or hidden:** no HTML or JS was deleted and no `display:none` was added. Home still has the title, streak, backup and account buttons, exam chip, big goal, today's goal, plan, revision, weak topics and the four tiles.
+- **What it changes:** outlined cards with a thicker bottom edge; buttons with radius 14 and a bottom edge (primary solid ink, secondary outlined in ink; same three levels as before); yellow marks the ONE main action (Practise more, Next, the results primary); bottom tabs put the pill on the icon only; tinted Revision card; white tiles with a tinted icon square; option cards with a tick on the selected one; chunky answer options; green/red result boxes. Light colours: page white, ink #1B2470, border #E3E5EC. Dark mode keeps its own colours and only gets the new shapes. Wide screens keep the classic tab layout.
+- **Not built yet** (shown in the mockups, needs new logic): the "On track" line in the big goal tile and the last-7-days strip on Home. Ask the owner before adding.
+- `sw.js` cache is now `testmaker-shell-v9`.
