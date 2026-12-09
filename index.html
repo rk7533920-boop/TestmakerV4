@@ -168,7 +168,17 @@ button:disabled{opacity:0.4;}
 .archico{width:18px;height:18px;}
 /* Question navigator */
 .qmenu{display:inline-flex;align-items:center;justify-content:center;width:34px;height:30px;min-height:0;padding:0;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);}
-.qmenu[aria-expanded="true"]{background:var(--ink-bg);border-color:var(--ink);}
+.qmenu[aria-expanded="true"],.qmenu[aria-pressed="true"]{background:var(--ink-bg);border-color:var(--ink);}
+@keyframes swL{from{opacity:.2;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes swR{from{opacity:.2;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@media (max-width:430px){
+  #testRunning .navbar>span{gap:4px!important;min-width:0;}
+  #testRunning .navbar #qNav{font-size:11.5px;white-space:nowrap;}
+  #testRunning .navbar #prevBtn,#testRunning .navbar #nextBtn{padding-left:11px!important;padding-right:11px!important;min-width:80px;}
+  #testRunning .navbar .qmenu{width:30px;}
+}
+#qList .card.sw-l{animation:swL .18s ease-out;}
+#qList .card.sw-r{animation:swR .18s ease-out;}
 .qmenu svg{display:block;}
 .qpal{flex:0 0 auto;max-height:42vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:4px;padding-bottom:10px;}
 .qpal .qlegend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;color:var(--muted);margin:0 0 8px;}
@@ -730,12 +740,23 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 #hmExam.has{background:#0B7D63;border-color:#0B7D63;color:#fff;font-size:14.5px;font-weight:700;padding:8px 15px;}
 #hmExam.has b{font-size:19px;font-weight:800;margin:0 1px;}
 :root[data-theme="dark"] #hmExam.has{background:#3DD6A8;border-color:#3DD6A8;color:#06291F;}
-.rv-card .sr-tx button.sm{margin-top:8px;}
+.rv-card .sr-tx button.sm{margin-top:3px;}
 .rv-card .chips{justify-content:flex-start;margin:8px 0 4px;}
 .rv-card .num-input{width:140px;}
 .rv-clear{background:none;border:none;color:var(--muted);font-size:12px;text-decoration:underline;padding:4px 0;min-height:0;}
 #hmRev button:disabled{opacity:.5;}
-@media (max-width:520px){.rv-card{flex-wrap:wrap;align-items:flex-start;} .rv-card .sr-tx{flex:1 1 0;} .rv-card #rvStart{flex:1 1 100%;width:100%;}}
+/* Compact Revision tile: one row (icon, two status lines, Start review) on every screen size. */
+.rv-card{padding-top:12px;padding-bottom:12px;gap:12px;}
+.rv-card .sr-ic{font-size:22px;}
+.rv-card h3{font-size:15px;margin:0 0 1px;}
+.rv-card #rvText{font-size:13.5px;color:var(--text);}
+.rv-card #rvText b{font-weight:800;}
+.rv-card #rvSub{font-size:12px;margin:2px 0 0!important;}
+.rv-card #rvSub.warn{color:var(--warn);font-weight:600;}
+.rv-card #rvSub.tap{cursor:pointer;}
+.rv-card #rvSub.tap u{text-underline-offset:2px;margin-left:4px;white-space:nowrap;}
+.rv-card #rvBudBtn{padding:0;min-height:0;margin-top:3px;background:none;border:none;box-shadow:none;font-size:12px;}
+.rv-card #rvStart{flex:none;width:auto;min-width:0;padding:9px 12px;font-size:13px;}
 </style>
 <style id="uiFix">
 .bico{width:18px;height:18px;vertical-align:middle;flex:none;}
@@ -1173,7 +1194,7 @@ html[data-look="new"] .wk-row{border-width:2px;border-bottom-width:4px;border-ra
       <div class="card sr-card c-sr rv-card" id="hmRev">
         <div class="sr-ic" aria-hidden="true">🔁</div>
         <div class="sr-tx"><h3>Revision</h3><p id="rvText">0 questions pending for revision</p><p class="muted" id="rvSub" style="font-size:11.5px;margin:4px 0 0;"></p>
-          <button class="secondary sm" id="rvBudBtn" onclick="rvToggleBudget()">Set budget</button>
+          <button type="button" class="linkbtn" id="rvBudBtn" onclick="rvToggleBudget()">Set budget</button>
           <div id="rvBudBox" style="display:none;">
             <div class="chips rv-chips"><button data-v="100" onclick="rvSetBudget(100)">100</button><button data-v="200" onclick="rvSetBudget(200)">200</button><button id="rvBudCustom" onclick="rvBudgetCustom()">Custom</button></div>
             <div class="row" id="rvBudCustomRow" style="display:none;gap:8px;justify-content:flex-start;"><input id="rvBudInput" type="number" min="1" inputmode="numeric" class="num-input" placeholder="Questions a day"><button class="primary sm" onclick="rvSaveCustomBudget()">Save</button></div>
@@ -1438,8 +1459,8 @@ Ans. (b)
       </div>
       <div class="stp"><b>2</b>Choose mode</div>
       <div class="row" style="margin:8px 0;">
-        <button class="modebtn active-mode" id="modePractice" onclick="setTestMode('practice')">Practice<span class="mdesc">see answer instantly</span></button>
-        <button class="modebtn" id="modeExam" onclick="setTestMode('exam')">Exam<span class="mdesc">reveal at the end</span></button>
+        <button class="modebtn active-mode" id="modePractice" onclick="setTestMode('practice')">Practice</button>
+        <button class="modebtn" id="modeExam" onclick="setTestMode('exam')">Exam</button>
       </div>
       <details class="adv" id="tmOpts" ontoggle="updateSimNote(); if(this.open) setupPanelsClose('opts'); else if(examPickerOpen) toggleExamPicker();"><summary>More options</summary>
       <div class="grp-h">Which questions</div>
@@ -1513,7 +1534,7 @@ Ans. (b)
     <div id="testRunning" style="display:none;">
       <div class="navbar">
         <button class="secondary" id="prevBtn" onclick="prevQ()">‹ Prev</button>
-        <span style="display:inline-flex;align-items:center;gap:6px;"><button type="button" class="qmenu" id="qMenuBtn" onclick="toggleQPal()" aria-label="Question list" aria-expanded="false" title="Question list"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button><span id="qNav">Question 1 of 1</span></span>
+        <span style="display:inline-flex;align-items:center;gap:6px;"><button type="button" class="qmenu" id="qMenuBtn" onclick="toggleQPal()" aria-label="Question list" aria-expanded="false" title="Question list"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button><button type="button" class="qmenu" id="paceBtn" onclick="paceToggleWatch()" aria-label="Clock" aria-pressed="true" title="Clock" style="display:none;"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><span id="qNav">Question 1 of 1</span></span>
         <button class="secondary" id="nextBtn" onclick="nextQ()">Next ›</button>
       </div>
       <div id="paceBox" class="pace" style="display:none;"></div>
@@ -2241,6 +2262,7 @@ function notSimApply(){
 }
 /* Copies the synced settings into the places the rest of the app reads them from. Safe to call any time. */
 function syncPrefsFromSettings(){
+  try{ histApplyDel(); }catch(e){}
   _prefApply=true;
   try{
     const m=settings.marking;
@@ -2915,6 +2937,7 @@ function mergeRestoredSettings(bs, exportedAt){
     if(k==='lastBackupAt'){ const a=Date.parse(lv||'')||0, b=Date.parse(bv||'')||0; if(a||b) out[k]=(a>=b)?lv:bv; return; }
     if(k==='dayLog'){ try{ out[k]=dlMerge(lv,bv); }catch(e){ out[k]=(lv!==undefined)?lv:bv; } return; }
     if(k==='notSim'){ out[k]=[...new Set([...(Array.isArray(lv)?lv:[]),...(Array.isArray(bv)?bv:[])])]; return; }
+    if(k==='histDel'){ out[k]={...((bv&&typeof bv==='object')?bv:{}),...((lv&&typeof lv==='object')?lv:{})}; return; }
     if(k==='tpos'){ const m={...(bv||{})}; Object.entries(lv||{}).forEach(([kk,v])=>{ const o=m[kk]; if(!o || !v || o.b!==v.b || v.p<o.p) m[kk]=v; }); out[k]=m; return; }
     if(bv===undefined){ out[k]=lv; return; }
     if(lv===undefined){ out[k]=bv; return; }
@@ -2953,6 +2976,7 @@ async function settingsPull(){
     let lj; try{ lj=JSON.stringify(settings[k]); }catch(e){ lj=undefined; }
     if(lj===bj || lj===cj){ if(lj!==cj){ settings[k]=c[k]; took=true; } _setBase[k]=cj; }
     else if(k==='notSim'){ settings.notSim=[...new Set([...(Array.isArray(c.notSim)?c.notSim:[]),...(Array.isArray(settings.notSim)?settings.notSim:[])])]; _setBase.notSim=cj; kept=true; }
+    else if(k==='histDel'){ settings.histDel={...(c.histDel||{}),...(settings.histDel||{})}; _setBase.histDel=cj; kept=true; }
     else if(k==='tpos'){ const m={...(c.tpos||{})}; Object.entries(settings.tpos||{}).forEach(([kk,v])=>{ const o=m[kk]; if(!o || !v || o.b!==v.b || v.p<o.p) m[kk]=v; }); settings.tpos=m; _setBase.tpos=cj; kept=true; }
     else { _setBase[k]=cj; kept=true; }
   });
@@ -3152,7 +3176,7 @@ async function loadDelta(){
       Object.entries(x.m||{}).forEach(([id,p])=>{ if(pendP(id)) return; const q=byId.get(id); if(q){ applyProg(q, mergeProg(p, progOf(q))); _ccPut.set(id,q); } }); }); }
   const have = new Set(history.map(h=>h.date));
   const hDocs = hs.docs.concat(hu ? hu.docs : []); let hNew = 0;
-  hDocs.forEach(d=>{ const h=d.data(); if(h && h.u && h.u.seconds>_lastHU) _lastHU=h.u.seconds; if(h) delete h.u; if(!h) return; if(String(h.date||'')>_lastHist) _lastHist=String(h.date); if(!have.has(h.date)){ history.push(h); have.add(h.date); _ccHist.set(HK(h),h); hNew++; } });
+  hDocs.forEach(d=>{ const h=d.data(); if(h && h.u && h.u.seconds>_lastHU) _lastHU=h.u.seconds; if(h) delete h.u; if(!h) return; if(String(h.date||'')>_lastHist) _lastHist=String(h.date); if(!have.has(h.date) && !histIsDeleted(h)){ history.push(h); have.add(h.date); _ccHist.set(HK(h),h); hNew++; } });
   if(qs.docs.length||hNew||(ps&&ps.docs.length)) cacheSoon();
 }
 async function loadFromDb(){
@@ -3453,6 +3477,7 @@ async function handlePdfUpload2(ev){
    cross the gutter (full-width headings) split the page into bands that are read one after the other; header/footer strips stay
    where they were. The order INSIDE a column is never changed, so line building is exactly as before. A page that is not clearly
    two-column is returned untouched. */
+const PDF_QSTART=/^(?:(?:Q(?:uestion)?\.?\s*)?\d{1,3}\s*[.)]\s*\S|\(?[a-eA-E]\)\s*\S)/;   // a line that starts like a question ("13. Which") or an option ("(d) None"): never a header or footer
 function pdfOrderColumns(items, v){
   const x0=v[0], y0=v[1], W=v[2]-v[0], H=v[3]-v[1];
   const info=[];
@@ -3484,12 +3509,18 @@ function pdfOrderColumns(items, v){
   const spanY=[]; body.forEach(o=>{ if(o.x<gut-1 && o.x1>gut+1) spanY.push(o.y); });
   spanY.sort((a,b)=>b-a);
   const rowsY=[]; spanY.forEach(y=>{ if(!rowsY.length || rowsY[rowsY.length-1]-y>2.5) rowsY.push(y); });
+  const stripBody=new Set();   /* (build index-56) A question or option line that sits inside the top or bottom 8% strip is body text, not a header/footer: the last option "(d) ..." of a column often ends there. Left and right column used to be glued into ONE line ("(d) 1, 2 and 3 (d) None") and kept after the whole page. Each side of the gutter is read on its own, and a row that starts like a question or an option keeps its place in its column. */
+  { const rs={}; info.forEach(o=>{ if(!o.txt || o.rot || !(o.y>top || o.y<bot)) return; const k=(((o.x+o.x1)/2<gut)?0:1)+'|'+Math.round(o.y/3); (rs[k]=rs[k]||[]).push(o); });
+    Object.keys(rs).forEach(k=>{ const a=rs[k].sort((p,q)=>p.x-q.x); if(PDF_QSTART.test(a.map(o=>o.it.str).join(' ').trim())) a.forEach(o=>stripBody.add(o)); }); }
+  const hang=new Set();   /* (build index-56) A question number or option letter that hangs out into the gap between the columns (\"99.\" printed left of its text) belongs to the column of the text that follows it on the same line. Without this the number of the first question of a right column fell on the left side and ended up at the end of the page, so the question lost its number. */
+  info.forEach(o=>{ if(!o.txt || o.rot || (o.x+o.x1)/2>=gut || !/^\s*(?:Q\.?\s*)?\(?(?:\d{1,3}|[a-eA-E])[.)]?\s*$/.test(o.it.str)) return;
+    if(info.some(p=>p!==o && p.txt && !p.rot && Math.abs(p.y-o.y)<2.5 && p.x>=o.x1-2 && p.x-o.x1<=30 && (p.x+p.x1)/2>=gut)) hang.add(o); });
   const keyOf=o=>{
-    if(o.y>top) return [-1,0];                                // header strip stays first
-    if(o.y<bot) return [1e6,0];                               // footer strip stays last
+    if(o.y>top && !stripBody.has(o)) return [-1,0];           // header strip stays first
+    if(o.y<bot && !stripBody.has(o)) return [1e6,0];          // footer strip stays last
     const above=rowsY.filter(y=>y>o.y+1.5).length;
     if(o.txt && !o.rot && o.x<gut-1 && o.x1>gut+1) return [above,2];   // full-width line: after the columns of its band
-    return [above, (o.x+o.x1)/2<gut ? 0 : 1];
+    return [above, ((o.x+o.x1)/2<gut && !hang.has(o)) ? 0 : 1];
   };
   info.forEach(o=>{ o.key=keyOf(o); });
   return info.slice().sort((a,b)=>a.key[0]-b.key[0] || a.key[1]-b.key[1] || a.k-b.k).map(o=>o.it);
@@ -3583,7 +3614,7 @@ async function pdfBuildPages(pdf, startP, endP, setStatus){
       } else { cur={t:it.str, y, x, sz:{}, rot:false, cells:[], brk:false}; lines.push(cur); if(it.str.trim()){ note(it); cur.cells.push({x:x, e:x+(it.width||0), t:it.str.trim()}); } }
       lastY=y; lastEnd=x+(it.width||0);
     });
-    lines.forEach(l=>{ l.edge = l.y > v[1]+H*0.92 || l.y < v[1]+H*0.08; let best=0, bc=-1; for(const k in l.sz) if(l.sz[k]>bc){ bc=l.sz[k]; best=+k; } l.size=best; });
+    lines.forEach(l=>{ l.edge = (l.y > v[1]+H*0.92 || l.y < v[1]+H*0.08) && !PDF_QSTART.test(l.t.trim()); let best=0, bc=-1; for(const k in l.sz) if(l.sz[k]>bc){ bc=l.sz[k]; best=+k; } l.size=best; });
     pdfMarkTables(lines);
     pages.push(lines);
   }
@@ -3661,6 +3692,19 @@ function profileOrder(text){
   const first=hint && PARSE_STRATEGIES.find(x=>x[0]===hint);
   return first ? [first].concat(PARSE_STRATEGIES.filter(x=>x!==first)) : PARSE_STRATEGIES;
 }
+/* (build index-56) Bilingual test booklets (Next IAS) alternate a Hindi page and an English page, and the Hindi pages are set in an old font (Walkman Chanakya, Kruti Dev), so their text layer is Latin-looking gibberish (\"dsjy xqtjkr\"). Single words of it cannot be told apart line by line, and the stray \"(a) dsjy (b) xqtjkr\" lines took the place of the real options of the English question printed just before the Hindi page. A page whose text has almost no English function words AND where many lines are recognised as old-font Hindi is dropped as a whole. English pages (function words are 25% or more of their words) and mixed pages are never touched. */
+function pdfDropLegacyPages(pages){
+  if(PARSE_LANG!=='en') return pages;
+  try{
+    return pages.map(pg=>{
+      const L=pg.filter(l=>!l.edge && l.t.trim());
+      if(L.length<12) return pg;
+      let words=0, stop=0, flagged=0;
+      L.forEach(l=>{ const w=l.t.match(/[A-Za-z]{2,}/g)||[]; words+=w.length; stop+=w.filter(x=>EN_STOP.has(x.toLowerCase())).length; if(w.length && legacyHindiLine(l.t)==='') flagged++; });
+      return (words>=60 && stop/words<0.12 && flagged>=L.length*0.35) ? [] : pg;
+    });
+  }catch(e){ return pages; }
+}
 function pdfDropRunning(pages){
   const total=pages.length;
   if(activeProfiles().length){   // a remembered source: drop its known lines first (works even on a 1-2 page range)
@@ -3675,11 +3719,11 @@ function pdfDropRunning(pages){
     const t=l.t.trim(); if(k.length<4 || t.length>140 || FURN_MARK.test(t)) return;
     const pk=posKey(l); if(!seenP.has(pk)){ seenP.add(pk); pos[pk]=(pos[pk]||0)+1; } }); });
   const need=Math.max(2,Math.ceil(total*0.4)), needBody=Math.max(3,Math.ceil(total*0.4));
-  return pages.map(pg=>pg.filter(l=>{
+  return pdfDropLegacyPages(pages.map(pg=>pg.filter(l=>{
     const k=normFurn(l.t); if(!k) return true;
     const drop = l.edge ? cnt[k]>=need : (pos[posKey(l)]||0)>=needBody && l.t.trim().length<=140 && k.length>=4 && !FURN_MARK.test(l.t.trim());
     if(drop && k.length>=4 && k.length<=140 && !FURN_MARK.test(l.t.trim())){ pendingFurniture.add(k); prettyOf[k]=l.t.trim().slice(0,140); }
-    return !drop; }));
+    return !drop; })));
 }
 function hashStr(s){ let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return (h>>>0).toString(36); }
 function parseSig(found){ return found.length+'|'+found.map(q=>q.correctKey||'-').join('')+'|'+hashStr(found.map(q=>q.text+'\u00a7'+q.options.map(o=>o.text).join('\u00a4')+'\u00a6'+(q.explanation||'')).join('\n')); }
@@ -4598,7 +4642,7 @@ function findOptionRun(body){
 /* Text printed after the answer line with no "Explanation:" label (e.g. Ghatnachakra): everything up to the next question
    is that question's explanation. Page headers/footers, an exam-tag line and junk lines are left out; words broken by a
    line-end hyphen are rejoined. Capped at 4000 characters. */
-const PAGE_FURNITURE = /^(?:[A-Z]{1,2}\s?[\u2013\u2212-]\s?\d{1,4}\s+)?(?:General Studies|Indian History|Geography|Indian Polity(?:\s+and\s+Governance)?|Economy|Science)(?:\s+(?:General Studies|Indian History|Geography|Indian Polity\s+and\s+Governance))*(?:\s+[A-Z]{1,2}\s?[\u2013\u2212-]\s?\d{1,4})?\s*$/i;
+const PAGE_FURNITURE = new RegExp(/^(?:[A-Z]{1,2}\s?[\u2013\u2212-]\s?\d{1,4}\s+)?(?:General Studies|Indian History|Geography|Indian Polity(?:\s+and\s+Governance)?|Economy|Science)(?:\s+(?:General Studies|Indian History|Geography|Indian Polity\s+and\s+Governance))*(?:\s+[A-Z]{1,2}\s?[\u2013\u2212-]\s?\d{1,4})?\s*$/i.source+'|^(?:PTS\\s*\\(GS\\)\\s*:\\s*C\\s?S\\s?E\\s*\\d{4}\\b.*|n{3,}|Test\\s+Code\\s*:\\s*\\w+|\\u00A9\\s*Copyright\\s*:.*)\\s*$','i');   /* (build index-56) Next IAS running header ("PTS (GS): C S E 2026"), its end-of-paper mark (a row of squares that the font maps to "nnnn"), "Test Code: ..." and the copyright line */
 /* Explanation helpers shared by every layout. WM_FRAG: scattered watermark fragments ("Jo", "in @Indian History", "dfs"...) that
    land between explanation lines. reflowExpl: joins wrapped lines and rejoins line-end hyphens, but keeps bullets, numbered points
    and "Statement 1 / Option (a) / Hence..." on their own lines so a long explanation stays readable. */
@@ -4749,7 +4793,8 @@ function stripCoachingJunk(t){
     .replace(/\n[ \t]*Prelims\s+Test\s+Series\s*\(PTS\)[ \t]*(?=\n)/gi,'')
     .replace(/Forum\s*Learning\s*Centre[\s\S]{0,900}?helpdesk\s*@?[\w.\s]{0,30}?academy/gi,' ')
     .replace(/\bT\.?\s?B\.?\s?C\.?\s*:\s*[A-Z0-9-]+/g,' ')
-    .replace(/Copyright\s*\u00A9[\s\S]{0,450}?without\s+prior\s+permission\s+of\s+[A-Za-z .]{2,30}\./gi,' ')   // "Copyright (c) by Vision IAS ... " closing box
+    .replace(/Copyright\s*\u00A9[\s\S]{0,450}?without\s+prior\s+permission\s+of\s+[A-Za-z .]{2,30}\./gi,' ')
+    .replace(/Copyright\s*\u00A9\s*by\s+[A-Za-z]+(?:\s+[A-Za-z]+)?[ \t]*(?=\n|$)/g,' ')   // first line of the closing copyright box, when the rest of the box is far away   // "Copyright (c) by Vision IAS ... " closing box
     .replace(/[ \t]*\bDark horse\b/g,'');   // reseller watermark; add other institutes' watermarks here
 }
 /* Bilingual papers repeat every question in Hindi. For now only English is kept: Hindi-only lines are dropped,
@@ -4770,7 +4815,7 @@ function legacyHindiLine(line){
   /* Units and symbols are written with a capital inside the word (dB, kW, mA, pH, kHz, MHz, mV, kWh, mL): they are not Kruti Dev. A capital
      inside a word only counts for words of 4+ letters, and a line of fewer than 3 words is judged only by the hard signs (legacy words, odd marks). */
   const hard=(toks.some((t,i)=>LEG_TOK.has(t) && !(i>0 && /^[\d.,]+$/.test(toks[i-1])))?2:0)+   /* "500 ml": a unit after a number, not the old-font word "ml" */
-    (line.match(/[\u00C0-\u00FF\u2022\u0152\u0153\u0192\u02C6\u02DC\u2039\u203A]/g)||[]).length+(/[a-z][;\[\]{}@%^~`\\"][a-z]/.test(line)?2:0);
+    /* (build index-56) real accented letters inside a word (Ni\u00F1o, caf\u00E9, Z\u00FCrich) are not old-font Hindi */ (line.replace(/([A-Za-z])[\u00F1\u00E9\u00F3\u00E1\u00ED\u00FA\u00FC\u00F6\u00E4\u00E3\u00F4\u00E7\u00EA\u00EF](?=[A-Za-z])/g,'$1').match(/[\u00C0-\u00FF\u2022\u0152\u0153\u0192\u02C6\u02DC\u2039\u203A]/g)||[]).length+(/[a-z][;\[\]{}@%^~`\\"][a-z]/.test(line)?2:0);
   const camel=toks.filter(t=>t.length>=4 && /[a-z][A-Z]/.test(t) && !/^[a-z]{0,3}[A-Z][a-z]{0,3}$/.test(t)).length;
   const score=hard+((words.length>=3 && camel>=3 && camel>=toks.length*0.5)?camel:0);   // product names such as "WannaCry", "EternalBlue", "GSLV-MkIII" have capitals inside too: only a line DENSE with them counts
   return (score>=2 && eng<0.4) ? '' : line;
@@ -4801,7 +4846,7 @@ function cleanWatermarkNoise(text){
 const HEAD_RE=/(?:^|\n)[ \t]*Q\.?[ \t]*(\d{1,3})[ \t]*[.:)\-\u2013]?[ \t]*\(?([A-Ea-e*])\)?[ \t]*(?=\n|$)/g;
 /* \"12. (b)\" / \"12) (b)\" on a line of its own: the answer-first heading some institutes print above each explanation. Only used
    for the solutions part (a question's own option lines are never alone on a line after a bare number). */
-function seqFix(n, prev){ n=String(n); if(prev==null) return n; const want=String(prev+1); return (+n<=prev && want.length>n.length && want.startsWith(n)) ? want : n; }   // dropped-digit typo in a printed list
+function seqFix(n, prev){ n=String(n); if(prev==null) return n; const want=String(prev+1); return (n!=='1' && +n<=prev && want.length>n.length && want.startsWith(n)) ? want : n; }   /* (build index-56) a 1 after 100 is the list starting again (answer key, then the explanations), never a dropped digit of 101 */   // dropped-digit typo in a printed list
 const HEAD_NUM_RE=/(?:^|\n)[ \t]*(\d{1,3})[ \t]*[.:)\-\u2013][ \t]*\(([A-Ea-e*])\)?[ \t]*(?=\n|$)/g;   // solution headings like "Q 12.C"
 /* Answer TABLE printed after the last question (build index-37). Test-series papers list every answer in a grid, several question numbers per row:
      Q. No. Ans. Q. No. Ans. Q. No. Ans.      <- header (optional)
@@ -4839,6 +4884,7 @@ function buildAnswerMap(t, keyRegionOnly){
   let m;
   keyTables(t).forEach(b=>b.pairs.forEach(x=>set(x[0],x[1])));   // answer grid after the questions ("1 B 31 A 61 C")
   const rh=new RegExp(HEAD_RE.source,'g'); while((m=rh.exec(t))) set(m[1],m[2]);
+  if(!keyRegionOnly){ const rq=new RegExp(EHEAD_QLET.source,'g'); while((m=rq.exec(t))) set(m[1],m[2]); }   // "Q 12. B text ..." (answer letter inside the heading line)
   if(!keyRegionOnly){ const rn=new RegExp(HEAD_NUM_RE.source,'g'); while((m=rn.exec(t))) set(m[1],m[2]); }
   const r1=/(?:^|\n)[ \t]*(?:Q\.?[ \t]*)?(\d{1,3})[ \t]*[-\u2013.)]?\s*(?:Correct[ \t]+)?Ans(?:wer)?\b[ \t]*[-:.)]*[ \t]*\(?([a-e*])\)?(?![A-Za-z])/gi;
   while((m=r1.exec(t))) set(m[1],m[2]);
@@ -4852,9 +4898,11 @@ function buildAnswerMap(t, keyRegionOnly){
 /* Solutions PDFs with "Q 12.C" headings: everything under a heading is that question's explanation. */
 /* Solutions / explanation headings seen in coaching material: "Q 12.C" | "12. Ans (b)" / "Q.12) Answer: B" (answer in the heading) |
    "Solution 12." / "Q12. Explanation:" (number only). The style that finds the most headings wins. */
+const EHEAD_QLET=/(?:^|\n)[ \t]*Q[ \t]*\.?[ \t]*(\d{1,3})[ \t]*[.:)\-\u2013][ \t]*\(?([A-E*])\)?(?=[ \t]+\S|[ \t]*(?:\n|$))/g;
 const EHEADS=[HEAD_RE, HEAD_NUM_RE,
  /(?:^|\n)[ \t]*(?:Q(?:uestion)?\.?[ \t]*)?(\d{1,3})[ \t]*[.:)\-\u2013]?\s*(?:Correct[ \t]+)?Ans(?:wer)?[ \t]*[-:.)]*[ \t]*\(?[a-e*]\)?(?![A-Za-z])[ \t]*(?:\n|(?=\S))/gi,
- /(?:^|\n)[ \t]*(?:(?:Sol(?:ution)?|Exp(?:lanation)?)\.?[ \t]*(?:to[ \t]+)?(?:Q(?:uestion)?\.?[ \t]*)?(\d{1,3})|Q(?:uestion)?\.?[ \t]*(\d{1,3})[ \t]*[.:)\-\u2013]?[ \t]*(?:Sol(?:ution)?|Exp(?:lanation)?))[ \t]*[.:)\-\u2013]*[ \t]*(?:\n|(?=\S))/gi];
+ /(?:^|\n)[ \t]*(?:(?:Sol(?:ution)?|Exp(?:lanation)?)\.?[ \t]*(?:to[ \t]+)?(?:Q(?:uestion)?\.?[ \t]*)?(\d{1,3})|Q(?:uestion)?\.?[ \t]*(\d{1,3})[ \t]*[.:)\-\u2013]?[ \t]*(?:Sol(?:ution)?|Exp(?:lanation)?))[ \t]*[.:)\-\u2013]*[ \t]*(?:\n|(?=\S))/gi,
+ EHEAD_QLET];   /* (build index-56) \"Q 12. B The text of the explanation ...\": number, answer letter, and the explanation starts on the SAME line (Vision IAS). Only a line that begins with Q + number counts, and the letter must be A-E followed by a space or the end of the line. */
 /* A heading like "Answers with Explanations" / "Detailed Solutions" after the last question, in the same pasted text. */
 const INLINE_SOL=/\n[ \t]*(?:answers?(?:\s+key)?\s*(?:with|&|and|\/)\s*(?:detailed\s+)?(?:explanations?|solutions?)|detailed\s+(?:solutions?|explanations?)|hints?\s*(?:&|and)\s*solutions?)[ \t]*(?=\n)/i;
 function buildExplMap(t){
@@ -4867,7 +4915,9 @@ function buildExplMap(t){
   best.forEach((h,i)=>{
     const lines=t.slice(h.e, i+1<best.length?best[i+1].s:t.length).split('\n').map(l=>l.replace(/^[ \t]*[\u2022\u25CF\u25AA][ \t]+/,'\u2022 ').replace(/^[ \t]*[>o\u25E6\u25CB][ \t]+(?=\S)/,'\u2013 ').trim()).filter(l=>l && !WM_FRAG.test(l) && !PAGE_FURNITURE.test(l));
     const x=reflowExpl(lines).replace(/^(?:Detailed\s+Solution|Explanation|Exp|Solution|Sol|Reasoning|Reason|Rationale)\s*[:.\-\u2013)]\s*/i,'').replace(/^(?:Option\s*)?\(?[a-e]\)?\s+is\s+the\s+correct\s+(?:answer|option)\.?\s*/i,'');
-    if(x && !out[h.n]) out[h.n]=x.slice(0,3500);
+    /* (build index-56) The first heading of a number wins, unless what it holds is only a few leftover words (a page header between the answer-key table and the first explanation: \"PTS (GS) ... Test Code\") and a later heading of the same number holds real English text. */
+    const thin=v=>!v || (v.length<60 && (v.match(/[A-Za-z]{2,}/g)||[]).filter(w=>EN_STOP.has(w.toLowerCase())).length<2);
+    if(x && (!out[h.n] || (thin(out[h.n]) && !thin(x) && x.length>out[h.n].length))) out[h.n]=x.slice(0,3500);
   });
   return out;
 }
@@ -5113,7 +5163,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-49';
+const APP_BUILD = 'index-56';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -7089,7 +7139,7 @@ async function restoreFromSink(sink,tkey){
   const errs=checkBank(items); if(errs.length){ const m='Restore blocked — the backup has '+errs.length+' problem(s): '+errs.slice(0,3).join('; '); notify(m,'error'); return; }
   const qs=items.map(q=>{ const f=flags[q.id]||[0,0,0,0], o={...q,flagged:!!f[0],issue:!!f[1],attemptCount:f[2]||0,wc:f[4]||0,rs:f[5]||0,ls:f[6]||0,sr:srClean(f[7]),u:q.u||0,s:f[3]||0}; flagExtras(o,f,true,true); o.cs=csig(o); o.ss=ssig(o); return o; });   // original IDs are kept
   qs.forEach(q=>bank.push(q)); await persistNewQuestions(qs);
-  { const haveH = new Set(history.map(HK)), freshH = hist.filter(h=>!haveH.has(HK(h))); freshH.forEach(h=>history.push(h)); await persistHistoryBulk(freshH); }
+  { const haveH = new Set(history.map(HK)), freshH = hist.filter(h=>!haveH.has(HK(h)) && !histIsDeleted(h)); freshH.forEach(h=>history.push(h)); await persistHistoryBulk(freshH); }
   if(prog){ settings=mergeRestoredSettings(prog, man.at); persistSettings(); try{ syncPrefsFromSettings(); }catch(e){} renderProgress(); }
   if(ops.length){ try{ await opRestoreItems(ops); }catch(e){ try{ logIssue('restore-onepager-failed', errBrief(e), 'orf'); }catch(x){} } }
   if(!dbNS){ try{ await idbSet('gc_man_'+tkey, man); }catch(e){} }
@@ -8576,7 +8626,7 @@ function beginSession(source, mode, _skipKeys){
   explOpen = {};
   session = {questions:source, answers:{}, startTime:Date.now(), mode, testMode, done:false, currentIdx:0, marking: getMarking(), qt:{}, qAt:Date.now(), ord:{}, conf:{}, src:(anOn('da')||anOn('cm'))?(testKindNow()==='series'?'series':'pyq'):null, cfOn:(anOn('cm') && testConfPref), lim:(((mode==='all'||mode==='flagged') && testTL.on && testTL.min>0) ? Math.round(testTL.min*60) : 0), ql:(((mode==='all'||mode==='flagged') && testQL.on && testQL.sec>=5) ? Math.round(testQL.sec) : 0), qv:Date.now()};
   if(testMode==='exam' && testRd.on && rdTotal()>0 && (mode==='all'||mode==='flagged')){ session.rd={m:testRd.m.slice(0,testRd.n).map(x=>Math.max(0,Math.round(x*60)))}; session.rdOf={}; session.lim=0; session.rc=0; session.ra=[0]; session.rdWarn={}; session.rdShown=0; }   // rounds: only a guide, the student moves on and finishes
-  session.pc = (testMode==='exam' && paceOn()) ? {iv:paceIv(), cp:{}, tg:paceManual(paceIv())} : null; session.pv={};
+  session.pc = (testMode==='exam' && paceOn() && source.length===100) ? {iv:paceIv(), cp:{}, tg:paceManual(paceIv())} : null; session.pv={};   // the clock is for 100-question tests only
   session.mask = (testMode==='practice') ? buildMasks(source, mode) : {};
   document.getElementById('testIdle').style.display='none';
   document.getElementById('testResults').style.display='none';
@@ -8856,13 +8906,21 @@ function paceState(){
 }
 function paceLevel(df){ return df>=0 ? 'var(--green)' : (df>=-3 ? 'var(--warn)' : 'var(--red)'); }
 function paceTick(){
+  try{ paceBtnSync(); }catch(e){}
   if(!session || session.done || !session.pc){ const b=document.getElementById('paceBox'); if(b) b.style.display='none'; return; }
   const st=paceState();
   if(st.last>0 && !session.pc.cp[st.last]){ session.pc.cp[st.last]={g:paceTarget(st.last,st.N), d:st.done}; try{ saveSessionSoon(); }catch(e){} }
   paceRender();
 }
-function paceWatchOn(){ try{ return localStorage.getItem('tm_pace_watch')!=='0'; }catch(e){ return true; } }
-function paceToggleWatch(){ try{ localStorage.setItem('tm_pace_watch', paceWatchOn()?'0':'1'); }catch(e){} paceRender(true); }
+/* The clock icon in the Prev / Next row shows or hides the WHOLE pace card (watch, time line and questions-done bar). Remembered in localStorage tm_pace_show. */
+function paceWatchOn(){ try{ return localStorage.getItem('tm_pace_show')!=='0'; }catch(e){ return true; } }
+function paceBtnSync(){
+  const b=document.getElementById('paceBtn'); if(!b) return;
+  const has=!!(session && !session.done && session.pc);
+  b.style.display = has ? 'inline-flex' : 'none';
+  b.setAttribute('aria-pressed', (has && paceWatchOn()) ? 'true' : 'false');
+}
+function paceToggleWatch(){ try{ localStorage.setItem('tm_pace_show', paceWatchOn()?'0':'1'); }catch(e){} paceRender(true); }
 function paceSide(){
   const c=document.querySelector('.container'); if(!c) return null;
   const r=c.getBoundingClientRect(), space=(window.innerWidth-r.width)/2;
@@ -8892,8 +8950,10 @@ function paceWatchSvg(st, ccp){
 }
 function paceRender(force){
   const box=document.getElementById('paceBox'); if(!box) return;
+  try{ paceBtnSync(); }catch(e){}
   if(!session || session.done || !session.pc){ box.style.display='none'; return; }
-  const st=paceState(), sd=paceSide(), watch=paceWatchOn();
+  if(!paceWatchOn()){ box.style.display='none'; box.dataset.k=''; return; }   // hidden: nothing of the clock stays on screen, the question gets the space
+  const st=paceState(), sd=paceSide(), watch=true;
   const key=[Math.floor(st.el), st.done, st.iv, sd?(sd.left+'_'+sd.w):'i', watch?1:0, st.N].join('|');
   if(!force && box.dataset.k===key) return;
   box.dataset.k=key;
@@ -8910,8 +8970,7 @@ function paceRender(force){
   tl+='<div class="pace-now" style="left:calc('+Math.min(100,st.el/PACE_T*100)+'% - 5px);"></div>';
   let ql='<div class="pace-trk q"></div><div class="pace-fill q" style="width:'+(st.N?st.done/st.N*100:0)+'%;background:'+fillc+';"></div>';
   if(st.last>0) ql+='<div class="pace-tick q on" style="left:calc('+(st.N?paceTarget(st.last,st.N)/st.N*100:0)+'% - 1px);"></div>';
-  box.innerHTML='<div class="pace-hd"><span>'+(sd?'Pace check':'Pace check \u00b7 9:30 to 11:30')+'</span><button type="button" class="quiet sm" onclick="paceToggleWatch()">'+(watch?'Hide clock':'Show clock')+'</button></div>'
-    +'<div class="pace-top">'+(watch?'<div class="pace-w">'+paceWatchSvg(st)+'</div>':'')+'<div class="pace-tx"><div class="pace-s" style="color:'+col+'">'+l1+'</div><div class="pace-d">'+l2+'</div>'+(l3?'<div class="pace-n">'+l3+'</div>':'')+'</div></div>'
+  box.innerHTML='<div class="pace-top">'+(watch?'<div class="pace-w">'+paceWatchSvg(st)+'</div>':'')+'<div class="pace-tx"><div class="pace-s" style="color:'+col+'">'+l1+'</div><div class="pace-d">'+l2+'</div>'+(l3?'<div class="pace-n">'+l3+'</div>':'')+'</div></div>'
     +'<div class="pace-lh"><span>Time</span><span>9:30 to 11:30</span></div><div class="pace-lane t">'+tl+'</div>'
     +'<div class="pace-lh"><span>Questions done</span><span>0 to '+st.N+'</span></div><div class="pace-lane q">'+ql+'</div>';
   box.classList.toggle('side', !!sd);
@@ -9102,6 +9161,38 @@ function qBank(){ if(!session||session.done) return; session.qt=session.qt||{}; 
 function qResume(){ if(!session) return; session.qAt=(session.testMode!=='exam' && session.answers[session.currentIdx]) ? null : Date.now(); session.qv=session.qAt; }
 function nextQ(){ if(session && session.currentIdx < session.questions.length-1){ qBank(); session.currentIdx++; qResume(); renderRunning(); focusQuestion(); saveSessionSoon(); } }
 function prevQ(){ if(session && session.currentIdx > 0){ qBank(); session.currentIdx--; qResume(); renderRunning(); focusQuestion(); saveSessionSoon(); } }
+/* Swipe on the test screen: left = next question, right = previous. Ignored on inputs, wide tables that scroll sideways, the question list and while the notes panel is open. */
+(function(){
+  let sx=0, sy=0, t0=0, on=false;
+  const root=()=>document.getElementById('testRunning');
+  function blocked(t){
+    if(!t || !t.closest) return true;
+    if(t.closest('input,textarea,select,[contenteditable="true"],#qPal')) return true;
+    const r=root();
+    for(let e=t; e && e!==r; e=e.parentElement){
+      if(e.scrollWidth>e.clientWidth+2){ const ox=getComputedStyle(e).overflowX; if(ox==='auto'||ox==='scroll') return true; }
+    }
+    return false;
+  }
+  document.addEventListener('touchstart',e=>{
+    on=false;
+    if(!session || session.done || !document.body.classList.contains('t-run') || e.touches.length!==1) return;
+    if(document.getElementById('notesPanel')) return;
+    const r=root(); if(!r || !r.contains(e.target) || blocked(e.target)) return;
+    sx=e.touches[0].clientX; sy=e.touches[0].clientY; t0=Date.now(); on=true;
+  },{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(!on) return; on=false;
+    if(!session || session.done || !e.changedTouches.length) return;
+    const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)<60 || Math.abs(dx)<Math.abs(dy)*1.6 || Date.now()-t0>800) return;
+    try{ const sel=window.getSelection && window.getSelection(); if(sel && String(sel).length>0) return; }catch(x){}
+    const before=session.currentIdx;
+    if(dx<0) nextQ(); else prevQ();
+    if(session.currentIdx!==before){ try{ const c=document.querySelector('#qList .card'); if(c) c.classList.add(dx<0?'sw-l':'sw-r'); }catch(x){} }
+  },{passive:true});
+  document.addEventListener('touchcancel',()=>{ on=false; },{passive:true});
+})();
 function updateFooter(){
   if(!session) return;
   try{ paceTick(); }catch(e){}
@@ -9539,8 +9630,59 @@ function renderAllTests(){
     const tg = tagsOf.get(h) || histTags(h,byId), tgLine = tg.length ? '<br><span style="font-size:12px;">'+tg.slice(0,4).map(escH).join(' \u00b7 ')+(tg.length>4?' +'+(tg.length-4):'')+'</span>' : '';
     const marks = (h.maxMarks>0) ? '<br>'+marksHtml(h.marks||0,h.maxMarks) : '';
     return '<div class="hrow"><span class="muted">'+ts+(tags?' \u00b7 <b>'+tags+'</b>':'')+(subs.length?'<br><b style="color:var(--text);">'+subs.map(escH).join(', ')+'</b>':'')+tgLine+'<br><b style="color:var(--green);">'+c+'</b> | <b style="color:var(--red);">'+i+'</b> of '+tot+' \u00b7 '+mm+':'+ss+'</span><span class="metrics"><b style="color:'+accColor(acc)+'">'+acc+'%</b>'+marks+'</span></div>'
-      + (()=>{ const w=histWrongIds(h).filter(id=>_live.has(id)), r=histIds(h).filter(id=>_live.has(id)); let b=''; if(r.length) b+='<button class="flagbtn" onclick="histRetake(\''+esc(String(h.date))+'\')">Attempt again ('+r.length+')</button>'; if(w.length) b+='<button class="flagbtn" onclick="histPracticeMistakes(\''+esc(String(h.date))+'\')">Practice mistakes ('+w.length+')</button>'; return b ? '<div class="row" style="padding:0 2px 8px;gap:8px;">'+b+'</div>' : ''; })();
-  }).join('');
+      + (()=>{ const w=histWrongIds(h).filter(id=>_live.has(id)), r=histIds(h).filter(id=>_live.has(id)); let b=''; if(r.length) b+='<button class="flagbtn" onclick="histRetake(\''+esc(String(h.date))+'\')">Attempt again ('+r.length+')</button>'; if(w.length) b+='<button class="flagbtn" onclick="histPracticeMistakes(\''+esc(String(h.date))+'\')">Practice mistakes ('+w.length+')</button>'; const did=histDocId(h); if(did) b+='<button class="flagbtn" onclick="histDeleteOne(\''+did+'\')">Delete</button>'; return b ? '<div class="row" style="padding:0 2px 8px;gap:8px;">'+b+'</div>' : ''; })();
+  }).join('') + '<div class="row" style="padding:10px 2px 2px;"><button class="flagbtn" onclick="histDeleteShown()">'+(toks.length?'Delete these '+shown.length:'Delete all '+list.length)+'</button></div>';
+}
+/* ---- Delete finished tests from History ----
+   Removes the test records only (the list, and the streak / subject accuracy that are worked out from them). Questions, flags and practice progress are not touched.
+   The deleted ids are kept in settings.histDel (syncs, 90 days) so another device, a cached copy or a restore does not bring them back. */
+function histDelMap(){ const m=settings && settings.histDel; return (m && typeof m==='object' && !Array.isArray(m)) ? m : {}; }
+function histIsDeleted(h){ const id=histDocId(h); return !!(id && histDelMap()[id]); }
+function histApplyDel(){
+  try{
+    if(!Object.keys(histDelMap()).length || !Array.isArray(history)) return;
+    const gone=history.filter(h=>h && histIsDeleted(h)); if(!gone.length) return;
+    const set=new Set(gone); history=history.filter(h=>!set.has(h));
+    gone.forEach(h=>{ _ccHist.delete(HK(h)); const id=histDocId(h); if(id){ hbDel(id); if(dbNS) dbNS.collection('history').doc(id).delete().catch(()=>{}); } });
+    try{ idbRun([IDB_CH],st=>{ gone.forEach(h=>{ st[IDB_CH].delete(HK(h)); }); }).catch(()=>{}); }catch(e){}
+    if(!dbNS) saveLocal('gc_history', history);
+  }catch(e){}
+}
+async function histDeleteTests(list){
+  list=(list||[]).filter(h=>h && h.date); if(!list.length) return;
+  const now=Date.now(), cut=now-90*864e5, m={...histDelMap()};
+  Object.keys(m).forEach(k=>{ if(!(m[k]>cut)) delete m[k]; });
+  list.forEach(h=>{ const id=histDocId(h); if(id) m[id]=now; });
+  settings.histDel=m;
+  const set=new Set(list); history=history.filter(h=>!set.has(h));
+  list.forEach(h=>{ _ccHist.delete(HK(h)); const id=histDocId(h); if(id) hbDel(id); });
+  try{ idbRun([IDB_CH],st=>{ list.forEach(h=>{ st[IDB_CH].delete(HK(h)); }); }).catch(()=>{}); }catch(e){}
+  if(dbNS){
+    const ids=list.map(histDocId).filter(Boolean);
+    try{
+      for(let i=0;i<ids.length;i+=400){
+        const b=firebase.firestore().batch(); ids.slice(i,i+400).forEach(id=>b.delete(dbNS.collection('history').doc(id)));
+        await b.commit();
+      }
+    }catch(e){ console.warn('History delete not finished online', e); }   // the id is in settings.histDel, so it is removed again at the next start
+  } else { await saveLocal('gc_history', history); }
+  persistSettings();
+  try{ renderAllTests(); }catch(e){} try{ renderHistory(); }catch(e){} try{ renderProgress(); }catch(e){} try{ updateStreak(); }catch(e){} try{ renderHome(); }catch(e){}
+  showToast(list.length===1 ? 'Test deleted.' : list.length+' tests deleted.', 'success');
+}
+function histDeleteOne(id){
+  const h=(history||[]).find(x=>x && histDocId(x)===id); if(!h) return;
+  if(!confirm('Delete this test from your history?\n\nYour questions, flags and practice progress stay as they are.')) return;
+  histDeleteTests([h]);
+}
+function histDeleteShown(){
+  const list=(history||[]).filter(h=>h && h.date); if(!list.length) return;
+  const toks=((($h('atSearch')||{}).value)||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let target=list;
+  if(toks.length){ const byId=new Map(bank.map(q=>[q.id,q])); target=list.filter(h=>{ const hay=histHay(h,byId,histTags(h,byId)); return toks.every(t=>hay.includes(t)); }); }
+  if(!target.length) return;
+  if(!confirm((toks.length ? 'Delete these '+target.length+' test'+(target.length===1?'':'s') : 'Delete all '+target.length+' test'+(target.length===1?'':'s'))+' from your history?\n\nThis cannot be undone. Your questions, flags and practice progress stay as they are.')) return;
+  histDeleteTests(target);
 }
 function renderHistory(){
   try{ renderDayChart(); }catch(e){}
@@ -10844,7 +10986,7 @@ function qKindOk(q){ return testKindNow()==='series' ? qIsSeries(q) : qIsPyq(q);
 function testPool(){ return liveBank().filter(qKindOk); }
 function renderKindRow(){
   const el=document.getElementById('kindRow'); if(!el) return; const k=testKindNow();
-  el.innerHTML=[['pyq','PYQs','UPSC papers, by subtopic'],['series','Test series','by subject']].map(c=>'<button type="button" class="modebtn'+(k===c[0]?' active-mode':'')+'" onclick="setTestKind(\''+c[0]+'\')">'+c[1]+'<span class="mdesc">'+c[2]+'</span></button>').join('');
+  el.innerHTML=[['pyq','PYQs','UPSC papers, by subtopic'],['series','Test series','by subject']].map(c=>'<button type="button" class="modebtn'+(k===c[0]?' active-mode':'')+'" onclick="setTestKind(\''+c[0]+'\')">'+c[1]+'</button>').join('');   // no small caption under PYQs / Test series
 }
 function setTestKind(k){
   k = k==='series' ? 'series' : 'pyq'; if(k===testKindNow()) return;
@@ -10925,20 +11067,31 @@ function revBudget(){ const b=+settings.revBudget; return b>0 ? Math.floor(b) : 
 function revDoneToday(){ const e=(settings.dayLog||{})[localDayStr()]; return e ? (e.r||0) : 0; }
 function renderRevTile(){
   const box=$h('hmRev'); if(!box) return;
-  const n=revPending().length, B=revBudget(), done=revDoneToday();
-  $h('rvText').textContent = n ? n+' question'+(n===1?'':'s')+' pending for revision' : 'Nothing pending for revision';
-  let sub='';
-  if(B){ sub='Budget '+B+' a day · '+done+' revised today'; const d=examDays(), days=Math.ceil(n/B); if(n && d!==null && d>=0) sub+=' · about '+days+' day'+(days===1?'':'s')+' to clear what is pending'; }
-  else sub = n ? '' : 'You are all caught up.';
-  $h('rvSub').textContent=sub;
+  const n=revPending().length, B=revBudget(), done=revDoneToday(), d=examDays();
+  /* Line 1: how many are waiting. Line 2: how today is going against the budget, and, when the exam date is known, how many a day it takes to clear everything before it. */
+  $h('rvText').innerHTML = n ? '<b>'+n+'</b> to revise' : 'All caught up';
+  const need = (n && d!==null && d>0) ? Math.ceil(n/d) : 0;   // a day, to clear what is pending before the exam
+  let sub='', warn=false;
+  if(B){
+    const left=Math.min(B-done,n);   // never more to go than is actually pending
+    sub = (done>=B) ? 'Today\u2019s '+B+' done \u2713' : 'Today '+done+'/'+B+(left>0?' \u00b7 '+left+' to go':'');
+    if(need && B<need){ sub+=' \u00b7 need '+need+' a day'; warn=true; }
+  } else if(n){
+    sub = need ? 'About '+need+' a day clears it by the exam' : '';
+  }
+  const sb=$h('rvSub'); sb.innerHTML = sub ? sub+(B?' <u>edit</u>':'') : (B?'<u>edit</u>':'');
+  sb.className = 'muted'+(warn?' warn':'')+(B?' tap':'');
+  sb.onclick = B ? rvToggleBudget : null; if(B) sb.setAttribute('role','button'); else sb.removeAttribute('role');
+  sb.style.display = (sub || B) ? '' : 'none';
   $h('rvStart').disabled=!n;
-  $h('rvBudBtn').textContent = B ? 'Budget: '+B+' a day' : 'Set budget';
+  $h('rvBudBtn').style.display = (!B && n) ? '' : 'none';   // only when it is needed: something is pending and no budget is set yet
+  if(!B && !n) $h('rvBudBox').style.display='none';
   document.querySelectorAll('#rvBudBox .chips button[data-v]').forEach(b=>b.classList.toggle('on',+b.dataset.v===B));
   $h('rvBudCustom').classList.toggle('on', B>0 && B!==100 && B!==200);
   $h('rvBudClear').style.display = B ? '' : 'none';
 }
 function rvToggleBudget(){ const b=$h('rvBudBox'); b.style.display = b.style.display==='none' ? '' : 'none'; }
-function rvSetBudget(n){ settings.revBudget = n>0 ? Math.min(5000,Math.floor(n)) : 0; persistSettings(); $h('rvBudCustomRow').style.display='none'; renderRevTile(); }
+function rvSetBudget(n){ settings.revBudget = n>0 ? Math.min(5000,Math.floor(n)) : 0; persistSettings(); $h('rvBudCustomRow').style.display='none'; $h('rvBudBox').style.display='none'; renderRevTile(); }
 function rvBudgetCustom(){ $h('rvBudCustomRow').style.display='flex'; const i=$h('rvBudInput'), B=revBudget(); i.value = (B && B!==100 && B!==200) ? B : ''; i.focus(); }
 function rvSaveCustomBudget(){ const n=parseInt($h('rvBudInput').value,10); if(!(n>0)){ showToast('Type a number first.','info'); return; } rvSetBudget(n); }
 function openRevision(){
@@ -10948,11 +11101,11 @@ function openRevision(){
   const N=due.length, B=revBudget(), left=Math.max(0,B-revDoneToday());
   $h('srTitle').textContent='Revision';
   $h('srPending').textContent=N+' question'+(N===1?'':'s')+' pending.';
-  $h('srChoices').innerHTML='<button class="sr-pick" onclick="startReview(10)"><b>10</b><small>questions</small></button>'
-    +'<button class="sr-pick" onclick="startReview(50)"><b>50</b><small>questions</small></button>'
-    +'<button class="sr-pick" onclick="startReview(100)"><b>100</b><small>questions</small></button>'
-    +'<button class="sr-pick" onclick="rvCustom()"><b>Custom</b><small>your number</small></button>'
-    +((B && left>0) ? '<button class="sr-pick all" onclick="startReview('+left+')"><b>Today\'s budget</b><small>'+left+' left of '+B+'</small></button>' : '');
+  $h('srChoices').innerHTML='<button class="sr-pick" onclick="startReview(10)"><b>10</b></button>'
+    +'<button class="sr-pick" onclick="startReview(50)"><b>50</b></button>'
+    +'<button class="sr-pick" onclick="startReview(100)"><b>100</b></button>'
+    +'<button class="sr-pick" onclick="rvCustom()"><b>Custom</b></button>'
+    +((B && left>0) ? '<button class="sr-pick all" onclick="startReview('+left+')"><b>Today\'s budget: '+left+'</b></button>' : '');
   $h('srCustomRow').style.display='none';
   if(smartOn()){ $h('srBreakWrap').style.display='none'; }
   else { $h('srBreakWrap').style.display=''; const g={}; due.forEach(q=>{ const o=srClean(q.sr).o; g[o]=(g[o]||0)+1; });
@@ -12202,7 +12355,7 @@ function paint(){
   reqs.forEach(r=>h+='<div class="dl-alert"><div><b>'+esc(r.fromName)+'</b><span class="dl-m">wants to be friends</span></div><div class="dl-row0"><button class="dl-btn sm" onclick="Duel.answerReq(\''+r.id+'\',1)">Accept</button><button class="dl-btn sm alt" onclick="Duel.answerReq(\''+r.id+'\',0)">Decline</button></div></div>');
   const sc=schedList();
   if(sc.length)h+='<div class="dl-sec">Scheduled duels</div>'+sc.map(x=>{const mine=x.host===me,who=mine?(x.guestName||(x.invited?((friends.find(f=>f.members.includes(x.invited))||{}).names||{})[x.invited]:'')||'Anyone with the code'):x.hostName;return '<div class="dl-card"><div class="dl-sc-t"><b>'+esc(fmtWhen(x.sched))+'</b><span class="dl-pill o" data-cd="'+x.sched+'">'+cd(x.sched-now())+'</span></div><div class="dl-m">'+(mine?'You vs ':'vs ')+esc(who)+' \u00b7 '+x.n+' questions \u00b7 '+durText(x.dur||0)+' \u00b7 code '+esc(x.id)+'</div><div class="dl-row"><button class="dl-btn sm" onclick="Duel.openSched(\''+x.id+'\')">Open</button>'+(mine?'<button class="dl-btn sm red" onclick="Duel.cancelSched(\''+x.id+'\')">Cancel</button>':'')+'</div></div>'}).join('');
-  h+='<button class="dl-hero" onclick="Duel.newDuel()"><span class="dl-hero-ic">'+IC.swords+'</span><span><b>New duel</b><small>Pick subjects and topics, then challenge a friend</small></span></button>';
+  h+='<button class="dl-hero" onclick="Duel.newDuel()"><span class="dl-hero-ic">'+IC.swords+'</span><span><b>New duel</b></span></button>';
   h+='<div class="dl-card"><b>Have a code?</b><div class="dl-row"><input id="dlCode" class="dl-in" maxlength="6" placeholder="6-letter code" autocapitalize="characters"><button class="dl-btn" onclick="Duel.join()">Join</button></div></div>';
   h+='<div class="dl-sec">Friends</div>';
   if(!friends.length)h+='<div class="dl-card dl-m">No friends yet. Tap Add friend and share your ID.</div>';
