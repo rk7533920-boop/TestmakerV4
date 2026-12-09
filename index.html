@@ -729,6 +729,10 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 .pl-dn{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;border-radius:50%;font-size:12px;}
 .pl-cl.t .pl-dn{background:var(--brand);color:var(--card);font-weight:700;}
 .pl-exm{color:var(--red);font-size:11px;font-weight:700;margin-left:2px;}
+.pl-cl.tst{background:var(--orange-bg);box-shadow:inset 0 0 0 2px var(--orange);} .pl-cl.tst .pl-dn{font-weight:800;color:var(--orange);}
+.pl-tg{display:inline-block;background:var(--orange);color:#fff;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:1px 5px;margin-left:2px;vertical-align:2px;}
+.pl-tnext{display:flex;align-items:center;gap:8px;background:var(--orange-bg);border:1.5px solid var(--orange);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:13px;} .pl-tnext b{color:var(--text);}
+.pl-det .pl-tdl{background:var(--orange-bg);border:1.5px solid var(--orange);border-radius:10px;padding:6px 10px;font-weight:700;}
 .pl-br{position:absolute;pointer-events:none;box-sizing:border-box;height:15px;border-radius:4px;font-size:11px;line-height:12px;padding:1px 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
 .pl-det{background:var(--ink-bg);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;} .pl-det>div{margin-top:4px;}
 .pl-tlw{overflow-x:auto;}
@@ -2844,12 +2848,13 @@ function plMerge3(L,R,B){
     else if(r){ if(!b || !eq(r,b)) subs[sj]=r; }                      // added there, or removed here but edited there: kept; removed here, untouched there: gone
   });
   out.subs=subs;
-  if(L.brk||R.brk||(B&&B.brk)){   // breaks: union by id; one removed on one device and untouched on the other is gone
-    const lb=L.brk||[], rb=R.brk||[], bb=(B&&B.brk)||[], m=new Map();
+  ['brk','tst'].forEach(K=>{   // breaks and test days (build index-57): union by id; one removed on one device and untouched on the other is gone
+    if(!(L[K]||R[K]||(B&&B[K]))) return;
+    const lb=L[K]||[], rb=R[K]||[], bb=(B&&B[K])||[], m=new Map();
     lb.forEach(x=>m.set(x.id,x)); rb.forEach(x=>{ if(!m.has(x.id)) m.set(x.id,x); });
     bb.forEach(x=>{ const a=lb.find(y=>y.id===x.id), c=rb.find(y=>y.id===x.id); if(!a&&c&&eq(c,x)) m.delete(x.id); if(!c&&a&&eq(a,x)) m.delete(x.id); });
-    out.brk=Array.from(m.values());
-  }
+    out[K]=Array.from(m.values());
+  });
   if(L.log||R.log){   // daily target log: per day and subject the highest planned and done values
     const lg={}, a0=L.log||{}, b0=R.log||{};
     new Set([...Object.keys(a0),...Object.keys(b0)]).forEach(d=>{ const a=a0[d]||{}, b=b0[d]||{}, o={}; new Set([...Object.keys(a),...Object.keys(b)]).forEach(s=>{ const x=a[s]||{}, y=b[s]||{}; o[s]={p:Math.max(x.p||0,y.p||0),d:Math.max(x.d||0,y.d||0)}; }); lg[d]=o; });
@@ -5163,7 +5168,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-56';
+const APP_BUILD = 'index-57';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -10194,7 +10199,7 @@ function plNav(k){ if(!plYM){ const n=new Date(); plYM=[n.getFullYear(),n.getMon
 function plPick(d){ plSelOpen(d,d); }
 function plPickSub(i){ plTSel=plCalNames[i]; plRender(); }
 function plBar(a,z,lane,st,lb){ return '<div class="pl-br" style="left:calc('+(a*100/7)+'% + 1px);width:calc('+((z-a+1)*100/7)+'% - 2px);top:'+(24+lane*17)+'px;'+st+'">'+lb+'</div>'; }
-function plWeekHtml(ws,M,cf,blocks,tn,ex,brks){
+function plWeekHtml(ws,M,cf,blocks,tn,ex,brks,tsts){
   const we=ws+6, used={}; let bars='', mx=1, cells='';
   brks.forEach(b=>{ if(b.z<ws||b.a>we) return; bars+=plBar(Math.max(b.a,ws)-ws,Math.min(b.z,we)-ws,0,'background:rgba(128,128,128,.3);border:1px dashed var(--muted);color:var(--text);',escH(b.n)); });
   blocks.forEach(b=>{
@@ -10215,18 +10220,20 @@ function plWeekHtml(ws,M,cf,blocks,tn,ex,brks){
   for(let i=0;i<7;i++){
     const d=ws+i, dd=new Date(d*864e5), inM=dd.getUTCMonth()===M-1;
     const bg=plInBrk(d,cf)?'rgba(128,128,128,.2)':(cf.off.has(dd.getUTCDay())?'var(--ink-bg)':'');
-    cells+='<div class="pl-cl'+(d===tn?' t':'')+((plSel!=null&&d>=plSel&&d<=(plSelZ==null?plSel:plSelZ))?' sel':'')+'" data-d="'+d+'" onclick="plPick('+d+')" style="'+(bg?'background:'+bg+';':'')+(inM?'':'opacity:.45;')+'"><span class="pl-dn">'+dd.getUTCDate()+'</span>'+(d===ex?'<span class="pl-exm">Exam</span>':'')+'</div>';
+    const tt=(tsts||[]).find(x=>d>=x.a&&d<=x.z);
+    cells+='<div class="pl-cl'+(d===tn?' t':'')+(tt?' tst':'')+((plSel!=null&&d>=plSel&&d<=(plSelZ==null?plSel:plSelZ))?' sel':'')+'" data-d="'+d+'" onclick="plPick('+d+')" style="'+(bg?'background:'+bg+';':'')+(inM?'':'opacity:.45;')+'"><span class="pl-dn">'+dd.getUTCDate()+'</span>'+(tt?'<span class="pl-tg">Test</span>':'')+(d===ex?'<span class="pl-exm">Exam</span>':'')+'</div>';
   }
   return '<div class="pl-wk"><div class="pl-wg" style="height:'+(24+17*(mx+1)+3)+'px">'+cells+'</div>'+bars+'</div>';
 }
+function plTestRanges(P){ return (P.tst||[]).filter(t=>t&&t.s&&t.e).map(t=>({id:t.id,n:t.n,a:dayStrN(t.s),z:dayStrN(t.e)})).sort((x,y)=>x.a-y.a); }
 function plBrkRanges(P){ return (P.brk||[]).filter(b=>b&&b.s&&b.e).map(b=>({n:b.n,a:dayStrN(b.s),z:dayStrN(b.e)})); }
 function plMonthHtml(P,cf,blocks,tn,ex){
   if(!plYM){ const n=new Date(); plYM=[n.getFullYear(),n.getMonth()+1]; }
-  const Y=plYM[0], M=plYM[1], first=Math.floor(Date.UTC(Y,M-1,1)/864e5), last=Math.floor(Date.UTC(Y,M,1)/864e5)-1, brks=plBrkRanges(P);
+  const Y=plYM[0], M=plYM[1], first=Math.floor(Date.UTC(Y,M-1,1)/864e5), last=Math.floor(Date.UTC(Y,M,1)/864e5)-1, brks=plBrkRanges(P), tsts=plTestRanges(P);
   let ws=first-((plDow(first)+6)%7);   // weeks start on Monday
   let h='<div class="pl-tile"><div class="pl-mn"><b>'+PL_MN[M-1]+' '+Y+'</b><span style="display:flex;gap:6px;"><button class="rd" onclick="plNav(-1)" aria-label="Previous month">\u2039</button><button class="rd" onclick="plNav(1)" aria-label="Next month">\u203a</button></span></div>';
   h+='<div class="pl-wd">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<span>'+x+'</span>').join('')+'</div>';
-  for(;ws<=last;ws+=7) h+=plWeekHtml(ws,M,cf,blocks,tn,ex,brks);
+  for(;ws<=last;ws+=7) h+=plWeekHtml(ws,M,cf,blocks,tn,ex,brks,tsts);
   h+='</div>';
   return h;
 }
@@ -10239,6 +10246,8 @@ function plDayHtml(P,cf,blocks,tn,ex){
   else if(here.length) s2=here.map(b=>{ const o=b.o, n=plStudyCount(b.a,d,cf), b0=o.k===0?Math.min(o.b.b0||0,o.T):0, per=Math.ceil(Math.max(1,o.T-b0)/Math.max(1,o.total));
     return '<div><span style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:'+b.c+';"></span>'+escH(b.s)+' \u00b7 '+plStageName(o)+' \u00b7 day '+n+' of '+o.total+' \u00b7 about '+fmtN(per)+' questions</div>'; }).join('');
   else s2='<div>Nothing is planned for this day.</div>';
+  const td=plTestRanges(P).filter(x=>d>=x.a&&d<=x.z);
+  if(td.length) s2='<div class="pl-tdl">Test day: '+td.map(x=>escH(x.n||'Test')).join(', ')+'</div>'+s2;
   if(d===ex) s2+='<div style="color:var(--red);font-weight:600;">Your exam day.</div>';
   return '<div class="pl-det"><b>'+PL_DN[dw]+' '+plFmt(plDS(d))+'</b>'+s2+'</div>';
 }
@@ -10250,6 +10259,8 @@ function plCalHtml(P,items,names){
   const ex=(settings.examDate&&/^\d{4}-\d\d-\d\d$/.test(settings.examDate))?dayStrN(settings.examDate):null;
   let end=0; blocks.forEach(b=>{ if(!b.o.complete&&b.z>end) end=b.z; });
   let h='<div class="card pl-card"><div class="pl-calh"><b style="flex:1;align-self:center;">Calendar</b></div>';
+  const nt=plTestRanges(P).find(x=>x.z>=tn);
+  if(nt){ const dl=Math.max(0,nt.a-tn), cur=nt.a<=tn; h+='<div class="pl-tnext"><span class="pl-tg" style="margin:0;">Test</span><span><b>'+escH(nt.n||'Test')+'</b> \u00b7 '+(cur?'today':plFmt(plDS(nt.a))+' \u00b7 in '+dl+' day'+(dl===1?'':'s'))+'</span></div>'; }
   if(end){
     const sp=ex!=null?ex-end:null;
     if(sp==null) h+='<div class="pl-sub" style="margin:0 0 10px;">Plan runs to '+plFmt(plDS(end))+'</div>';
@@ -10267,14 +10278,31 @@ function plSelOpen(a,z){
   plSel=Math.min(a,z); plSelZ=Math.max(a,z);
   $h('plSelTitle').textContent=plSelLabel();
   const r=plSelRange(), f=plDS(r[0]), t=plDS(r[1]), cols=Object.keys(P.subs);
-  const over=(P.brk||[]).filter(b=>b&&b.s&&b.e&&b.s<=t&&b.e>=f), dn=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], dw=plDow(r[0]), offOn=(r[0]===r[1])&&new Set(P.off||[]).has(dw);
+  const over=(P.brk||[]).filter(b=>b&&b.s&&b.e&&b.s<=t&&b.e>=f), tover=(P.tst||[]).filter(b=>b&&b.s&&b.e&&b.s<=t&&b.e>=f), dn=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], dw=plDow(r[0]), offOn=(r[0]===r[1])&&new Set(P.off||[]).has(dw);
   $h('plSelPick').innerHTML='<button class="primary" onclick="plSelBreak(\'Break\')">Break</button>'
+    +'<button class="secondary" style="border-color:var(--orange);color:var(--orange);" onclick="plSelTest()">Test day</button>'
+    +'<input id="plSelTn" type="text" maxlength="40" placeholder="Test name (optional)" autocomplete="off" style="flex:1 1 100%;font-size:16px;padding:9px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);">'
     +cols.map(n=>'<button class="secondary" style="border-color:'+plCol(P,n)+';" onclick="plSelSub(\''+escH(n).replace(/'/g,'\\\'')+'\')">'+escH(n)+'</button>').join('')
     +'<button class="secondary" style="border-style:dashed;" onclick="plSelClose();plOpenSetup()">New subject</button>'
     +(r[0]===r[1]?'<button class="secondary" style="flex:1 1 100%;" onclick="plSelWeekly('+dw+')">'+(offOn?'Remove: every ':'Every ')+dn[dw]+' off</button>':'')
-    +over.map(b=>'<div class="pl-ovr" style="flex:1 1 100%;"><div><b>'+escH(b.n)+'</b><small>'+plFmt(b.s)+(b.e!==b.s?' to '+plFmt(b.e):'')+'</small></div><button class="secondary sm" onclick="plSelRemove(\''+escH(b.id)+'\')">Remove</button></div>').join('');
+    +over.map(b=>'<div class="pl-ovr" style="flex:1 1 100%;"><div><b>'+escH(b.n)+'</b><small>'+plFmt(b.s)+(b.e!==b.s?' to '+plFmt(b.e):'')+'</small></div><button class="secondary sm" onclick="plSelRemove(\''+escH(b.id)+'\')">Remove</button></div>').join('')
+    +tover.map(b=>'<div class="pl-ovr" style="flex:1 1 100%;"><div><b>'+escH(b.n||'Test')+'</b><small>Test day \u00b7 '+plFmt(b.s)+(b.e!==b.s?' to '+plFmt(b.e):'')+'</small></div><button class="secondary sm" onclick="plTestDel(\''+escH(b.id)+'\')">Remove</button></div>').join('');
   $h('plSelOverlay').classList.add('open');
   plRender();
+}
+/* Test days (build index-57): P.tst = [{id,n,s,e}]. Only marked and highlighted; a test day is still a study day, so the plan, quotas and dates never move. */
+function plSelTest(){
+  const r=plSelRange(), f=plDS(r[0]), t=plDS(r[1]), el=$h('plSelTn'), nm=((el&&el.value)||'').trim().slice(0,40)||'Test';
+  const P=plEnsure(); P.tst=(P.tst||[]).concat([{id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:nm,s:f,e:t}]);
+  persistSettings();
+  $h('plSelOverlay').classList.remove('open'); plSel=null; plSelZ=null; plRender();
+  showToast('Test day saved: '+plFmt(f)+(f!==t?' to '+plFmt(t):''),'info');
+}
+function plTestDel(id){
+  const P=plEnsure(); P.tst=(P.tst||[]).filter(x=>x.id!==id);
+  persistSettings();
+  $h('plSelOverlay').classList.remove('open'); plSel=null; plSelZ=null; plRender();
+  showToast('Test day removed','info');
 }
 function plSelRemove(id){ $h('plSelOverlay').classList.remove('open'); plSel=null; plSelZ=null; plBrkDel(id); }
 function plSelWeekly(dw){ $h('plSelOverlay').classList.remove('open'); plSel=null; plSelZ=null; plOffToggle(dw); }

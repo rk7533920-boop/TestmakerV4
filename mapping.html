@@ -21,6 +21,23 @@ button.on{background:var(--ink);color:var(--ink-text);border-color:var(--ink);fo
 button:disabled{opacity:.45;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .seg button{flex:1}
+/* levels: 1 Area (India / World) > 2 continent > 3 View (Political / Physical) > 4 layer group > 5 layers */
+.ctl{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:4px 10px;margin:0 0 10px}
+.sec{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:8px;align-items:start;padding:9px 0;border-bottom:1px solid var(--border)}
+.sec:last-child{border-bottom:none}
+.sec .row{margin:0}.sec .row+.row{margin-top:8px}
+.lbl{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:11px}
+.lv1 button{min-height:42px;font-weight:800;font-size:15px}
+.lv2{padding-left:8px;border-left:3px solid var(--ink)}
+.lv2 button{border-radius:999px;min-height:32px;padding:4px 12px;font-size:13px}
+.lv3 button{min-height:38px;font-weight:700}
+.lv4 button{border-radius:10px;min-height:34px;padding:4px 11px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.lv4 button.sel{border:2px solid var(--ink);padding:3px 10px}
+.lv4 .bd{min-width:18px;height:18px;border-radius:9px;background:var(--ink);color:var(--ink-text);font-size:11px;line-height:18px;text-align:center;padding:0 5px}
+.lv5{padding-left:8px;border-left:3px solid var(--border)}
+.lv5 button{border-radius:999px;min-height:32px;padding:4px 11px;font-size:13px}
+.tools{margin:8px 0 0}
+.tools button{flex:1}
 .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:10px}
 .mp{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;min-height:140px}
 .mp svg{display:block;width:100%;height:auto;-webkit-tap-highlight-color:transparent}
@@ -38,11 +55,19 @@ button:disabled{opacity:.45;cursor:default}
 <body>
 <div class="wrap">
   <div class="top"><h1>Mapping</h1><span class="sub" id="bd">India</span><button class="x" id="x" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="row seg"><button id="t1" class="on">India</button><button id="t2">World</button></div>
-  <div class="row" id="cr" style="display:none"></div>
-  <div class="row"><button id="bp" class="on">Political</button><button id="bh">Physical</button><button id="bl" class="on">Labels</button><button id="un" disabled>Undo (0)</button></div>
-  <div class="row" id="ly"></div>
+  <div class="ctl">
+    <div class="sec"><div class="lbl">Area</div><div>
+      <div class="row seg lv1"><button id="t1" class="on">India</button><button id="t2">World</button></div>
+      <div class="row lv2" id="cr" style="display:none"></div>
+    </div></div>
+    <div class="sec"><div class="lbl">View</div><div class="row seg lv3"><button id="bp" class="on">Political</button><button id="bh">Physical</button></div></div>
+    <div class="sec"><div class="lbl">Layers</div><div>
+      <div class="row lv4" id="lg"></div>
+      <div class="row lv5" id="ly"></div>
+    </div></div>
+  </div>
   <div class="mpw"><div class="mp" id="mp"><div class="ld">Loading map…</div></div><div class="zb"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="Reset the view">⤢</button></div></div>
+  <div class="row tools"><button id="bl" class="on">Labels</button><button id="un" disabled>Undo (0)</button></div>
   <div class="fc" id="fc"></div>
   </div>
 <script src="mapping-data.js"></script>
@@ -55,6 +80,7 @@ const SH={mt:['tri','warn'],pk:['tri','danger'],pl:['sq','warn'],rg:['sq','dange
 const PD={tri:'M0,-6L5.5,4.5L-5.5,4.5Z',sq:'M-4.5,-4.5h9v9h-9Z',dia:'M0,-6L6,0L0,6L-6,0Z',cir:'M-5,0a5,5 0 1,0 10,0a5,5 0 1,0 -10,0'};
 const CP={tri:'polygon(50% 0,100% 100%,0 100%)',sq:'none',dia:'polygon(50% 0,100% 50%,50% 100%,0 50%)',cir:'circle(50%)'};
 const REG={IN:['India',[67.5,6,98,37.5]],SA:['S. America',[-82,-56,-34,13]],AF:['Africa',[-19,-36,52,38]],NA:['N. America',[-168,8,-52,72]],EU:['Europe',[-12,34,45,71]],AS:['Asia',[26,-11,146,58]],AU:['Australia',[110,-45,156,-9]]};
+const GR=[['Land & nature',['mt','pk','pl','ps','ds','gl','pa']],['Water',['rv','lk','st','is','dm','pt']],['Countries & places',['cb','rg','ci','ex','nw']]];
 const AL={ganga:'ganges',kaveri:'cauvery',yangtze:'chang',hwang:'huang'};
 const SLUGS=['andhra-pradesh','arunachal-pradesh','assam','bihar','chhattisgarh','goa','gujarat','haryana','himachal-pradesh','jharkhand','karnataka','kerala','madhya-pradesh','maharashtra','manipur','meghalaya','mizoram','nagaland','odisha','punjab','rajasthan','sikkim','tamil-nadu','telangana','tripura','uttarakhand','uttar-pradesh','west-bengal','andaman-and-nicobar-islands','dnh-and-dd','jammu-and-kashmir','ladakh'];
 const U={d3:'https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js',tj:'https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js',
@@ -70,8 +96,8 @@ const IT=(window.MAPDATA||'').trim().split('\n').filter(Boolean).map(l=>{const a
 const GK='gc_map_gone',UK='gc_map_ui';
 let gone=[];LS.get(GK,[]).forEach(id=>{const i=IT.find(z=>z.id===id);if(i){i.gone=true;gone.push(i)}});
 const saved=LS.get(UK,{});
-let top=saved.top==='W'?'W':'I',wr=REG[saved.wr]&&saved.wr!=='IN'?saved.wr:'SA',rg=top==='I'?'IN':wr,mode=saved.mode==='ph'?'ph':'po',lab=saved.lab!==false,on=new Set(Array.isArray(saved.on)?saved.on:['mt','rv']);
-const saveUI=()=>LS.set(UK,{top,wr,mode,lab,on:[...on]});
+let top=saved.top==='W'?'W':'I',wr=REG[saved.wr]&&saved.wr!=='IN'?saved.wr:'SA',rg=top==='I'?'IN':wr,mode=saved.mode==='ph'?'ph':'po',lab=saved.lab!==false,on=new Set(Array.isArray(saved.on)?saved.on:['mt','rv']),og=typeof saved.og==='string'?saved.og:null,AV=new Set();
+const saveUI=()=>LS.set(UK,{top,wr,mode,lab,on:[...on],og});
 let IND=null,CW=null,PH=null,SS=null,pr,pa,gp,gh,gz,SV,zoomB,T=null,selId=null,HLL=[],SL=[],raf=0,HH=300,lt=0,lastTap=null,CF=[],CIDX={},NB=[],CN=[];
 const regItems=()=>{const b=REG[rg][1];return IT.filter(i=>!i.gone&&(rg==='IN'?i.r==='I':i.r==='W'&&i.x>=b[0]&&i.x<=b[2]&&i.y>=b[1]&&i.y<=b[3]))};
 /* ---- loading (kept on the device after the first time, so the maps also open offline) ---- */
@@ -130,8 +156,15 @@ vis.slice().sort((a,b)=>(b.i.id===selId)-(a.i.id===selId)||(b.i.s-a.i.s)).forEac
 if(q){occ.push([q[0],q[1],q[0]+w,q[1]+13]);tx(gp,q[3],q[1]+10,o.i.n,{a:q[2]})}
 else if(o.i.id===selId){tx(gp,Math.min(Math.max(2,o.sx+8),W-2-w),Math.min(Math.max(12,o.sy+4),HH-4),o.i.n,{a:'start'})}});
 if(rg==='IN'&&mode==='po')SL.forEach(s=>{if(s.a*k*k<650)return;const x=T.applyX(s.x),y=T.applyY(s.y),w=tw(s.name),b=[x-w/2,y-7,x+w/2,y+7];if(!overlaps(b,occ)){occ.push(b);tx(gp,x,y+4,s.name,{a:'middle',c:'var(--muted)'})}})}}
-function chips(){const av=new Set(regItems().map(i=>i.k));const keep=[...on].filter(k=>av.has(k));on=new Set(keep.length?keep:['mt','rv'].filter(k=>av.has(k)));$('ly').innerHTML='';
-Object.keys(LN).filter(k=>av.has(k)).forEach(k=>{const b=document.createElement('button');b.className=on.has(k)?'on':'';const s=SH[k];b.innerHTML='<i class="dot" style="background:var(--c-'+s[1]+');clip-path:'+CP[s[0]]+';border-radius:'+(s[0]==='cir'?'50%':'0')+'"></i>'+LN[k];b.onclick=()=>{on.has(k)?on.delete(k):on.add(k);b.className=on.has(k)?'on':'';saveUI();layNow()};$('ly').appendChild(b)})}
+function grpBadge(){[...$('lg').children].forEach(b=>{const g=GR.find(x=>x[0]===b.dataset.n),c=g[1].filter(k=>AV.has(k)&&on.has(k)).length,e=b.querySelector('.bd');if(c){if(e)e.textContent=c;else b.insertAdjacentHTML('beforeend','<span class="bd">'+c+'</span>')}else if(e)e.remove()})}
+function chips(){const av=AV=new Set(regItems().map(i=>i.k));const keep=[...on].filter(k=>av.has(k));on=new Set(keep.length?keep:['mt','rv'].filter(k=>av.has(k)));
+const gs=GR.map(g=>({n:g[0],ks:g[1].filter(k=>av.has(k))})).filter(g=>g.ks.length);
+if(og!==''&&!gs.some(g=>g.n===og))og=(gs.find(g=>g.ks.some(k=>on.has(k)))||gs[0]||{n:''}).n;
+$('lg').innerHTML='';$('ly').innerHTML='';
+gs.forEach(g=>{const b=document.createElement('button');b.dataset.n=g.n;b.className=g.n===og?'sel':'';b.textContent=g.n;b.onclick=()=>{og=og===g.n?'':g.n;saveUI();chips()};$('lg').appendChild(b)});
+grpBadge();
+const cur=gs.find(g=>g.n===og);$('ly').style.display=cur?'flex':'none';
+if(cur)cur.ks.forEach(k=>{const b=document.createElement('button');b.className=on.has(k)?'on':'';const s=SH[k];b.innerHTML='<i class="dot" style="background:var(--c-'+s[1]+');clip-path:'+CP[s[0]]+';border-radius:'+(s[0]==='cir'?'50%':'0')+'"></i>'+LN[k];b.onclick=()=>{on.has(k)?on.delete(k):on.add(k);b.className=on.has(k)?'on':'';saveUI();grpBadge();layNow()};$('ly').appendChild(b)})}
 /* ---- drawing ---- */
 async function render(){const ph=mode==='ph';if(ph)await loadPh();if(rg==='IN'&&!ph)await stateShapes();
 const b=REG[rg][1],geo={type:'MultiPoint',coordinates:[[b[0],b[1]],[b[2],b[3]]]};
@@ -155,7 +188,7 @@ T=d3.zoomIdentity;selId=null;HLL=[];
 zoomB=d3.zoom().scaleExtent([1,14]).extent([[0,0],[W,HH]]).translateExtent([[0,0],[W,HH]]).on('zoom',e=>{T=e.transform;gz.attr('transform',T.toString());lay()});
 svg.call(zoomB).on('dblclick.zoom',null);
 layNow()}
-function markReg(){[...$('cr').children].forEach(c=>c.className=c.dataset.k===rg?'on':'');$('t1').className=top==='I'?'on':'';$('t2').className=top==='W'?'on':'';$('cr').style.display=top==='W'?'flex':'none';$('bd').textContent=REG[rg][0];$('bp').className=mode==='po'?'on':'';$('bh').className=mode==='ph'?'on':'';$('bl').className=lab?'on':''}
+function markReg(){[...$('cr').children].forEach(c=>c.className=c.dataset.k===rg?'on':'');$('t1').className=top==='I'?'on':'';$('t2').className=top==='W'?'on':'';$('cr').style.display=top==='W'?'flex':'none';$('bd').textContent=(top==='W'?'World \u203a ':'')+REG[rg][0]+' \u203a '+(mode==='ph'?'Physical':'Political');$('bp').className=mode==='po'?'on':'';$('bh').className=mode==='ph'?'on':'';$('bl').className=lab?'on':''}
 async function go(){markReg();chips();upd();saveUI();await render()}
 function ui(){Object.keys(REG).filter(k=>k!=='IN').forEach(k=>{const b=document.createElement('button');b.textContent=REG[k][0];b.dataset.k=k;b.onclick=()=>{rg=wr=k;note('');go()};$('cr').appendChild(b)});
 $('t1').onclick=()=>{top='I';rg='IN';note('');go()};
