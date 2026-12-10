@@ -430,4 +430,14 @@ cb|W|*Mongolia|103|46.8|Landlocked; Gobi|Mongolia
 is|W|*Sakhalin|142.8|50.5|Island of Russia
 is|W|*Luzon|121|16|Largest island of the Philippines; Manila
 nw|W|*Kuril Islands|148|45.5|Disputed between Japan and Russia
-nw|W|*Kamchatka|159|56|Peninsula in Russia’s far east`;
+nw|W|*Kamchatka|159|56|Peninsula in Russia’s far east
+mt|I|Himalayas|84|28.6|Young fold mountains; three parallel ranges: Great Himalaya (Himadri), Lesser Himalaya (Himachal), Outer Himalaya (Shivalik); Kanchenjunga is the highest peak in India
+mt|W|Pyrenees|0.7|42.7|France–Spain border; Andorra lies in the range|France;Spain
+mt|W|Apennines|12.5|43.4|Backbone of the Italian peninsula|Italy
+mt|W|Carpathians|24.8|47.7|Arc through Slovakia, Poland, Ukraine, Romania|Slovakia;Poland;Ukraine;Romania
+mt|W|Scandinavian Mountains|14.7|66|Norway–Sweden border|Norway;Sweden
+mt|W|Sierra Nevada|-119|37.5|California, USA
+mt|W|Cascade Range|-121.7|46.5|Pacific North-west of USA and Canada; volcanic peaks
+mt|W|Brooks Range|-150|68.5|Northern Alaska
+mt|W|Sierra Madre Occidental|-106.5|26.5|Western Mexico
+mt|W|Sierra Madre Oriental|-99.7|24.5|Eastern Mexico`;

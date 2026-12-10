@@ -6,9 +6,9 @@
    - The page itself is network-first, so users always get your latest version when online;
      the cached copy is used only when offline or the network fails.
    Bump CACHE only if you change the precache list. */
-const CACHE = 'testmaker-shell-v11';
+const CACHE = 'testmaker-shell-v12';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
-               './icon.png', './mapping.html', './mapping-data.js', './pyq-data.js'];
+               './icon.png', './mapping.html', './mapping-data.js', './mapping-shapes.js', './pyq-data.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(

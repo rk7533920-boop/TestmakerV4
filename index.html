@@ -3306,6 +3306,7 @@ async function initApp(){
   try{ srEnsure(); }catch(e){}
   renderBank();
   checkBackupReminder();
+  noticeRun();   // start-up notices now, as soon as everything is loaded
   setTimeout(()=>{ pyqSeed(); }, 3500);
   setTimeout(()=>{ cleanLegacyCopy().catch(e=>console.warn(e)); }, 5000);
   setTimeout(()=>{ repairSplitWords(); }, 1500);
@@ -5168,7 +5169,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-57';
+const APP_BUILD = 'index-58';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -10380,18 +10381,31 @@ function plOverShow(L){
     +L.map(o=>'<div class="pl-ovr"><div><b>'+escH(o.s)+'</b> \u00b7 '+(o.od?'past its planned end':fmtN(o.q)+' question'+(o.q===1?'':'s')+' behind')+'<small>'+(o.od?'Planned end was '+plFmt(o.e)+', '+fmtN(o.q)+' question'+(o.q===1?'':'s')+' still to go':'Done '+fmtN(o.dn)+', should be at '+fmtN(o.should)+(o.days?' \u00b7 about '+o.days+' day'+(o.days===1?'':'s')+' of work':''))+'</small></div>'+(o.sh>=1?'<button class="primary sm" onclick="plOverShift(\''+escH(o.s).replace(/'/g,"\\'")+'\')">Shift plan</button>':'')+'</div>').join('');
   $h('plOverOverlay').classList.add('open');
 }
-function plOverClose(){ $h('plOverOverlay').classList.remove('open'); }
-function plOverShift(name){ plOverClose(); plList=[name]; plShift(0); }
-function plOverMaybe(){
+function plOverClose(next){ $h('plOverOverlay').classList.remove('open'); if(next!==false) setTimeout(wyMaybe,250); }   // the mistakes sheet, if due, follows once this one is closed
+function plOverShift(name){ plOverClose(false); plList=[name]; plShift(0); }
+/* Start-up notices (build index-58): "Behind your plan" first, then "Revise your mistakes". Never two at once and never on top of another sheet:
+   noticeOpen() says whether one is showing; noticeRun() runs as soon as the app has loaded (end of initApp), tries again while something else is open, and on returning to the app. */
+function noticeOpen(){ return !!(document.getElementById('plOverOverlay').classList.contains('open') || document.getElementById('wyOverlay').classList.contains('open') || document.getElementById('keysIntro') || document.getElementById('resumeBox')); }
+function plOverMaybe(){      // resolves true when the Behind sheet was shown
   try{
-    const td=localDayStr(); if(localStorage.getItem('gc_overday')===td) return;
-    if(session&&!session.done&&document.body.classList.contains('t-run')) return;
-    if(!plHas()) return;
-    plSeenLoad().then(()=>{ const L=plOverList(); if(!L.length) return; try{ localStorage.setItem('gc_overday',td); }catch(e){} plOverShow(L); });
-  }catch(e){ console.warn(e); }
+    const td=localDayStr(); if(localStorage.getItem('gc_overday')===td) return Promise.resolve(false);
+    if(session&&!session.done&&document.body.classList.contains('t-run')) return Promise.resolve(false);
+    if(!plHas() || noticeOpen()) return Promise.resolve(false);
+    return plSeenLoad().then(()=>{ if(noticeOpen()) return false; const L=plOverList(); if(!L.length) return false; try{ localStorage.setItem('gc_overday',td); }catch(e){} plOverShow(L); return true; }).catch(()=>false);
+  }catch(e){ console.warn(e); return Promise.resolve(false); }
 }
-setTimeout(plOverMaybe,5000);
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(plOverMaybe,1500); });
+let _ntBusy=false, _ntTry=0;
+async function noticeRun(){
+  if(_ntBusy) return; _ntBusy=true;
+  try{
+    if(!bank.length) return;                                    // questions not loaded yet
+    if(noticeOpen()){ if(++_ntTry<=60) setTimeout(noticeRun,1000); return; }   // something else is open: look again in a second
+    const shown=await plOverMaybe();
+    if(!shown) wyMaybe();
+  }catch(e){ console.warn(e); } finally{ _ntBusy=false; }
+}
+setTimeout(noticeRun,5000);                                      // safety net; the normal start is at the end of initApp
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ _ntTry=0; setTimeout(noticeRun,500); } });
 /* ---- Last day's mistakes: shown once a day, on the first open of that day, with Dismiss and Give test ----
    Mistakes of the most recent earlier day = questions last answered on that day whose last answer was wrong (right-in-a-row 0, wrong count above 0).
    Nothing is stored or changed except the on/off switch (Profile > Revision method, settings.wyOn, default on) and a device-only day marker (localStorage gc_wyday).
@@ -10416,7 +10430,7 @@ function wyShow(day,L){
   $h('wyBody').textContent='You got '+L.length+' question'+(L.length===1?'':'s')+' wrong '+when+'. Practise '+(L.length===1?'it':'them')+' now?';
   $h('wyOverlay').classList.add('open');
 }
-function wyClose(){ $h('wyOverlay').classList.remove('open'); }
+function wyClose(){ $h('wyOverlay').classList.remove('open'); setTimeout(plOverMaybe,300); }   // if the Behind sheet has not been shown today, it comes now
 function wyGo(){
   wyClose();
   if(session && !session.done){ switchTab('test'); showToast('Finish your current test first.','warn'); return; }
@@ -10432,19 +10446,19 @@ function wyMaybe(){
     if(!bank.length) return;                                                          // questions not loaded yet: try again later
     if(session&&!session.done) return;
     if(document.body.classList.contains('t-run')) return;
-    if(document.getElementById('plOverOverlay').classList.contains('open') || document.getElementById('keysIntro')) return;   // never on top of another notice
+    if(noticeOpen()) return;   // never on top of another notice
     const r=wyList();
     try{ localStorage.setItem('gc_wyday',td); }catch(e){}
     if(r.list.length) wyShow(r.day,r.list);
   }catch(e){ console.warn(e); }
 }
-[6500,15000,40000].forEach(t=>setTimeout(wyMaybe,t));
+[6500,15000,40000].forEach(t=>setTimeout(noticeRun,t));
 try{
   const _ti=document.getElementById('testIdle');
   if(_ti) _ti.addEventListener('click',e=>{ if(e.target.closest && e.target.closest('.modebtn') && !e.target.closest('#rdBox')) setupPanelsClose(); });   // Practice, Exam, Test series / PYQ / Combined
   const _qc=document.getElementById('qCount'); if(_qc) _qc.addEventListener('focus',()=>setupPanelsClose());
 }catch(e){ console.warn(e); }
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(wyMaybe,2000); });
+/* (the visibility check for both sheets is noticeRun, above) */
 /* ---- Breaks sheet ---- */
 function plBrkOpen(d){
   plEnsure();
