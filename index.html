@@ -1256,6 +1256,7 @@ html[data-look="new"] .wk-row{border-width:2px;border-bottom-width:4px;border-ra
       <button class="lrow" onclick="pfOpen('appearance')"><span>Appearance<small id="pfThemeSub"></small></span><span class="chev">›</span></button>
       <div class="grp-h">Questions and help</div>
       <button class="lrow" onclick="pfOpen('pyq')"><span>Previous year questions<small id="pfPyqSub"></small></span><span class="chev">&#8250;</span></button>
+      <button class="lrow" onclick="pfOpen('ncert')"><span>NCERT questions<small id="pfNcertSub"></small></span><span class="chev">&#8250;</span></button>
       <button class="lrow" onclick="dupOpen()"><span>Remove duplicate questions</span><span class="chev">&#8250;</span></button>
       <button class="lrow danger" style="margin-top:30px;" onclick="deleteAllFromSettings()">Delete all my questions</button>
     </div>
@@ -1270,6 +1271,11 @@ html[data-look="new"] .wk-row{border-width:2px;border-bottom-width:4px;border-ra
       <span id="pyqYears" style="display:none;"></span>
       <div id="pyqList"></div>
       <button class="lrow danger" id="pyqClear" style="margin-top:14px;display:none;" onclick="pyqClearAll()">Reset all to the PDF numbers</button>
+    </div>
+    <div id="pfSub-ncert" style="display:none;">
+      <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>NCERT questions</h2></div>
+      <p class="muted">Arihant NCERT MCQs with answers and explanations. Download them as a file; to put them back into the app use Questions › Restore from a file.</p>
+      <div id="ncertList"></div>
     </div>
     <div id="pfSub-revision" style="display:none;">
       <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>Revision method</h2></div>
@@ -3307,7 +3313,7 @@ async function initApp(){
   renderBank();
   checkBackupReminder();
   noticeRun();   // start-up notices now, as soon as everything is loaded
-  setTimeout(()=>{ pyqSeed(); }, 3500);
+  setTimeout(()=>{ Promise.resolve(pyqSeed()).catch(()=>{}).then(()=>ncertSeed()); }, 3500);
   setTimeout(()=>{ cleanLegacyCopy().catch(e=>console.warn(e)); }, 5000);
   setTimeout(()=>{ repairSplitWords(); }, 1500);
   setTimeout(()=>{ dailyBackup(); }, 6000);
@@ -10900,8 +10906,8 @@ function enhanceResults(total,correct,incorrect,unattempted,accuracy){
 /* Profile and Settings */
 function openProfile(){ try{ pfBack(); }catch(e){} switchTab('profile'); }
 /* Profile is a short menu; Appearance and Revision & flags open as their own page and the back arrow returns to the menu */
-function pfOpen(k){ const h=$h('pfHome'); if(h) h.style.display='none'; ['appearance','revision','pyq'].forEach(x=>{ const e=$h('pfSub-'+x); if(e) e.style.display = x===k ? '' : 'none'; }); if(k==='pyq'){ try{ pyqEditRender(); }catch(e){ logIssue('pyq-screen', errBrief(e), String(e&&e.message).slice(0,60)); } } window.scrollTo(0,0); }
-function pfBack(){ try{ pyqFlush(); }catch(e){} ['appearance','revision','pyq'].forEach(x=>{ const e=$h('pfSub-'+x); if(e) e.style.display='none'; }); const h=$h('pfHome'); if(h) h.style.display=''; try{ renderProfile(); }catch(e){} window.scrollTo(0,0); }
+function pfOpen(k){ const h=$h('pfHome'); if(h) h.style.display='none'; ['appearance','revision','pyq','ncert'].forEach(x=>{ const e=$h('pfSub-'+x); if(e) e.style.display = x===k ? '' : 'none'; }); if(k==='ncert'){ try{ ncertRender(); }catch(e){ logIssue('ncert-screen', errBrief(e), String(e&&e.message).slice(0,60)); } } if(k==='pyq'){ try{ pyqEditRender(); }catch(e){ logIssue('pyq-screen', errBrief(e), String(e&&e.message).slice(0,60)); } } window.scrollTo(0,0); }
+function pfBack(){ try{ pyqFlush(); }catch(e){} ['appearance','revision','pyq','ncert'].forEach(x=>{ const e=$h('pfSub-'+x); if(e) e.style.display='none'; }); const h=$h('pfHome'); if(h) h.style.display=''; try{ renderProfile(); }catch(e){} window.scrollTo(0,0); }
 function accountState(){
   if(typeof inClaudeViewer==='function' && inClaudeViewer()) return 'viewer';
   let u=null;
@@ -10921,6 +10927,7 @@ function renderProfile(){
   { const m={afwChk:afwOn(),anCm:anOn('cm'),anCr:anOn('cr'),anDa:anOn('da'),anSf:anOn('sf')}; Object.keys(m).forEach(id=>{ const e=$h(id); if(e) e.checked=m[id]; }); const c=$h('anCr'); if(c) c.disabled=!anOn('cm'); const f=$h('anSf'); if(f) f.disabled=!anOn('da'); }
   { const t=(settings.theme==='dark'||settings.theme==='light')?settings.theme:'auto'; const e=$h('pfThemeSub'); if(e) e.textContent=t==='auto'?'Auto':(t==='dark'?'Dark':'Light'); const r=$h('pfRevSub'); if(r) r.textContent=smartOn()?'Smart revision':'Manual spaced repetition'; }
   { const e=$h('pfPyqSub'); if(e){ const n=Object.keys(pyqManual()).length; e.textContent = n ? n+' number'+(n===1?'':'s')+' changed' : 'Past 10 years, '+PYQ_FROM+' to '+PYQ_TO; } }
+  { const e=$h('pfNcertSub'); if(e){ const n=Object.values(ncertCounts()).reduce((a,b)=>a+b,0); e.textContent = n ? fmtN(n)+' questions · download' : 'Being added…'; } }
   $h('pfSolved').textContent=fmtN(totalAttempted()); $h('pfStreak').textContent=($h('streakN')||{}).textContent||'0'; $h('pfTests').textContent=(history||[]).length;
 }
 /* ===== Profile > Previous year questions (builds index-41, index-42) =====
@@ -11015,6 +11022,48 @@ async function pyqSeed(){
     window.PYQ_BANK=null;
   }catch(e){ try{ logIssue('pyq-seed-failed', errBrief(e), 'ps'); }catch(x){} }
   finally{ _seedBusy=false; }
+}
+/* ===== Built-in NCERT questions (Arihant NCERT MCQs) =====
+   ncert-bank.js (window.NCERT_BANK, rows [subject, question, [A,B,C,D], answer letter, explanation]) is added to the student's own bank once, the same way as the PYQs:
+   subject = Economics / Geography / History / Polity, topic "NCERT", exam tag "Arihant NCERT MCQs" (no year, so they are Test series questions, not PYQs).
+   settings.ncertSeedV remembers it was done; raise NCERT_BANK_VER when ncert-bank.js gets new questions (tools/build_ncert_bank.py adds PDFs to it).
+   Profile > NCERT questions lists them by subject and downloads them as a JSON file that Restore from a file puts back into the app. */
+const NCERT_BANK_VER=1, NCERT_TAG='Arihant NCERT MCQs', NCERT_TOPIC='NCERT'; let _ncSeedBusy=false;
+function ncertLoadBank(){ return new Promise(res=>{ if(window.NCERT_BANK) return res(true); const sc=document.createElement('script'); sc.src='ncert-bank.js?v='+NCERT_BANK_VER; sc.onload=()=>res(!!window.NCERT_BANK); sc.onerror=()=>res(false); document.head.appendChild(sc); }); }
+async function ncertSeed(){
+  if(_ncSeedBusy || (settings.ncertSeedV|0)>=NCERT_BANK_VER) return;
+  if(session && !session.done){ setTimeout(ncertSeed,60000); return; }   // not in the middle of a test
+  _ncSeedBusy=true;
+  try{
+    if(!(await ncertLoadBank())) return;   // offline on the very first open: tried again next time
+    try{ showToast('Loading the NCERT questions into your app (one time, please wait)\u2026','info'); }catch(e){}
+    const K='ABCD', items=window.NCERT_BANK.map(r=>({subject:r[0], topic:NCERT_TOPIC, text:r[1], options:r[2].map((t,i)=>({key:K[i],text:t})), correctKey:String(r[3]).toUpperCase(), sourceTag:NCERT_TAG, explanation:r[4]||null}));
+    await importFromText(JSON.stringify({bank:items}), true);
+    settings.ncertSeedV=NCERT_BANK_VER; persistSettings();
+    window.NCERT_BANK=null;
+    try{ ncertRender(); }catch(e){}
+  }catch(e){ try{ logIssue('ncert-seed-failed', errBrief(e), 'ns'); }catch(x){} }
+  finally{ _ncSeedBusy=false; }
+}
+function isNcertQ(q){ return !!q && q.topic===NCERT_TOPIC && /^Arihant NCERT/i.test(String(q.sourceTag||'')); }
+function ncertCounts(){ const m={}; liveBank().forEach(q=>{ if(isNcertQ(q)) m[q.subject]=(m[q.subject]||0)+1; }); return m; }
+function ncertRender(){
+  const box=$h('ncertList'); if(!box) return;
+  const m=ncertCounts(), subs=Object.keys(m).sort(), total=subs.reduce((a,k)=>a+m[k],0);
+  if(!total){ box.innerHTML='<p class="empty">'+((settings.ncertSeedV|0)>=NCERT_BANK_VER?'There are no NCERT questions in your app right now.':'The NCERT questions are still being added. Keep the app open with an internet connection for a moment and come back.')+'</p>'; return; }
+  box.innerHTML=subs.map(k=>'<div class="lrow" style="cursor:default;"><span>'+escH(k)+'<small>'+fmtN(m[k])+' questions</small></span><button class="secondary" onclick="ncertDownload('+escH(JSON.stringify(JSON.stringify(k)))+')">Download</button></div>').join('')
+    + '<button class="primary" style="margin-top:14px;width:100%;" onclick="ncertDownload()">Download all ('+fmtN(total)+')</button>';
+}
+async function ncertDownload(subjJson){
+  try{
+    const subj = subjJson ? JSON.parse(subjJson) : null;
+    const list=liveBank().filter(q=>isNcertQ(q) && (!subj || q.subject===subj));
+    if(!list.length){ showToast('There are no NCERT questions to download yet.','info'); return; }
+    const out=[];
+    await qEach(list, 500, part=>{ part.forEach(q=>out.push({subject:q.subject, topic:q.topic, text:q.text, options:q.options, correctKey:q.correctKey, sourceTag:q.sourceTag||null, explanation:q.explanation||null})); });
+    triggerFileDownload(JSON.stringify({app:'ghatnachakra-test-maker', version:2, exportedAt:new Date().toISOString(), bank:out}), 'NCERT-'+sanitizeFilename(subj||'all-subjects')+'-questions.json');
+    showToast(out.length+' question'+(out.length===1?'':'s')+' downloaded.','info');
+  }catch(e){ try{ logIssue('ncert-download-failed', errBrief(e), 'nd'); }catch(x){} showToast('Could not download the questions. Please try again.','error'); }
 }
 /* ===== Choose your own: PYQs or Test series (build index-49) =====
    A question is a PYQ when one of its exam tags is a recognised exam with a year ("UPSC Prelims 2019", "UPPSC Pre 2018"); it belongs to Test series when it has any other tag

@@ -332,3 +332,8 @@ Asked for by the owner: the "Behind your plan" sheet used to wait 5 seconds, and
 - Closing the Behind sheet (cross, backdrop or Keep dates) lets the mistakes sheet follow 0.25 s later; Shift plan does not (it opens the planner). Closing the mistakes sheet lets the Behind sheet come if it has not been shown that day. Both are still once a day (`gc_overday`, `gc_wyday`) and never during a running test.
 - `APP_BUILD` is `index-58`.
 
+
+## Built-in NCERT questions (Arihant NCERT MCQs)
+- `ncert-bank.js` (`window.NCERT_BANK`, rows `[subject, question, [A,B,C,D], answer letter, explanation]`) is loaded once per student by `ncertSeed()` (index.html, next to `pyqSeed`) and added through `importFromText`. Subjects: Economics, Geography, History, Polity. Every question: topic `NCERT`, exam tag `Arihant NCERT MCQs` (no year, so it is a Test series question, not a PYQ). `settings.ncertSeedV` remembers it was done; raise `NCERT_BANK_VER` when the file gets new questions.
+- Profile > NCERT questions (`pfSub-ncert`, `ncertRender`, `ncertDownload`) lists them by subject and downloads a `{bank:[...]}` JSON per subject or all; that file restores through Questions > Restore from a file.
+- Adding another PDF: `python3 tools/build_ncert_bank.py "Subject=book.pdf"` (needs poppler `pdftotext`). `tools/ncert_parse.py` reads the Arihant two-column layout (question numbers hang at the column edge; `Ans. (x)` / `Exp.` per chapter question; Practice Sets 1-3 take answers from the key table and have no explanations). Questions whose number is lost in the layout are skipped and listed in the script output.
