@@ -34,7 +34,7 @@ button:disabled{opacity:.45;cursor:default}
 .lv4 button{border-radius:10px;min-height:34px;padding:4px 11px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
 .lv4 button.sel{border:2px solid var(--ink);padding:3px 10px}
 .lv4 .bd{min-width:18px;height:18px;border-radius:9px;background:var(--ink);color:var(--ink-text);font-size:11px;line-height:18px;text-align:center;padding:0 5px}
-.lv5{padding-left:8px;border-left:3px solid var(--border)}
+.lv5{padding-left:0;border-left:none}
 .lv5 button{border-radius:999px;min-height:32px;padding:4px 11px;font-size:13px}
 .tools{margin:8px 0 0}
 .tools button{flex:1}
@@ -189,13 +189,10 @@ else if(o.i.id===selId){tx(gp,Math.min(Math.max(2,o.sx+8),W-2-w),Math.min(Math.m
 if(rg==='IN'&&mode==='po')SL.forEach(s=>{if(s.a*k*k<650)return;const x=T.applyX(s.x),y=T.applyY(s.y),w=tw(s.name),b=[x-w/2,y-7,x+w/2,y+7];if(!overlaps(b,occ)){occ.push(b);tx(gp,x,y+4,s.name,{a:'middle',c:'var(--muted)'})}})}}
 function grpBadge(){[...$('lg').children].forEach(b=>{const g=GR.find(x=>x[0]===b.dataset.n),c=g[1].filter(k=>AV.has(k)&&on.has(k)).length,e=b.querySelector('.bd');if(c){if(e)e.textContent=c;else b.insertAdjacentHTML('beforeend','<span class="bd">'+c+'</span>')}else if(e)e.remove()})}
 function chips(){const av=AV=new Set(regItems().map(i=>i.k));const keep=[...on].filter(k=>av.has(k));on=new Set(keep.length?keep:['mt','rv'].filter(k=>av.has(k)));
-const gs=GR.map(g=>({n:g[0],ks:g[1].filter(k=>av.has(k))})).filter(g=>g.ks.length);
-if(og!==''&&!gs.some(g=>g.n===og))og=(gs.find(g=>g.ks.some(k=>on.has(k)))||gs[0]||{n:''}).n;
-$('lg').innerHTML='';$('ly').innerHTML='';
-gs.forEach(g=>{const b=document.createElement('button');b.dataset.n=g.n;b.className=g.n===og?'sel':'';b.textContent=g.n;b.onclick=()=>{og=og===g.n?'':g.n;saveUI();chips()};$('lg').appendChild(b)});
-grpBadge();
-const cur=gs.find(g=>g.n===og);$('ly').style.display=cur?'flex':'none';
-if(cur)cur.ks.forEach(k=>{const b=document.createElement('button');b.className=on.has(k)?'on':'';const s=SH[k];b.innerHTML='<i class="dot" style="background:var(--c-'+s[1]+');clip-path:'+CP[s[0]]+';border-radius:'+(s[0]==='cir'?'50%':'0')+'"></i>'+LN[k];b.onclick=()=>{on.has(k)?on.delete(k):on.add(k);b.className=on.has(k)?'on':'';saveUI();grpBadge();layNow()};$('ly').appendChild(b)})}
+/* build index-59: the three group buttons (Land & nature / Water / Countries & places) are gone; every layer that exists for this area shows as one row of chips, in the same order as before. */
+const ks=GR.reduce((a,g)=>a.concat(g[1]),[]).filter(k=>av.has(k));
+$('lg').innerHTML='';$('lg').style.display='none';$('ly').innerHTML='';$('ly').style.display=ks.length?'flex':'none';
+ks.forEach(k=>{const b=document.createElement('button');b.className=on.has(k)?'on':'';const s=SH[k];b.innerHTML='<i class="dot" style="background:var(--c-'+s[1]+');clip-path:'+CP[s[0]]+';border-radius:'+(s[0]==='cir'?'50%':'0')+'"></i>'+LN[k];b.onclick=()=>{on.has(k)?on.delete(k):on.add(k);b.className=on.has(k)?'on':'';saveUI();layNow()};$('ly').appendChild(b)})}
 /* ---- drawing ---- */
 async function render(){const ph=mode==='ph';gDs=gPl=gRv=null;if(ph)await loadPh();if(rg==='IN'&&!ph)await stateShapes();
 const b=REG[rg][1],geo={type:'MultiPoint',coordinates:[[b[0],b[1]],[b[2],b[3]]]};
