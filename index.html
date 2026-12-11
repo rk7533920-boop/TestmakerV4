@@ -1257,6 +1257,10 @@ html[data-look="new"] .wk-row{border-width:2px;border-bottom-width:4px;border-ra
       <div class="grp-h">Questions and help</div>
       <button class="lrow" onclick="pfOpen('pyq')"><span>Previous year questions<small id="pfPyqSub"></small></span><span class="chev">&#8250;</span></button>
       <button class="lrow" onclick="pfOpen('ncert')"><span>NCERT questions<small id="pfNcertSub"></small></span><span class="chev">&#8250;</span></button>
+      <div class="card pf-card">
+        <label class="st-sw pf-r"><input type="checkbox" id="slToggle" class="sw" onchange="setSlShare(this.checked)">Share my uploaded tests and NCERT questions in the Shared library</label>
+        <small class="muted" style="display:block;margin-top:4px;">Other students can then add them to their app from Add questions &#8250; Shared library. Turning it on also shares the tests you already uploaded and the NCERT questions.</small>
+      </div>
       <button class="lrow" onclick="dupOpen()"><span>Remove duplicate questions</span><span class="chev">&#8250;</span></button>
       <button class="lrow danger" style="margin-top:30px;" onclick="deleteAllFromSettings()">Delete all my questions</button>
     </div>
@@ -1406,6 +1410,16 @@ Ans. (b)
       <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Have the PYQ book PDF?</h3><button class="secondary sm" onclick="document.getElementById('pbFile').click()">Choose PDF</button><input id="pbFile" type="file" accept="application/pdf" style="display:none" onchange="pyqBookUpload(event)"></div>
       <div id="pbStatus" class="muted" style="font-size:12.5px;margin-top:6px;"></div>
       <button class="primary" id="pbGo" style="display:none;margin-top:8px;" onclick="pyqBookAdd()">Add these questions</button>
+    </div>
+
+    <div class="card" id="slCard">
+      <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Shared library</h3><button class="secondary sm" id="slOpenBtn" onclick="slToggleOpen()">Open</button></div>
+      <p class="muted" style="font-size:12.5px;margin:6px 0 0;">Tests shared by students and the NCERT questions. Tap Download to add a whole test to your app for practice.</p>
+      <div id="slBody" style="display:none;margin-top:8px;">
+        <p id="slStatus" class="muted" style="font-size:12px;margin:0 0 8px;"></p>
+        <div class="row" style="margin-bottom:8px;"><button class="secondary sm" onclick="slLoad(true)">Refresh</button></div>
+        <div id="slList"></div>
+      </div>
     </div>
     </div>
     <div id="bkLib" style="display:none;">
@@ -3313,7 +3327,7 @@ async function initApp(){
   renderBank();
   checkBackupReminder();
   noticeRun();   // start-up notices now, as soon as everything is loaded
-  setTimeout(()=>{ Promise.resolve(pyqSeed()).catch(()=>{}).then(()=>ncertSeed()); }, 3500);
+  setTimeout(()=>{ Promise.resolve(pyqSeed()).catch(()=>{}).then(()=>ncertSeed()).catch(()=>{}).then(()=>slPublishAll(false)); }, 3500);
   setTimeout(()=>{ cleanLegacyCopy().catch(e=>console.warn(e)); }, 5000);
   setTimeout(()=>{ repairSplitWords(); }, 1500);
   setTimeout(()=>{ dailyBackup(); }, 6000);
@@ -5885,6 +5899,7 @@ function saveBatch(){
   if(parsedBatch.length){ renderPreview(); } else { document.getElementById('previewCard').style.display='none'; checkHide(); suggestNextRange(); }
   renderBank();
   if(newQs.length) performBackup('save');
+  if(newQs.length){ try{ slSoon(); }catch(e){} }   // Shared library: the new test is added a few seconds later when sharing is on
 }
 function discardBatch(){
   checkHide();
@@ -10919,6 +10934,7 @@ function accountState(){
 function retryConnect(){ if(session && !session.done && !confirm('Reloading will pause your test. Continue?')) return; location.reload(); }
 function renderProfile(){
   try{ const sh=document.getElementById('shufToggle'); if(sh) sh.checked=settings.shuffleOpts===true; }catch(e){}
+  try{ const sl=document.getElementById('slToggle'); if(sl) sl.checked=slOn(); }catch(e){}
   if(!$h('pfName')) return;
   const nm=settings.name||'';
   $h('pfName').value=nm; $h('pfAvatar').textContent=(nm.trim().charAt(0)||'S').toUpperCase();
@@ -11064,6 +11080,131 @@ async function ncertDownload(subjJson){
     triggerFileDownload(JSON.stringify({app:'ghatnachakra-test-maker', version:2, exportedAt:new Date().toISOString(), bank:out}), 'NCERT-'+sanitizeFilename(subj||'all-subjects')+'-questions.json');
     showToast(out.length+' question'+(out.length===1?'':'s')+' downloaded.','info');
   }catch(e){ try{ logIssue('ncert-download-failed', errBrief(e), 'nd'); }catch(x){} showToast('Could not download the questions. Please try again.','error'); }
+}
+/* ===== Shared library (Add questions > Shared library) =====
+   Students can put each test they uploaded into one shared pool and anyone can add a whole test to their own app with one tap.
+   Firestore: sharedLib/{uid}_{hash of test name}  = file card {owner, ownerName, name, count, subjects, parts, sig, status, updatedAt}
+              sharedLib/{id}/parts/{i}              = {i, items:[question, ...]} (at most 30 questions / 400 KB each, like the saved batches)
+   A "test" is a test name in the exam tag (the Test series names); questions with no tag are grouped as "Untitled: Subject > Topic"; the built-in NCERT questions are one file per subject ("NCERT: History"). Built-in PYQs are never shared.
+   Sharing is switched on in Profile (settings.slShare, off by default); switching it on also shares the tests already uploaded. A file is re-sent only when its questions changed (sig).
+   Tests added FROM the library are remembered in settings.slSkip so they are not shared back again. Needs the sharedLib rule in the Firebase console (see CLAUDE.md). */
+const SL_COL='sharedLib'; let _slBusy=false, _slTimer=null, _slErr='', _slList=null, _slNote='';
+function slOn(){ return settings.slShare===true; }
+function setSlShare(v){
+  settings.slShare=!!v; prefPersist();
+  if(v){ _slErr=''; showToast('Sharing is on. Your uploaded tests are being added to the Shared library.','info'); slPublishAll(true); }
+  try{ slRenderStatus(); }catch(e){}
+}
+function slNames(q){
+  if(isNcertQ(q)) return ['NCERT: '+(q.subject||'General')];   // the built-in NCERT questions, one file per subject
+  const tags=tagParts(q.sourceTag);
+  if(!tags.length) return ['Untitled: '+(q.subject||'General')+' \u203A '+(q.topic||'General')];
+  return tags.filter(t=>!/^Arihant NCERT/i.test(t) && !examEntries(t).some(e=>e.year && examKnown(e.key)));
+}
+function slTests(){
+  const skip=new Set((settings.slSkip||[]).map(x=>String(x).toLowerCase())), m=new Map();
+  liveBank().forEach(q=>{
+    if(!q || q.arch) return;
+    slNames(q).forEach(n=>{ n=String(n).slice(0,120); if(skip.has(n.toLowerCase())) return; const k=n.toLowerCase(); if(!m.has(k)) m.set(k,{name:n,list:[]}); m.get(k).list.push(q); });
+  });
+  return Array.from(m.values());
+}
+function slSig(list){ return hashStr(list.map(q=>csig(q)).sort().join('|'))+'.'+list.length; }
+function slOwnerName(){ const u=(firebase.auth().currentUser||{}); return String(settings.name||(u.email?u.email.split('@')[0]:'')||'Student').slice(0,40); }
+function slErrText(e){ const c=String(e&&e.code||''); return /permission/i.test(c) ? 'The Shared library is not switched on in Firebase yet (permission denied). The app owner needs to add the sharedLib rule.' : 'Could not reach the Shared library right now. Check the connection and try again.'; }
+async function slPublish(t, mine){
+  const fs=firebase.firestore(), id=fbUid+'_'+hashStr(t.name.toLowerCase()), ref=fs.collection(SL_COL).doc(id), sig=slSig(t.list);
+  const old=mine.get(id); if(old && old.sig===sig && old.status==='ready') return 'same';
+  const list=t.list.slice(); if(LEAN_ACTIVE && list.some(q=>LEAN.has(q))) await qHydrate(list);
+  const items=list.map(q=>{ const o={subject:q.subject||'General', topic:q.topic||'General', text:q.text, options:(q.options||[]).map(x=>({key:x.key,text:x.text})), correctKey:q.correctKey}; if(q.num) o.num=String(q.num); if(q.sourceTag) o.sourceTag=q.sourceTag; if(q.explanation) o.explanation=q.explanation; return o; }).filter(o=>o.text && o.options.length>=2 && o.correctKey);
+  if(!items.length) return 'empty';
+  const parts=[]; let cur=[], bytes=0;
+  items.forEach(o=>{ const b=JSON.stringify(o).length; if(cur.length && (cur.length>=30 || bytes+b>400000)){ parts.push(cur); cur=[]; bytes=0; } cur.push(o); bytes+=b; });
+  if(cur.length) parts.push(cur);
+  const FV=firebase.firestore.FieldValue, subs=Array.from(new Set(items.map(o=>o.subject))).slice(0,8);
+  await ref.set({owner:fbUid, ownerName:slOwnerName(), name:t.name, count:items.length, subjects:subs, parts:parts.length, sig, status:'uploading', updatedAt:FV.serverTimestamp()});
+  for(let i=0;i<parts.length;i++) await ref.collection('parts').doc('p'+i).set({i, items:parts[i]});
+  for(let i=parts.length;i<((old&&old.parts)|0);i++){ try{ await ref.collection('parts').doc('p'+i).delete(); }catch(e){} }
+  await ref.update({status:'ready', updatedAt:FV.serverTimestamp()});
+  return 'sent';
+}
+async function slPublishAll(manual){
+  if(!slOn() || !fbOk() || _slBusy) return;
+  if(session && !session.done){ slSoon(60000); return; }   // not in the middle of a test
+  _slBusy=true; let sent=0;
+  try{
+    const fs=firebase.firestore(), snap=await fs.collection(SL_COL).where('owner','==',fbUid).get(), mine=new Map(snap.docs.map(d=>[d.id,d.data()]));
+    const tests=slTests();
+    for(const t of tests){ if(!slOn()) break; const r=await slPublish(t, mine); if(r==='sent') sent++; }
+    _slErr='';
+    if(manual) showToast(sent?('Shared '+sent+' test'+(sent===1?'':'s')+' to the library.'):'Your tests are already in the Shared library.','info');
+    _slList=null;
+  }catch(e){ _slErr=slErrText(e); try{ logIssue('shared-library-publish-failed', errBrief(e), 'slp'); }catch(x){} if(manual) showToast(_slErr,'error'); }
+  finally{ _slBusy=false; try{ slRenderStatus(); }catch(e){} }
+}
+function slToggleOpen(){
+  const b=$h('slBody'), btn=$h('slOpenBtn'); if(!b) return;
+  const open=b.style.display==='none'; b.style.display=open?'':'none'; if(btn) btn.textContent=open?'Close':'Open';
+  if(open){ try{ slLoad(false); }catch(e){} }
+}
+function slSoon(ms){ if(!slOn()) return; clearTimeout(_slTimer); _slTimer=setTimeout(()=>{ slPublishAll(false); }, ms||15000); }
+function slRenderStatus(){
+  const e=$h('slStatus'); if(!e) return;
+  let t = slOn() ? 'Sharing is on: your uploaded tests and the NCERT questions are added to this library automatically.' : 'Sharing is off. Your tests stay private. Turn it on in Profile to share yours.';
+  if(_slErr) t+=' '+_slErr; else if(_slNote) t+=' '+_slNote;
+  e.textContent=t;
+  const sw=$h('slToggle'); if(sw) sw.checked=slOn();
+}
+async function slLoad(force){
+  slRenderStatus();
+  const box=$h('slList'); if(!box) return;
+  if(!fbOk()){ box.innerHTML='<p class="empty">The Shared library needs the online account. Open the app with an internet connection and sign in.</p>'; return; }
+  if(_slList && !force){ slDraw(); return; }
+  box.innerHTML='<p class="empty">Loading\u2026</p>';
+  try{
+    const snap=await firebase.firestore().collection(SL_COL).orderBy('updatedAt','desc').limit(300).get();
+    const seen=new Map();   // the same test name shared by two students (e.g. the NCERT files) is listed once: the newest
+    snap.docs.map(d=>({id:d.id, ...d.data()})).filter(v=>v.status==='ready' && v.name).forEach(v=>{ const k=String(v.name).toLowerCase(); if(!seen.has(k)) seen.set(k,v); });
+    _slList=Array.from(seen.values());
+    _slErr=''; slDraw();
+  }catch(e){ _slErr=slErrText(e); box.innerHTML='<p class="empty">'+escH(_slErr)+'</p>'; slRenderStatus(); }
+}
+function slDraw(){
+  const box=$h('slList'); if(!box) return;
+  const L=_slList||[];
+  if(!L.length){ box.innerHTML='<p class="empty">Nothing here yet. When a student turns sharing on in Profile, their uploaded tests appear here.</p>'; return; }
+  const got=new Set((settings.slSkip||[]).map(x=>String(x).toLowerCase()));
+  box.innerHTML=L.map(v=>{
+    const mine=v.owner===fbUid, when=v.updatedAt&&v.updatedAt.toMillis?new Date(v.updatedAt.toMillis()).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+    const sub=fmtN(v.count)+' questions \u00b7 '+escH((v.subjects||[]).join(', '))+' \u00b7 '+(mine?'shared by you':'shared by '+escH(v.ownerName||'a student'))+(when?' \u00b7 '+when:'');
+    const btn=mine ? '<button class="secondary sm" onclick="slRemove(\''+escH(v.id)+'\',this)">Remove</button>' : '<button class="primary sm" onclick="slDownload(\''+escH(v.id)+'\',this)">'+(got.has(String(v.name).toLowerCase())?'Add again':'Download')+'</button>';
+    return '<div class="lrow" style="cursor:default;"><span>'+escH(String(v.name).slice(0,120))+'<small>'+sub+'</small></span>'+btn+'</div>';
+  }).join('');
+}
+async function slDownload(id, btn){
+  const old=btn.textContent; btn.disabled=true; btn.textContent='Adding\u2026';
+  try{
+    const fs=firebase.firestore(), ref=fs.collection(SL_COL).doc(id), m=await ref.get();
+    if(!m.exists){ showToast('That file is no longer in the library.','error'); _slList=null; slLoad(true); return; }
+    const md=m.data(), ps=await ref.collection('parts').orderBy('i').get();
+    if(ps.size<(md.parts|0) || md.status!=='ready'){ showToast('That file is still being uploaded. Try again in a minute.','error'); return; }
+    const items=[]; ps.docs.forEach(d=>(d.data().items||[]).forEach(x=>items.push(x)));
+    const errs=checkBank(items.map(x=>({...x}))); if(errs.length){ showToast('This file looks damaged and was not added.','error'); try{ logIssue('shared-library-bad-file', errs[0], 'slb'); }catch(x){} return; }
+    await importFromText(JSON.stringify({bank:items}), true);
+    const skip=Array.isArray(settings.slSkip)?settings.slSkip.slice():[]; if(!skip.some(x=>String(x).toLowerCase()===String(md.name).toLowerCase())) skip.push(String(md.name).slice(0,120));
+    settings.slSkip=skip.slice(-300); prefPersist();
+    btn.textContent='Added \u2713';
+  }catch(e){ try{ logIssue('shared-library-download-failed', errBrief(e), 'sld'); }catch(x){} showToast(slErrText(e),'error'); btn.textContent=old; btn.disabled=false; return; }
+  btn.disabled=false;
+}
+async function slRemove(id, btn){
+  if(!confirm('Remove this file from the Shared library? Questions already added to other students\u2019 apps stay with them.')) return;
+  btn.disabled=true;
+  try{
+    const ref=firebase.firestore().collection(SL_COL).doc(id), ps=await ref.collection('parts').get();
+    for(const d of ps.docs) await d.ref.delete();
+    await ref.delete(); _slList=null; showToast('Removed from the Shared library.','info'); slLoad(true);
+  }catch(e){ showToast(slErrText(e),'error'); btn.disabled=false; }
 }
 /* ===== Choose your own: PYQs or Test series (build index-49) =====
    A question is a PYQ when one of its exam tags is a recognised exam with a year ("UPSC Prelims 2019", "UPPSC Pre 2018"); it belongs to Test series when it has any other tag
