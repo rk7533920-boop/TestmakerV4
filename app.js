@@ -3599,7 +3599,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-71';
+const APP_BUILD = 'index-73';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -4348,32 +4348,7 @@ RULES:
 10. There is NO limit on the number of questions: give ALL the questions of the paper in one reply. Only if you truly run out of space, stop after a complete question (never in the middle of one) and write, outside the code block, one line: "Done up to Q<number>. Reply continue." When I reply "continue", carry on from the next question in a new code block in the same format, with no repeats. When the last question is done, write, outside the code block, one line: "All done. Total questions: N".
 
 Start now.`;
-const CLAUDE_FILE_PROMPT = `You are an expert exam-paper digitizer. I have attached a PDF (a test paper, a PYQ paper or a book with questions). Turn EVERY multiple-choice question in it into ONE downloadable file called questions.json (UTF-8) that I can import into my practice app. Do the whole PDF; never stop after a few questions.
-
-SUBJECT: if I type a subject name in my message, use it exactly as typed in every question. If I do not, give EACH question its own subject by reading what it asks (a mixed or full-length paper has many subjects). Do not stop to ask me.
-
-FILE FORMAT (valid JSON, nothing else in the file):
-{"book":"name of the book or test series, if shown","items":[
-{"num":"1","subject":"...","topic":"...","text":"...","options":[{"key":"a","text":"..."},{"key":"b","text":"..."},{"key":"c","text":"..."},{"key":"d","text":"..."}],"correctKey":"b","explanation":"...","sourceTag":"...","page":12}
-]}
-
-RULES:
-1. num: the paper's own question number, as text. Never skip a question and never invent one.
-2. topic: if the question sits under a printed topic / chapter / section heading that names a real topic, copy that heading. If it does not (the paper is mixed; a heading like Test 5, Paper I or Section A is not a topic), read the question and give it its own topic. Use your knowledge of the syllabus of UPSC CSE, UPPCS, UPPSC RO/ARO and other competitive exams (and web search if you have it, only for topic names). The PREFERRED NAMES list at the end is a guide, not a limit: use a name from it when it fits, otherwise use the standard syllabus name. Pick a revision-sized topic (not a whole subject, not one tiny fact) and spell it the same way every time; never make two names for one topic. Classify every question one by one, however many there are.
-3. options: keys are lowercase a, b, c, d (e only if the paper really has five), one entry per option. If the paper labels options A-D, 1-4 or (i)-(iv), convert them to a-d and write correctKey with the converted letter.
-4. text and options: copy exactly. Only repair line breaks and hyphenation caused by the PDF layout. Do not reword, shorten or correct anything. If a word cannot be read (a scan), write [unclear] instead of guessing.
-5. Statements (1. 2. 3. or I. II. III.) stay inside "text", each on its own line (use \\n).
-6. Match-the-following and tables: if the paper prints a table, write it inside "text" as pipe rows, one row per line, header row first, before the options. If it prints two lists, keep the lists (A. ... / 1. ...) as lines. Never describe a table in words.
-7. If several questions share a passage, data set or directions, repeat the full passage / directions at the start of the "text" of every question that uses it.
-8. If a question depends on a figure or map, describe it briefly in square brackets, e.g. [Figure: ...].
-9. correctKey: take it ONLY from the answer key / solutions in the PDF: a key table at the end (match by question number), an "Ans." line after the question, or a marked / ticked option. Write the lowercase letter. If the paper marks the question disputed or cancelled, write "*". If no answer is printed anywhere, write "" (empty). Never guess and never use your own knowledge.
-10. explanation: the printed explanation, copied as one paragraph. If it only says something like "See the explanation of above question", copy that earlier explanation in full. If none is printed, write "".
-11. sourceTag: the exam and year if printed for that question (e.g. "UPSC CSE 2021"); otherwise the test name (e.g. "Vision IAS Test 5"; if none is printed in a test paper, use the file name). For a book with neither, "".
-12. page: the PDF page number (first page of the PDF = 1) where the question starts.
-13. If the paper is bilingual, English only. Skip headers, footers, watermarks, page numbers, advertisements and social-media handles.
-14. The JSON must be valid: escape quotes and line breaks properly.
-
-BEFORE YOU DELIVER: load the file with a JSON parser to prove it opens, count the questions, and check that every question has text and at least 2 options. Put ALL the questions in this one file, however many there are. Only if it is truly impossible, split them into several files (questions-1.json, questions-2.json, ...) and tell me. In your message reply only with: the file link(s), the total number of questions, the count per subject and topic, and how many questions have an empty correctKey. Nothing else.`;
+const CLAUDE_FILE_PROMPT = `You are an expert exam-paper digitizer. I have attached a PDF (a test paper, a PYQ paper or a book with questions). Turn EVERY multiple-choice question in it into ONE downloadable file called questions.json (UTF-8) that I can import into my practice app. Do the whole PDF; never stop after a few questions. Accuracy matters more than speed: one wrong key or broken file costs me a whole attempt, so work carefully and check your own work.\n\nFILE FORMAT (valid JSON, nothing else in the file):\n{"book":"name of the book or test series, if shown","items":[\n{"num":"1","subject":"...","topic":"...","text":"...","options":[{"key":"a","text":"..."},{"key":"b","text":"..."},{"key":"c","text":"..."},{"key":"d","text":"..."}],"correctKey":"b","explanation":"...","sourceTag":"...","page":12}\n]}\n\nRULES:\n1. num: the paper's own question number, as text. Never skip a question and never invent one.\n2. SUBJECT: if I type a subject name in my message, use it exactly as typed for every question. If I do not, give EACH question its own subject. Use ONLY these subject names, spelled exactly like this: Polity, Economics, Geography, Agriculture, Modern History, Arts & Culture, Environment, International Relations, Governance, Science & Tech, Ethics, Indian Society, Uttar Pradesh Special, Aptitude & Reasoning, Current Affairs, Off Topic. Ancient and Medieval History go to Arts & Culture unless the PREFERRED NAMES list at the end already has a subject for them: then use that one. If a subject in PREFERRED NAMES fits better than these, use it exactly.\n3. TOPIC (consistency is the most important rule, because I add many papers over time and every question on the same idea must land in the same topic):\n   a. The PREFERRED NAMES list at the end is the MASTER LIST of topic names (grouped by subject). If a topic there fits the question, copy it character by character: same spelling, capital letters, spaces, & / and, and dash. Never make a second name for a topic that already exists there.\n   b. Never abbreviate and never use dotted initials. FR, F.R., Fund. Rights, Fundamental Rights and Fundamental Duties all become the one name in the list (Fundamental Rights and Duties). The same for every other topic: always the full standard name.\n   c. If a printed heading (chapter / section) names a real topic, match it to the master list and use the list's name; a heading like Test 5, Paper I or Section A is not a topic.\n   d. Only if NOTHING in the master list fits, create a new topic: the full standard syllabus name of UPSC CSE / UPPCS / UPPSC RO-ARO, Title Case, no abbreviations, revision-sized (not a whole subject, not one tiny fact). Use the identical spelling for every question that needs it, in this file and in your reply. Do not create two names for one idea.\n   e. Classify every question one by one, however many there are. A question goes under the subject and topic that its ANSWER is about.\n4. CURRENT AFFAIRS: a question is current affairs when its answer depends on a recent event or news item (a scheme, law, judgment, report or index, summit, appointment, award, mission, place in the news) or when the paper prints it under a Current Affairs section. Give such a question subject "Current Affairs" and ONE of these topics, spelled exactly: Polity and Governance; Economy; International Relations; Environment and Ecology; Science and Technology; Defence and Security; Social Issues and Schemes; Reports and Indices; Awards, Sports and Persons; Places in News; Culture in News. A question that tests a static concept (even if worded with a recent example) stays in its normal subject and topic.\n5. options: keys are lowercase a, b, c, d (e only if the paper really has five), one entry per option. If the paper labels options A-D, 1-4 or (i)-(iv), convert them to a-d and write correctKey with the converted letter.\n6. text and options: copy exactly. Only repair line breaks and hyphenation caused by the PDF layout. Do not reword, shorten or correct anything. If a word cannot be read (a scan), write [unclear] instead of guessing.\n7. Statements (1. 2. 3. or I. II. III.) stay inside "text", each on its own line (use \\n).\n8. Match-the-following and tables: if the paper prints a table, write it inside "text" as pipe rows, one row per line, header row first, before the options. If it prints two lists, keep the lists (A. ... / 1. ...) as lines. Never describe a table in words.\n9. If several questions share a passage, data set or directions, repeat the full passage / directions at the start of the "text" of every question that uses it.\n10. If a question depends on a figure or map, describe it briefly in square brackets, e.g. [Figure: ...].\n11. correctKey: take it ONLY from the answer key / solutions in the PDF: a key table at the end (match by question number), an "Ans." line after the question, or a marked / ticked option. Write the lowercase letter. If the paper marks the question disputed or cancelled, write "*". If no answer is printed anywhere, write "" (empty). Never guess and never use your own knowledge. Match key-table rows to question numbers with care: a shifted row is the worst mistake.\n12. explanation: the printed explanation, copied as one paragraph. If it only says something like "See the explanation of above question", copy that earlier explanation in full. If none is printed, write "".\n13. sourceTag: the name of the test, exactly as printed (e.g. "Vision IAS Test 5", "Forum IAS CA Test Nov 2025"); if no name is printed, the PDF file name without the extension. IMPORTANT: never write only an exam name plus a year (like UPSC CSE 2021, UPPSC 2019, BPSC 2020): my app hides such questions from my practice tests. If a question really comes from a real exam, write it as "PYQ Paper UPSC CSE 2021" (the extra word PYQ Paper is required). For a book with no test name, "".\n14. page: the PDF page number (first page of the PDF = 1) where the question starts.\n15. If the paper is bilingual, English only. Skip headers, footers, watermarks, page numbers, advertisements and social-media handles.\n16. The JSON must be valid: escape quotes and line breaks properly. Do not type the JSON by hand as one long text: put the questions in a Python list of dicts and write the file with json.dump(data, f, ensure_ascii=False, indent=1).\n\nBEFORE YOU DELIVER (run this in code, do not skip it):\n- Reload the file with json.load and confirm it opens.\n- Count the questions and compare with the highest question number printed in the PDF (and with the answer key's count). If they differ, find the missing or extra question and fix it.\n- Check every question: non-empty text, at least 2 options, keys unique lowercase letters, correctKey is one of the option keys or "*" or "", num is unique, subject and topic are non-empty.\n- Print every distinct subject > topic pair with its count. Check each pair against rules 2, 3 and 4: a name not in the master list or the fixed lists is NEW, and no two new names may be near-duplicates of each other or of a master-list name. Fix any spelling slip.\n- Re-read 5 random questions against the PDF (text, options, correctKey).\nPut ALL the questions in this one file, however many there are. Only if it is truly impossible, split them into several files (questions-1.json, questions-2.json, ...) and tell me.\n\nIn your message reply only with: the file link(s); the total number of questions; the count per subject and topic; the list of NEW topic or subject names you created (or "none"); how many questions have an empty correctKey; and any question numbers you could not read cleanly. Nothing else.`;
 let curPromptKind='text';
 /* Names to prefer (not a limit): the Civilsdaily subtopics plus the student's own. */
 function preferredNames(){
@@ -10113,19 +10088,49 @@ function slAsk(newQs){
     slPublishAll(true);
   };
 }
-/* Each student can delete everything they ever shared (their own files only) and clear the marks, so nothing is re-sent by mistake */
+/* In-app yes/no box (with a close cross). The browser's own confirm() box can be blocked or silently answered "No" (installed web app, "prevent more dialogs"), which made the button look dead. */
+function slConfirm(title, msg, yes){
+  return new Promise(res=>{
+    const old=document.getElementById('slCfOv'); if(old) old.remove();
+    const o=document.createElement('div'); o.id='slCfOv';
+    o.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:9200;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;';
+    o.innerHTML='<div style="'+PA_SHEET+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><b style="font-size:16px;">'+escH(title)+'</b><button class="secondary sm" id="slCfX" aria-label="Close">\u2715</button></div>'
+      +'<p style="margin:8px 0 12px;font-size:13.5px;">'+escH(msg)+'</p>'
+      +'<div style="display:flex;gap:8px;"><button class="secondary" id="slCfNo" style="flex:1;">Cancel</button><button class="primary" id="slCfYes" style="flex:1;">'+escH(yes)+'</button></div></div>';
+    document.body.appendChild(o);
+    const done=v=>{ o.remove(); res(v); };
+    o.onclick=e=>{ if(e.target===o) done(false); };
+    o.querySelector('#slCfX').onclick=()=>done(false); o.querySelector('#slCfNo').onclick=()=>done(false); o.querySelector('#slCfYes').onclick=()=>done(true);
+  });
+}
+function slDelErr(e){ return /permission/i.test(String(e&&e.code||'')) ? 'Firebase did not allow the delete (permission denied). The sharedLib rule must let the owner delete the files and their parts.' : slErrText(e); }
+/* Each student can delete everything they ever shared (their own files only) and clear the marks, so nothing is re-sent by mistake.
+   Build index-73: own yes/no box instead of confirm(); one file that fails no longer stops the others; the marks are cleared even if a file failed; the result always says what happened. */
 async function slDeleteMine(btn){
   if(!fbOk()){ showToast('Sign in to the online account first.','error'); return; }
-  if(!confirm('Delete everything you have shared in the Shared library? Questions other students already downloaded stay with them, and your own questions stay in your app.')) return;
-  if(btn) btn.disabled=true;
+  if(!(await slConfirm('Delete my shared history?','Everything you have shared in the Shared library will be deleted. Questions other students already downloaded stay with them, and your own questions stay in your app.','Delete'))) return;
+  const lbl=btn?btn.textContent:'';
+  if(btn){ btn.disabled=true; btn.textContent='Deleting\u2026'; }
+  let found=0, gone=0, failed=0, firstErr=null;
   try{
     const snap=await firebase.firestore().collection(SL_COL).where('owner','==',fbUid).get();
-    for(const d of snap.docs) await slDelete(d.id);
+    found=snap.size;
+    for(const d of snap.docs){
+      try{ await slDelete(d.id); gone++; }
+      catch(e){ failed++; if(!firstErr) firstErr=e; try{ logIssue('shared-library-delete-failed', errBrief(e), 'sldm'); }catch(x){} }
+      if(btn) btn.textContent='Deleting '+(gone+failed)+'/'+found+'\u2026';
+    }
+  }catch(e){ firstErr=e; failed=failed||1; try{ logIssue('shared-library-delete-failed', errBrief(e), 'sldm'); }catch(x){} }
+  try{
     const list=bank.filter(q=>q.shr);
     if(list.length){ await qHydrate(list,true); list.forEach(q=>{ delete q.shr; markDirty(q); _cs.delete(q.id); qInvalidate(q); persistQuestion(q); }); }
-    _slList=null; showToast('Your shared history is deleted ('+snap.size+' file'+(snap.size===1?'':'s')+').','info'); slLoad(true);
-  }catch(e){ try{ logIssue('shared-library-delete-failed', errBrief(e), 'sldm'); }catch(x){} showToast(slErrText(e),'error'); }
-  if(btn) btn.disabled=false;
+  }catch(e){ try{ logIssue('shared-library-delete-failed', 'marks: '+errBrief(e), 'sldm'); }catch(x){} }
+  _slList=null;
+  if(failed) showToast((found? 'Deleted '+gone+' of '+found+' file'+(found===1?'':'s')+'. ' : '')+slDelErr(firstErr)+' Tap the button again to retry.','error');
+  else if(!found) showToast('No shared files of yours were found on this sign-in. Files shared before you signed in with Google belong to the earlier sign-in and cannot be removed from this account.','info');
+  else showToast('Your shared history is deleted ('+gone+' file'+(gone===1?'':'s')+').','info');
+  if(btn){ btn.disabled=false; btn.textContent=lbl; }
+  try{ slLoad(true); }catch(e){}
 }
 function slToggleOpen(){
   const b=$h('slBody'), btn=$h('slOpenBtn'); if(!b) return;
