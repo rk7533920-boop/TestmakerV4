@@ -249,7 +249,7 @@ $('zr').onclick=()=>{if(SV)SV.transition().duration(180).call(zoomB.transform,d3
 $('un').onclick=()=>{const i=gone.pop();if(!i)return;i.gone=false;LS.set(GK,gone.map(z=>z.id));note('Restored: '+i.n+'.');upd();chips();layNow()};
 $('x').onclick=()=>{try{if(window.parent&&window.parent!==window){window.parent.postMessage({gcMap:'close'},location.origin);return}}catch(e){}location.href='./'}}
 function countries(){const o=CW.objects.countries;CF=topojson.feature(CW,o).features;CN=CF.map(f=>f.properties.name);CF.forEach((f,i)=>{CIDX[f.properties.name]=i});NB=topojson.neighbors(o.geometries)}
-(async()=>{
+(async()=>{try{if(window.parent&&window.parent!==window)window.parent.postMessage({gcMap:'ready'},location.origin)}catch(e){}
 const ok=await Promise.all([loadLib(U.d3),loadLib(U.tj)]);
 if(!ok[0]||!ok[1]){$('mp').innerHTML='<div class="ld">The map tools could not load. Open Mapping once while online, then it works offline too.</div>';return}
 const [a,c]=await Promise.all([J(U.ind),J(U.wd)]);
