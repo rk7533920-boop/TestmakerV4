@@ -3121,6 +3121,7 @@ async function tombProbe(){   // once per device: can this account write and rea
   }catch(e){}
 }
 function cacheDrop(){
+  try{ localStorage.removeItem('gc_boot'); }catch(e){}   // a different account or a rebuilt copy: the saved Home numbers are not valid any more
   _cacheFullPending=false; _ccBatches.clear(); _ccPut.clear(); _ccHist.clear();
   return _cacheQ = _cacheQ.then(()=>idbRun([IDB_STORE,IDB_CQ,IDB_CH,IDB_LC,IDB_TX],st=>{ st[IDB_STORE].delete(CC_META); st[IDB_STORE].delete('gc_cloudcache'); st[IDB_CQ].clear(); st[IDB_CH].clear(); st[IDB_LC].clear(); st[IDB_TX].clear(); })).catch(()=>{});
 }
@@ -3210,6 +3211,7 @@ async function loadCloudFast(){
     const cnt={}; bank.forEach(q=>{ cnt[q._batchId]=(cnt[q._batchId]||0)+1; });
     openBatchId = Object.keys(cnt).find(b=>cnt[b]<BATCH_SIZE) || null;
   }
+  try{ renderHomeQuick(); }catch(e){}   // the bank and history are in memory now: Home does not wait for the online reads below
   let psOk = true;
   try{ const s = await dbNS.doc('meta/settings').get(); _setRead=true; if(s.exists){ const _prev=settings; settings = {target:500, examDate:null, ...s.data()}; setBaseFrom(settings); keepLocalSp(_prev); try{ syncPrefsFromSettings(); }catch(e){} } }catch(e){}
   try{ const pm = await dbNS.doc('meta/psplit').get(); _psReady = pm.exists; _psVer = pm.exists ? ((pm.data()||{}).v||1) : 0; }
@@ -3346,6 +3348,7 @@ function localStatusMsg(){ return useIdb ? 'idb' : 'local'; }
 let storageMode = 'local';
 async function initApp(){
   try{ const sc=JSON.parse(localStorage.getItem('gc_settings_cache')||'null'); if(sc && typeof sc==='object'){ settings={...settings,...sc}; applyTheme(); } }catch(e){}
+  try{ bootPaint(); }catch(e){}   // Home numbers from the last session (gc_boot), shown at once, before sign-in and the question bank have loaded
   try{ dbNS = (typeof claude!=='undefined' && claude.use) ? await claude.use('db') : null; }catch(e){ dbNS = null; }
   if(dbNS){
     try{ await loadFromDb(); storageMode = 'account'; }
@@ -10033,6 +10036,7 @@ function updateStreak(){
     let n=0, d=new Date(); if(!days.has(d.toDateString())) d.setDate(d.getDate()-1);
     while(days.has(d.toDateString())){ n++; d.setDate(d.getDate()-1); }
     const el=document.getElementById('streakN'); if(el) el.textContent=n; const w=document.getElementById('streakW'); if(w) w.textContent=(n===1?'day':'days');
+    bootSave();
   }catch(e){}
 }
 (function(){ const _sw=switchTab; switchTab=function(n){ _sw(n); updateStreak(); };
@@ -10085,10 +10089,54 @@ function gtDraw(){
     +'<div style="font-size:12px;color:#C9CCEE;">'+fmtN(diff)+' different questions, solved '+fmtN(g.att)+' times in all</div>';
 }
 function gtToggle(){ const t=$h('gtTile'), b=$h('gtTimes'); if(!t||!b) return; const o=!t.classList.contains('open'); t.classList.toggle('open',o); b.style.display=o?'':'none'; if(o) gtDraw(); }
+/* ---- Start-up snapshot: what Home shows (progress, today's count, streak days, weak topics, plan and revision cards) is kept in
+   localStorage 'gc_boot' every time Home is drawn, and painted by bootPaint() as the app opens, long before sign-in and the question
+   bank are loaded. It is only a first look: renderHome() replaces it with the real numbers as soon as they are known. ---- */
+var _hq=false, _bootLast='';
+function renderHomeQuick(){ _hq=true; try{ renderHome(); }finally{ _hq=false; } }   // tiles, ring, streak and weak topics only; the plan and revision cards wait for the full draw
+function bootSave(){
+  try{
+    if(!bank.length || !Array.isArray(history)) return;   // never save while nothing is loaded
+    const tp=new Date().toDateString(), seen=new Map();
+    history.forEach(h=>{ const d=new Date(h&&h.date); if(!isNaN(d)){ const k=d.toDateString(); if(!seen.has(k)) seen.set(k,+d); } });
+    const days=Array.from(seen.entries()).sort((a,b)=>b[1]-a[1]).slice(0,800).map(e=>e[0]);
+    const card=$h('hmPlan'), day=document.querySelector('#screen-home .day-card'), rev=$h('hmRev'), wk=$h('hmWeak');
+    const o={day:tp, done:totalAttempted(), td:{d:tp,n:todayCount()}, days,
+      weak: wk ? wk.innerHTML : '',
+      plan: card ? {h:card.innerHTML, d:card.style.display, y:day?day.style.display:''} : null,
+      rev: rev ? rev.innerHTML : ''};
+    const j=JSON.stringify(o); if(j===_bootLast || j.length>200000) return;
+    _bootLast=j; localStorage.setItem('gc_boot', j);
+  }catch(e){}
+}
+function bootPaint(){
+  let b=null; try{ b=JSON.parse(localStorage.getItem('gc_boot')||'null'); }catch(e){}
+  if(!b || typeof b!=='object') return;
+  const $=id=>document.getElementById(id), tp=new Date().toDateString(), same=(b.day===tp);
+  try{   // streak, counted from the saved list of days
+    const ds=new Set(b.days||[]); let n=0, d=new Date(); if(!ds.has(d.toDateString())) d.setDate(d.getDate()-1);
+    while(ds.has(d.toDateString())){ n++; d.setDate(d.getDate()-1); }
+    $('streakN').textContent=n; $('streakW').textContent=(n===1?'day':'days');
+  }catch(e){}
+  try{   // goal tile and today's ring (same formulas as renderHome)
+    const done=b.done|0, target=settings.target||500, pct=Math.min(100,Math.round(done/target*100));
+    $('gtDone').textContent=fmtN(done); $('gtTarget').textContent=fmtN(target);
+    $('gtFill').style.width=pct+'%'; $('gtPct').textContent=pct+'% done';
+    $('gtLeft').textContent = done>=target ? 'Goal reached' : fmtN(target-done)+' to go';
+    const dg=dayGoal(), td=(b.td && b.td.d===tp) ? (b.td.n|0) : 0, dp=Math.min(100,Math.round(td/dg*100)), left=Math.max(0,dg-td);
+    $('dgRing').setAttribute('stroke-dasharray',(dp/100*263.9).toFixed(1)+' 264');
+    $('dgPct').textContent=dp+'%'; $('dgText').textContent=td+' of '+dg+' questions';
+    $('dgBtn').textContent = left ? 'Practise '+left+' more' : 'Goal reached · practise more';
+  }catch(e){}
+  try{ if(b.weak && $('hmWeak')) $('hmWeak').innerHTML=b.weak; }catch(e){}
+  if(same){   // plan and revision cards are about today, so an older day's copy is not shown
+    try{ if(b.plan && $('hmPlan')){ $('hmPlan').innerHTML=b.plan.h; $('hmPlan').style.display=b.plan.d; const dc=document.querySelector('#screen-home .day-card'); if(dc) dc.style.display=b.plan.y; } }catch(e){}
+    try{ if(b.rev && $('hmRev')) $('hmRev').innerHTML=b.rev; }catch(e){}
+  }
+}
 function renderHome(){
   const g=$h('hmGreet'); if(!g) return;
-  try{ srEnsure(); }catch(e){}
-  try{ renderRevTile(); }catch(e){}
+  if(!_hq){ try{ srEnsure(); }catch(e){} try{ renderRevTile(); }catch(e){} }
   const hr=new Date().getHours();
   g.textContent = hr<12 ? 'Good morning' : (hr<17 ? 'Good afternoon' : 'Good evening');
   $h('hmName').textContent = settings.name || 'Student';
@@ -10111,8 +10159,9 @@ function renderHome(){
   const wv=weakView(), wk=wv.rows.slice(0,4), box=$h('hmWeak');
   box.innerHTML = wk.length ? wk.map(w=>wkRowHtml(w,wv.mode,false)).join('')
     : '<p class="wk-empty">No weak topics yet.</p>';
-  try{ plRenderHome(); }catch(e){ console.warn(e); }
+  if(!_hq){ try{ plRenderHome(); }catch(e){ console.warn(e); } }
   $h('hmChallenge').style.display = (typeof EDITION!=='undefined' && EDITION==='full') ? '' : 'none';
+  try{ updateStreak(); }catch(e){}   // the streak follows the history every time Home is drawn (it used to be worked out once, 1.5 s after opening)
 }
 document.addEventListener('click',function(e){
   const b=e.target.closest && e.target.closest('#hmWeak .wk-row, #weakList .wk-row'); if(b){ closeWeak(); practiseTopic(b.dataset.s,b.dataset.t); }
@@ -12936,6 +12985,7 @@ return{open,close,snd,editNick,addView,saveNick,addFriend,answerReq,unfriend,new
 /* PWA: lets the app be installed to the home screen / wrapped as an APK. Does not change app behaviour. */
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   window.addEventListener('load',function(){ try{ navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){} });
+  try{ navigator.serviceWorker.addEventListener('message',function(ev){ if(ev.data && ev.data.type==='tm-update'){ try{ showToast('A new version of the app is ready. Reload the page to use it.','info'); }catch(e){} } }); }catch(e){}   // the page opens from the saved copy at once; a newer one is fetched in the background
 }
 </script>
 <style id="addons60">
