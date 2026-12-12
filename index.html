@@ -621,6 +621,17 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 .pt-r:last-child{border-bottom:none;}
 .pt-r input{width:96px;text-align:center;}
 @media (min-width:700px){#examOverlay{align-items:center;} #examOverlay .info-sheet{border-radius:20px;max-width:460px;}}
+#aiOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:none;align-items:flex-end;justify-content:center;}
+#aiOverlay.open{display:flex;}
+@media (min-width:700px){#aiOverlay{align-items:center;} #aiOverlay .info-sheet{border-radius:20px;max-width:560px;}}
+.ai-rep{border:1px solid var(--border);border-radius:14px;padding:2px 12px;margin-top:10px;}
+.ai-rep>summary{cursor:pointer;padding:10px 0;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center;}
+.ai-rep>summary::-webkit-details-marker{display:none;}
+.ai-md{font-size:14px;line-height:1.55;padding-bottom:10px;}
+.ai-md .h{font-weight:800;margin:14px 0 4px;font-size:14.5px;}
+.ai-md p{margin:6px 0;} .ai-md ul,.ai-md ol{margin:4px 0 8px;padding-left:20px;} .ai-md li{margin:3px 0;}
+.ai-md table{border-collapse:collapse;font-size:12.5px;margin:8px 0;display:block;overflow-x:auto;} .ai-md td,.ai-md th{border:1px solid var(--border);padding:4px 8px;text-align:left;}
+.ai-md hr{border:none;border-top:1px solid var(--border);margin:10px 0;}
 /* Planner */
 #plOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:none;align-items:flex-end;justify-content:center;}
 #plOverlay.open{display:flex;}
@@ -1004,11 +1015,11 @@ html[data-look="new"] .wk-row{border-width:2px;border-bottom-width:4px;border-ra
    2) Account row at the top of the Backup & storage sheet.
    3) Tapping a toggle, label or button no longer paints the whole row blue (Android tap flash) or selects its words (double tap / quick taps).
       Only controls are affected: question text, options and explanations can still be selected and copied. */
-header.topbar #streakChip,header.topbar #storageBtn{background:none!important;border:none!important;box-shadow:none!important;animation:none!important;border-radius:12px!important;min-height:44px!important;color:var(--ink)!important;display:inline-flex;align-items:center;justify-content:center;}
+header.topbar #streakChip,header.topbar :is(#storageBtn,#bellBtn){background:none!important;border:none!important;box-shadow:none!important;animation:none!important;border-radius:12px!important;min-height:44px!important;color:var(--ink)!important;display:inline-flex;align-items:center;justify-content:center;}
 header.topbar #streakChip{padding:0 8px!important;font-size:17px!important;font-weight:800;gap:5px;}
-header.topbar #storageBtn{min-width:44px!important;padding:0 8px!important;}
-header.topbar #storageBtn svg{width:22px;height:22px;}
-header.topbar #storageBtn .acct-dot{top:8px;right:7px;}
+header.topbar :is(#storageBtn,#bellBtn){min-width:44px!important;padding:0 8px!important;}
+header.topbar :is(#storageBtn,#bellBtn) svg{width:22px;height:22px;}
+header.topbar :is(#storageBtn,#bellBtn) .acct-dot{top:8px;right:7px;}
 /* Planner subject tile (build index-59): one bar, one main button, the rest in a 3-dot menu */
 .pl-card.pl-tile{position:relative;}
 .pl-hr{display:inline-flex;align-items:center;gap:4px;}
@@ -1141,6 +1152,14 @@ button,label,summary,.st-sw,.pf-rw,.tile,.lrow,.modebtn,.chips button,.seg butto
     <div class="gs-head"><h4>My exam date</h4><button class="back" onclick="closeExamDate()" aria-label="Close" style="font-size:16px;">✕</button></div>
     <input id="exDate" type="date" class="pf-field" style="margin-top:12px;">
     <div class="row pair" style="margin-top:14px;"><button class="primary" onclick="saveExamDate()">Save</button><button class="secondary" onclick="saveExamDate(true)">Remove date</button></div>
+  </div>
+</div>
+<div id="aiOverlay" onclick="if(event.target===this) aiReplyClose()">
+  <div class="info-sheet" style="max-height:92vh;overflow-y:auto;">
+    <div class="gs-head"><h4>Claude's reply</h4><button class="back" onclick="aiReplyClose()" aria-label="Close" style="font-size:16px;">✕</button></div>
+    <textarea id="aiReplyIn" rows="10" class="pf-field" style="margin-top:12px;font-size:16px;" placeholder="Paste Claude's reply here" oninput="aiReplyErr('')"></textarea>
+    <div id="aiReplyErr" style="color:var(--red);font-size:13px;margin-top:6px;min-height:0;"></div>
+    <div class="row pair" style="margin-top:12px;"><button class="secondary" style="flex:1;" onclick="aiReplyPaste()">Paste from clipboard</button><button class="primary" style="flex:1;" onclick="aiReplySave()">Save reply</button></div>
   </div>
 </div>
 <div id="goalsOverlay" onclick="if(event.target===this) closeGoals()">
@@ -1287,6 +1306,7 @@ button,label,summary,.st-sw,.pf-rw,.tile,.lrow,.modebtn,.chips button,.seg butto
       <div class="grp-h">Practice and look</div>
       <div class="card pf-card">
         <label class="st-sw pf-r"><input type="checkbox" id="shufToggle" class="sw" onchange="setShuffle(this.checked)">Shuffle options of repeated questions</label>
+        <label class="st-sw pf-r"><input type="checkbox" id="aiToggle" class="sw" onchange="setAiOn(this.checked)">Insights from Claude (Progress tab)</label>
       </div>
       <button class="lrow" onclick="pfOpen('appearance')"><span>Appearance<small id="pfThemeSub"></small></span><span class="chev">›</span></button>
       <div class="grp-h">Questions and help</div>
@@ -1611,6 +1631,8 @@ Ans. (b)
       <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">By subject</h3></div>
       <div id="historyList"><p class="empty">No attempts yet.</p></div>
     </div>
+
+    <div class="card" id="aiCard" style="display:none;"></div>
 
     <div class="card">
       <button type="button" id="allTestsBtn" onclick="atToggleAll()" aria-expanded="false" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:none;padding:2px 0;min-height:0;text-align:left;color:inherit;"><h3 style="margin:0;">All my tests</h3><span style="display:flex;align-items:center;gap:8px;"><span class="muted" id="allTestsCount"></span><span id="allTestsChev" style="display:inline-flex;transition:transform .2s;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></span></button>
@@ -5216,7 +5238,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-59';
+const APP_BUILD = 'index-62';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -7639,7 +7661,7 @@ async function executeDelete(){
 
 /* ---------- Progress bar + revision detail + target/exam date ---------- */
 function totalAttempted(){ return bank.reduce((s,q)=>s+(q.attemptCount||0),0); }
-function renderProgress(){ try{ renderDayChart(); }catch(e){} try{ renderAnHist(); }catch(e){} }
+function renderProgress(){ try{ renderDayChart(); }catch(e){} try{ renderAnHist(); }catch(e){} try{ aiRender(); }catch(e){} }
 /* ---------- Questions tab rendering ---------- */
 function renderBank(){
   { let live=0, fl=0, is=0, ar=0;   // one pass over the bank instead of six
@@ -8182,6 +8204,192 @@ async function opOpenClaude(){
     if(w){ w.location.href=url; } else window.open(url,'_blank');
     showToast('File downloaded. In Claude, attach it with the + button and send.','success');
   }catch(e){ if(w) try{ w.close(); }catch(x){} showToast((e && e.message) || 'Could not make the file.','error'); }
+}
+/* ===== Insights from Claude (build index-63) =====
+   Progress tab card above "All my tests". The app builds a compact summary of the student's preparation on this device (read-only: nothing in the bank, history or
+   progress is changed), hands it to Claude (share sheet / download + Open Claude / copy), and the student pastes Claude's reply back to keep it in the app.
+   Settings: aiOn (switch in Profile, on unless false), aiPer (week | month | q | all), aiIns = last 5 saved replies [{at, per, text}], all synced like any setting. */
+const AI_PER=[['week','Week',7],['month','Month',30],['q','3 months',90],['all','All time',0]];
+function aiPerNow(){ const k=settings.aiPer; return AI_PER.find(x=>x[0]===k)||AI_PER[1]; }
+function setAiOn(v){ settings.aiOn=!!v; prefPersist(); aiRender(); }
+function aiSetPer(k){ settings.aiPer=k; prefPersist(); aiRender(); }
+function aiPrompt(per,from,to){
+  return 'This is the progress summary of my exam preparation, made by my Test Maker app. Period I chose: '+per[1]+' ('+from+' to '+to+').\n\n'
+    +'Read the data and answer in English. Use only the numbers in it. Do not guess anything that is missing; if a section is empty, say so in one line.\n\n'
+    +'Reply with these sections:\n'
+    +'## Where I stand\n2 to 4 lines: how far I am for my exam date, goal and daily pace.\n'
+    +'## Strengths\n'
+    +'## Weak spots\nName the exact subjects and topics, with their numbers.\n'
+    +'## Mistake pattern\nWhat my wrong answers say (conceptual, silly, revision gaps, guesses).\n'
+    +'## Plan check\nAhead or behind the planner, missed days, revision backlog.\n'
+    +'## Next 7 days\nA concrete day-by-day plan: subjects or topics, number of questions, and revision.\n'
+    +'## One thing to change\n\n'
+    +'Format: plain text, short headings that start with ##, bullets that start with "- ", no tables, no emojis, under 500 words.';
+}
+async function aiBuild(){
+  const per=aiPerNow(), now=new Date(), pad=n=>String(n).padStart(2,'0'), notes=[];
+  const dStr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const from=per[2]?new Date(now.getFullYear(),now.getMonth(),now.getDate()-(per[2]-1)):null;
+  const H=(history||[]).filter(h=>h&&h.date&&!isNaN(+new Date(h.date))).slice().sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const HP=H.filter(h=>!from||new Date(h.date)>=from);
+  const pct=(a,b)=>b>0?Math.round(a/b*1000)/10:null, sum=(a,f)=>a.reduce((s,x)=>s+f(x),0), ans=h=>(h.correct||0)+(h.incorrect||0);
+  const agg=list=>{ const S={}, T={};
+    list.forEach(h=>{ const d=dStr(new Date(h.date)); Object.keys(h.topicBreakdown||{}).forEach(k=>{ const v=h.topicBreakdown[k]||{}, p=k.split('|||'), s=p[0]||'General', t=p[1]||'General';
+      const a=S[s]||(S[s]={q:0,c:0,last:''}); a.q+=v.questions||0; a.c+=v.correct||0; if(d>a.last) a.last=d;
+      const b=T[k]||(T[k]={s:s,t:t,q:0,c:0,last:''}); b.q+=v.questions||0; b.c+=v.correct||0; if(d>b.last) b.last=d; }); });
+    return {S:S,T:T}; };
+  const A=agg(H), P=agg(HP), today=dStr(now);
+  const first=H.length?dStr(new Date(H[0].date)):null;
+  const out={format:'testmaker-progress-summary', version:1, generatedAt:now.toISOString(), today:today,
+    period:{key:per[0], label:per[1], from:from?dStr(from):first, to:today}};
+  out.howToRead='All numbers were counted by the app. accuracyPercent = right answers / answered questions. "inPeriod" means inside the chosen period, "allTime" means since the first test. Topics with very few questions are left out of the weak and strong lists. Mistake reasons (conceptual, silly, revision void, knowledge gap) are ticked by the student after a test.';
+  try{
+    const dl=examDays(), tgt=settings.target||500, solved=totalAttempted();
+    out.exam={name:settings.examName||null, date:settings.examDate||null, daysLeft:dl};
+    out.goals={bigGoalQuestions:tgt, solvedSoFar:solved, remaining:Math.max(0,tgt-solved), dailyGoal:dayGoal(), neededPerDayToFinishByExam:(dl!==null&&dl>0)?Math.ceil(Math.max(0,tgt-solved)/dl):null};
+  }catch(e){ notes.push('Goals could not be read.'); }
+  try{
+    const aAll=sum(H,ans), cAll=sum(H,h=>h.correct||0), aP=sum(HP,ans), cP=sum(HP,h=>h.correct||0), days=new Set(HP.map(h=>dStr(new Date(h.date)))), allDays=new Set(H.map(h=>new Date(h.date).toDateString()));
+    let streak=0, d=new Date(); if(!allDays.has(d.toDateString())) d.setDate(d.getDate()-1); while(allDays.has(d.toDateString())){ streak++; d.setDate(d.getDate()-1); }
+    out.overall={streakDays:streak, firstTestOn:first, tests:{inPeriod:HP.length, allTime:H.length}, questionsAnswered:{inPeriod:aP, allTime:aAll},
+      accuracyPercent:{inPeriod:pct(cP,aP), allTime:pct(cAll,aAll)}, avgSecondsPerQuestionInPeriod:aP?Math.round(sum(HP,h=>h.timeSec||0)/aP):null, activeDaysInPeriod:days.size};
+    const live=liveBank(), t=[0,0,0,0,0]; live.forEach(q=>{ const n=q.attemptCount||0; t[n>=4?4:n]++; });
+    out.bank={questions:live.length, neverPractised:t[0], solvedOnce:t[1], solvedTwice:t[2], solvedThrice:t[3], solvedMoreThanThrice:t[4], flagged:live.filter(q=>q.flagged).length, everWrong:live.filter(q=>(q.wc||0)>0).length};
+  }catch(e){ notes.push('Overall numbers could not be read.'); }
+  try{
+    const L=settings.dayLog||{}, keys=Object.keys(L).sort(), lo=from?dStr(from):'0000-00-00';
+    const ks=keys.filter(k=>k>=lo&&k<=today); let nn=0, rr=0; ks.forEach(k=>{ nn+=(L[k].n||0); rr+=(L[k].r||0); });
+    const pr={newQuestions:nn, revisedQuestions:rr, daysWithPractice:ks.filter(k=>(L[k].n||0)+(L[k].r||0)>0).length};
+    if(per[2] && per[2]<=30){ pr.daily=[]; for(let i=per[2]-1;i>=0;i--){ const k=dStr(new Date(now.getFullYear(),now.getMonth(),now.getDate()-i)), e=L[k]||{}; pr.daily.push({date:k,new:e.n||0,revised:e.r||0}); } }
+    else { const W={}; ks.forEach(k=>{ const x=new Date(k+'T00:00:00'), m=new Date(x.getFullYear(),x.getMonth(),x.getDate()-((x.getDay()+6)%7)), wk=dStr(m), o=W[wk]||(W[wk]={weekStarting:wk,new:0,revised:0}); o.new+=L[k].n||0; o.revised+=L[k].r||0; });
+      pr.weekly=Object.keys(W).sort().slice(-26).map(k=>W[k]); if(!per[2]) pr.note='Daily counts are kept for about the last 400 days.'; }
+    out.practice=pr;
+  }catch(e){ notes.push('Daily practice counts could not be read.'); }
+  try{
+    out.recentTests=HP.slice().reverse().slice(0,20).map(h=>{ const o={date:dStr(new Date(h.date)), mode:h.tm||'practice', source:h.src||null, questions:h.total, right:h.correct, wrong:h.incorrect, skipped:h.unattempted, accuracyPercent:h.accuracy, minutes:Math.round((h.timeSec||0)/60), subjects:[...new Set(Object.keys(h.topicBreakdown||{}).map(k=>k.split('|||')[0]))].slice(0,6)};
+      if(h.maxMarks>0){ o.marks=h.marks; o.maxMarks=h.maxMarks; } return o; });
+    if(HP.length>20) out.recentTestsNote='Only the newest 20 of '+HP.length+' tests in this period are listed.';
+    if(per[2]===0||per[2]>=30){ const W={}; HP.forEach(h=>{ const x=new Date(h.date), m=new Date(x.getFullYear(),x.getMonth(),x.getDate()-((x.getDay()+6)%7)), wk=dStr(m), o=W[wk]||(W[wk]={weekStarting:wk,tests:0,answered:0,right:0}); o.tests++; o.answered+=ans(h); o.right+=h.correct||0; });
+      out.weeklyAccuracy=Object.keys(W).sort().slice(-26).map(k=>({weekStarting:k,tests:W[k].tests,answered:W[k].answered,accuracyPercent:pct(W[k].right,W[k].answered)})); }
+  }catch(e){ notes.push('The test list could not be read.'); }
+  try{
+    const live=liveBank(), BS={}; live.forEach(q=>{ const s=q.subject||'General', b=BS[s]||(BS[s]={n:0,att:0,fl:0,wr:0}); b.n++; if((q.attemptCount||0)>0) b.att++; if(q.flagged) b.fl++; if((q.wc||0)>0) b.wr++; });
+    const names=[...new Set([...Object.keys(BS),...Object.keys(A.S)])];
+    out.subjects=names.map(s=>{ const b=BS[s]||{n:0,att:0,fl:0,wr:0}, a=A.S[s]||{q:0,c:0,last:''}, p=P.S[s]||{q:0,c:0};
+      const weak=Object.values(A.T).filter(t=>t.s===s&&t.q>=5).sort((x,y)=>x.c/x.q-y.c/y.q).slice(0,5).map(t=>({topic:t.t,questions:t.q,accuracyPercent:pct(t.c,t.q)}));
+      return {subject:s, questionsInBank:b.n, practisedAtLeastOnce:b.att, neverPractised:b.n-b.att, flagged:b.fl, everWrong:b.wr, answeredInPeriod:p.q, accuracyInPeriod:pct(p.c,p.q), answeredAllTime:a.q, accuracyAllTime:pct(a.c,a.q), lastPractised:a.last||null, daysSincePractised:a.last?Math.round((Date.parse(today)-Date.parse(a.last))/864e5):null, weakestTopicsAllTime:weak}; })
+      .sort((x,y)=>y.answeredInPeriod-x.answeredInPeriod||y.questionsInBank-x.questionsInBank).slice(0,30);
+    const row=t=>({subject:t.s,topic:t.t,questions:t.q,accuracyPercent:pct(t.c,t.q),lastPractised:t.last});
+    const byAcc=(T,minQ)=>Object.values(T).filter(t=>t.q>=minQ).sort((x,y)=>x.c/x.q-y.c/y.q||y.q-x.q);
+    out.weakTopics={inPeriod:byAcc(P.T,5).slice(0,12).map(row), allTime:byAcc(A.T,10).slice(0,12).map(row)};
+    out.strongTopics={inPeriod:byAcc(P.T,10).reverse().slice(0,5).map(row)};
+  }catch(e){ notes.push('Subjects and topics could not be read.'); }
+  try{
+    const QR=HP.filter(h=>Array.isArray(h.qr)&&h.qr.length);
+    if(QR.length){ const n={c:0,s:0,r:0,k:0,p:0}; let sure=0, unsure=0, hasC=false;
+      QR.forEach(h=>h.qr.forEach(r=>{ if(!r) return; if(r.c) hasC=true; if(!r.o){ if(r.g&&n[r.g]!==undefined) n[r.g]++; else n.p++; if(r.c==='s') sure++; } else if(r.c&&r.c!=='s') unsure++; }));
+      out.mistakes={testsWithDetailedAnalysis:QR.length, wrongAnswersByReason:{conceptual:n.c, silly:n.s, revisionVoid:n.r, knowledgeGap:n.k, notClassifiedYet:n.p},
+        studentGoal:'conceptual + silly mistakes below 2% of the questions of a test, five tests in a row',
+        conceptualPlusSillyPercentLastTests:QR.slice(-5).map(h=>({date:dStr(new Date(h.date)), percent:pct(h.qr.filter(r=>r&&!r.o&&(r.g==='c'||r.g==='s')).length,h.total)}))};
+      if(hasC) out.confidence={wrongButMarkedSure:sure, rightButUnsure:unsure};
+    } else notes.push('No test in this period has a detailed mistake analysis.');
+  }catch(e){ notes.push('Mistake analysis could not be read.'); }
+  try{
+    await plSeenLoad();
+    if(plHas()){ const Pl=plP(), cov=plCover(), items=Object.keys(Pl.subs).map(s=>({s:s,inf:plInfo(Pl,s,Pl.subs[s],cov[s]||plEC())})).filter(x=>x.inf);
+      const mi=plMissed(Pl,items);
+      out.planner={subjects:items.map(x=>{ const c=x.inf.cur; if(!c) return {subject:x.s, status:'all stages complete'};
+        const o={subject:x.s, stage:plStageName(c), status:c.status, doneQuestions:c.dn, plannedEnd:c.e||null}; if(c.total&&c.status!=='wait'){ o.shouldBeAt=plShouldAt(c); if(c.status==='behind'||c.status==='overdue'){ const b=plBehindBy(c); o.behindByQuestions=b.q; o.behindByDaysOfWork=b.days; } } return o; }),
+        studyDaysInLast14:mi.tot, studyDaysTargetMissed:mi.miss, planShiftedLaterByDays:Pl.shd||0};
+    } else out.planner=null;
+  }catch(e){ notes.push('The planner could not be read.'); }
+  try{ const sm=smartOn(); out.revision={method:sm?'smart pool':'fixed review days', dueNow:(sm?smartDue():srDue()).length}; }catch(e){ notes.push('Revision numbers could not be read.'); }
+  if(notes.length) out.notes=notes;
+  const prompt=aiPrompt(per,out.period.from||today,today);
+  const body=JSON.stringify(out,null,1);
+  const file=JSON.stringify(Object.assign({instructions:prompt},out),null,1);
+  return {prompt:prompt, file:file, plain:prompt+'\n\nDATA (JSON):\n'+body, fname:'progress-summary-'+per[0]+'-'+today+'.json', kb:Math.max(1,Math.round(file.length/1024))};
+}
+async function aiDownload(){
+  try{ showToast('Preparing the file…','info'); const f=await aiBuild(); await shareFile(f.file,f.fname); showToast('File ready: '+f.fname+' ('+f.kb+' KB)','success'); }
+  catch(e){ showToast((e&&e.message)||'Could not make the file.','error'); }
+}
+async function aiCopy(){
+  try{ const f=await aiBuild(); await opCopyText(f.plain,'Summary copied. Paste it into Claude.'); }
+  catch(e){ showToast((e&&e.message)||'Could not make the summary.','error'); }
+}
+async function aiOpenClaude(){
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && typeof navigator.canShare==='function' && !inClaudeViewer();
+  let w=null; if(!mobile){ try{ w=window.open('','_blank'); }catch(e){} }   // opened now so the browser does not block it after the file is built
+  try{
+    const f=await aiBuild();
+    if(mobile){
+      const file=new File([f.file],f.fname,{type:'application/json'});
+      if(navigator.canShare({files:[file]})){
+        try{ await navigator.share({files:[file], title:'My progress summary', text:f.prompt}); return; }
+        catch(e){ if(e && e.name==='AbortError') return; if(e && e.name==='NotAllowedError'){ showToast('The file is ready. Tap Open Claude again.','info'); return; } }
+      }
+    }
+    await shareFile(f.file,f.fname);
+    try{ await navigator.clipboard.writeText(f.prompt); }catch(e){}
+    const url='https://claude.ai/new?q='+encodeURIComponent(f.prompt);
+    if(w){ w.location.href=url; } else window.open(url,'_blank');
+    showToast('File downloaded. In Claude, attach it with the + button and send.','success');
+  }catch(e){ if(w) try{ w.close(); }catch(x){} showToast((e && e.message) || 'Could not make the file.','error'); }
+}
+/* Claude's reply, kept in the app (last 5, newest first) */
+function aiReplyErr(m){ const e=$h('aiReplyErr'); if(e) e.textContent=m||''; }
+function aiReplyOpen(){ const t=$h('aiReplyIn'); if(t) t.value=''; aiReplyErr(''); $h('aiOverlay').classList.add('open'); setTimeout(()=>{ try{ t.focus(); }catch(e){} },50); }
+function aiReplyClose(){ $h('aiOverlay').classList.remove('open'); }
+async function aiReplyPaste(){
+  try{ const t=await navigator.clipboard.readText(); if(t&&t.trim()){ $h('aiReplyIn').value=t; aiReplyErr(''); } else aiReplyErr('The clipboard is empty. Copy Claude’s reply first.'); }
+  catch(e){ aiReplyErr('Paste is blocked here. Tap in the box and paste by hand.'); }
+}
+function aiReplySave(){
+  const t=($h('aiReplyIn').value||'').trim();
+  if(t.length<20){ aiReplyErr('Paste Claude’s reply first.'); return; }
+  const list=Array.isArray(settings.aiIns)?settings.aiIns.slice():[];
+  list.unshift({at:new Date().toISOString(), per:aiPerNow()[0], text:t.slice(0,12000)});
+  settings.aiIns=list.slice(0,5); prefPersist(); aiReplyClose(); aiRender(); showToast('Reply saved','success');
+}
+function aiReplyDel(at){
+  if(!confirm('Delete this reply?')) return;
+  settings.aiIns=(Array.isArray(settings.aiIns)?settings.aiIns:[]).filter(x=>x.at!==at); prefPersist(); aiRender();
+}
+/* A small safe renderer for what Claude writes: headings, bullets, numbers, bold, tables. Everything is escaped first. */
+function aiMd(src){
+  const inl=s=>escH(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  const L=String(src).replace(/\r/g,'').split('\n'); let h='', list='', i=0;
+  const end=()=>{ if(list){ h+='</'+list+'>'; list=''; } };
+  while(i<L.length){ const ln=L[i], t=ln.trim(); let m;
+    if(!t){ end(); i++; continue; }
+    if(/^\|.*\|$/.test(t)){ end(); const rows=[]; while(i<L.length && /^\|.*\|$/.test(L[i].trim())){ rows.push(L[i].trim()); i++; }
+      const cells=r=>r.slice(1,-1).split('|').map(c=>c.trim()); const body=rows.filter(r=>!/^\|[\s:|-]+\|$/.test(r));
+      h+='<table>'+body.map((r,k)=>'<tr>'+cells(r).map(c=>'<'+(k?'td':'th')+'>'+inl(c)+'</'+(k?'td':'th')+'>').join('')+'</tr>').join('')+'</table>'; continue; }
+    if((m=t.match(/^#{1,4}\s+(.*)$/))){ end(); h+='<div class="h">'+inl(m[1])+'</div>'; }
+    else if(/^(-{3,}|\*{3,})$/.test(t)){ end(); h+='<hr>'; }
+    else if((m=t.match(/^[-*•]\s+(.*)$/))){ if(list!=='ul'){ end(); h+='<ul>'; list='ul'; } h+='<li>'+inl(m[1])+'</li>'; }
+    else if((m=t.match(/^\d+[.)]\s+(.*)$/))){ if(list!=='ol'){ end(); h+='<ol>'; list='ol'; } h+='<li>'+inl(m[1])+'</li>'; }
+    else { end(); h+='<p>'+inl(t)+'</p>'; }
+    i++; }
+  end(); return h;
+}
+function aiRender(){
+  const host=$h('aiCard'); if(!host) return;
+  if(settings.aiOn===false){ host.style.display='none'; host.innerHTML=''; return; }
+  const per=aiPerNow(), reps=Array.isArray(settings.aiIns)?settings.aiIns:[];
+  const when=at=>{ try{ return new Date(at).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } };
+  const lbl=k=>(AI_PER.find(x=>x[0]===k)||['','']) [1];
+  const rep=(r,open)=>'<details class="ai-rep"'+(open?' open':'')+'><summary><span>'+escH(when(r.at))+' · '+escH(lbl(r.per))+'</span><span class="muted" style="font-weight:600;">'+CHV+'</span></summary><div class="ai-md">'+aiMd(r.text)+'</div>'
+    +'<div style="padding-bottom:10px;"><button type="button" class="secondary" style="width:100%;" onclick="aiReplyDel(\''+escH(r.at)+'\')">Delete reply</button></div></details>';
+  let h='<h3 style="margin:0;">Insights from Claude</h3>'
+    +'<p class="muted" style="margin:6px 0 0;font-size:13px;">Send your progress to Claude and get a review of where you stand.</p>'
+    +'<div class="chips" style="justify-content:flex-start;margin:10px 0;">'+AI_PER.map(x=>'<button type="button" class="'+(x[0]===per[0]?'on':'')+'" onclick="aiSetPer(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>'
+    +'<button type="button" class="primary" style="width:100%;" onclick="aiOpenClaude()">Open Claude with my summary</button>'
+    +'<div class="row pair" style="margin-top:8px;"><button type="button" class="secondary" style="flex:1;" onclick="aiDownload()">Download file</button><button type="button" class="secondary" style="flex:1;" onclick="aiCopy()">Copy text</button></div>'
+    +'<button type="button" class="secondary" style="width:100%;margin-top:8px;" onclick="aiReplyOpen()">Paste Claude’s reply</button>';
+  if(reps.length){ h+=rep(reps[0],true); if(reps.length>1) h+='<details class="ai-rep"><summary><span>Earlier replies ('+(reps.length-1)+')</span><span class="muted" style="font-weight:600;">'+CHV+'</span></summary>'+reps.slice(1).map(r=>rep(r,false)).join('')+'</details>'; }
+  host.style.display=''; host.innerHTML=h;
 }
 /* ===== Planner "seen only" questions in the online account: meta/seen1, seen2 ... (15,000 ids each), merged by union ===== */
 const SEEN_CHUNK=15000; let _sBusy=false, _sDirty=false, _sTimer=null, _sLast=0;
@@ -10983,6 +11191,7 @@ function accountState(){
 function retryConnect(){ if(session && !session.done && !confirm('Reloading will pause your test. Continue?')) return; location.reload(); }
 function renderProfile(){
   try{ const sh=document.getElementById('shufToggle'); if(sh) sh.checked=settings.shuffleOpts===true; }catch(e){}
+  try{ const ai=document.getElementById('aiToggle'); if(ai) ai.checked=settings.aiOn!==false; }catch(e){}
   try{ const sl=document.getElementById('slToggle'); if(sl) sl.checked=slOn(); }catch(e){}
   if(!$h('pfName')) return;
   const nm=settings.name||'';
@@ -12728,6 +12937,105 @@ return{open,close,snd,editNick,addView,saveNick,addFriend,answerReq,unfriend,new
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   window.addEventListener('load',function(){ try{ navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){} });
 }
+</script>
+<style id="addons60">
+#tmOv{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;display:flex;align-items:flex-end;justify-content:center}
+#tmOv .info-sheet{width:100%;max-width:480px;max-height:80vh;overflow:auto;background:var(--card);border-radius:18px 18px 0 0;padding:16px}
+#tmOv input,#tmOv select{width:100%;margin:6px 0}
+#tmOv .nt{padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+.tmdots{border:0;background:none;box-shadow:none;color:var(--muted);min-height:0;padding:2px 8px;font-size:18px;flex:none}
+#bellDot{display:none;background:var(--red,#d33)}
+</style>
+<script>
+/* build index-60: rename/merge, one-liner one-pagers, hide answers, notifications */
+(function(){
+const $=id=>document.getElementById(id), wrap=(n,after)=>{const f=window[n]; if(typeof f==='function') window[n]=function(...a){const r=f.apply(this,a); after(r,a); return r;};};
+function sheet(title,html){ close(); const o=document.createElement('div'); o.id='tmOv'; o.innerHTML='<div class="info-sheet"><div class="gs-head"><h4>'+title+'</h4><button class="back" aria-label="Close">\u2715</button></div>'+html+'</div>'; o.onclick=e=>{ if(e.target===o||e.target.closest('.back')) close(); }; document.body.appendChild(o); return o; }
+function close(){ const o=$('tmOv'); if(o) o.remove(); }
+
+/* rename / merge */
+async function move(s,t,ns,nt){
+  const list=bank.filter(q=>(q.subject||'General')===s && (t==null||(q.topic||'General')===t));
+  await qHydrate(list,true);
+  const man=settings.pyqN||(settings.pyqN={}), dm=pyqDefaults(), pos=settings.tpos||{};
+  new Set(list.map(q=>q.topic||'General')).forEach(tp=>{
+    const to=t==null?tp:nt, a=pyqKey(s,tp), b=pyqKey(ns,to), va=man[a]??dm[a], vb=man[b]??dm[b];
+    if(a===b) return;
+    if(typeof va==='number'){ man[b]=va+(vb||0); man[a]=0; }
+    const x=s+'\u0001'+tp; if(pos[x]){ pos[ns+'\u0001'+to]=pos[ns+'\u0001'+to]||pos[x]; delete pos[x]; }
+  });
+  for(const q of list){ markDirty(q); q.subject=ns; if(t!=null) q.topic=nt; qInvalidate(q); persistQuestion(q); }
+  notes.forEach(n=>{ if(n.subject===s && (t==null||n.topic===t)){ n.subject=ns; if(t!=null) n.topic=nt; n.u=Date.now(); } }); saveNotes();
+  const subs=settings.planner&&settings.planner.subs;
+  if(t==null && subs && subs[s] && !subs[ns]){ subs[ns]=subs[s]; delete subs[s]; }
+  persistSettings();
+  if(t==null){ try{ await opIdxLoad(); const r=opIdx.get(s), d=opIdx.get(ns);
+    if(r&&!r.del&&(!d||d.del)){ const rec=await idbGet('gc_op_'+r.id); if(rec&&rec.buf){ await opStore(ns,new File([rec.buf],r.name||('one-pager.'+r.type),{type:r.mime})); await opRemove(s); } } }catch(e){} }
+  testFilterSel={}; renderFilterTree(); updateFilterSummary(); try{ renderBank(); }catch(e){}
+}
+function editSheet(s,t){
+  const map=getSubjectTopicsMap(), others=(t==null?Object.keys(map).filter(x=>x!==s):(map[s]||[]).filter(x=>x!==t));
+  const o=sheet('Edit '+(t==null?'subject':'topic'),'<input id="tmName" value="'+escH(t==null?s:t)+'"><button class="primary" id="tmRen">Rename</button>'
+    +(others.length?'<select id="tmInto"><option value="">Merge into\u2026</option>'+others.map(x=>'<option>'+escH(x)+'</option>').join('')+'</select><button class="secondary" id="tmMer">Merge</button>':'')
+    +(t==null?'<select id="tmTop"><option value="">Edit a topic\u2026</option>'+(map[s]||[]).map(x=>'<option>'+escH(x)+'</option>').join('')+'</select>':''));
+  const tp=o.querySelector('#tmTop'); if(tp) tp.onchange=()=>{ if(tp.value) editSheet(s,tp.value); };
+  const go=async v=>{ v=v.trim(); if(!v||v===(t==null?s:t)) return; close(); await (t==null?move(s,null,v,null):move(s,t,s,v)); showToast('Saved','success'); };
+  o.querySelector('#tmRen').onclick=()=>go($('tmName').value);
+  const m=o.querySelector('#tmMer'); if(m) m.onclick=()=>go($('tmInto').value);
+}
+wrap('renderFilterTree',()=>{
+  const el=$('filterTree'); if(!el) return; let s=null;
+  el.querySelectorAll('.filter-subj,.filter-topic').forEach(row=>{
+    const sub=row.classList.contains('filter-subj'); if(sub && row.querySelector('.flag-cb')) return;
+    const name=(sub?row.querySelector('.sname'):row.querySelector('input+span')).textContent; if(sub) s=name; const sj=s, t=sub?null:name;
+    const b=document.createElement('button'); b.type='button'; b.className='tmdots'; b.textContent='\u22EE'; b.setAttribute('aria-label','Edit '+name);
+    b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); editSheet(sj,t); }; row.appendChild(b);
+  });
+});
+
+/* one-pager format */
+let fmt='';
+const KW='\n\nIn the HTML, wrap every important keyword and answer in <mark class="kw">...</mark> (coloured text, no background), so the app can hide them for revision.';
+const LINER='\n\nFORMAT CHOSEN: ONE-LINERS. This replaces any layout instruction above (columns, tables, merged notes): write one complete fact per line as a short sentence, grouped under topic headings in chronological order. Keep every topic.';
+wrap('opMakeDraw',()=>{
+  const box=$('opMakeBox'), d=document.createElement('div'); d.className='seg'; d.style.margin='0 0 10px';
+  [['sheet','Compact sheet'],['lines','One-liners']].forEach(([k,l])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=l; b.className=fmt===k?'on':''; b.onclick=()=>{ fmt=k; if(opMk) opMk.cache=null; d.querySelectorAll('button').forEach(x=>x.className=x===b?'on':''); }; d.appendChild(b); });
+  box.querySelector('.gs-head').after(d);
+});
+wrap('opMakeOpen',()=>{ fmt=''; $('opMakeBox').querySelectorAll('.seg button').forEach(b=>b.className=''); });
+const build=window.opBuild;
+window.opBuild=async function(){
+  if(!fmt) throw new Error('Choose Compact sheet or One-liners first.');
+  const f=await build(); const d=JSON.parse(f.text); d.instructions=d.instructions.split(KW)[0]+KW+(fmt==='lines'?LINER:''); 
+  return Object.assign({},f,{text:JSON.stringify(d,null,1)});
+};
+const claude=window.opOpenClaude; window.opOpenClaude=function(){ if(!fmt){ showToast('Choose Compact sheet or One-liners first.','info'); return; } return claude.apply(this,arguments); };
+
+/* hide answers */
+wrap('opShow',()=>{
+  const fr=$('opFrame'), head=document.querySelector('#opView .oph'); if(!fr||!head||_opCur.type!=='html') return;
+  const b=document.createElement('button'); b.type='button'; b.className='secondary sm'; b.textContent='\uD83D\uDC41'; b.setAttribute('aria-label','Hide or show keywords');
+  let on=false;
+  const setup=()=>{ const d=fr.contentDocument; if(!d||!d.body||d._tm) return d; d._tm=1;
+    const st=d.createElement('style'); st.textContent='.tmh .tmk:not(.tmshow),.tmh .tmk:not(.tmshow) *{color:transparent!important;background:#e5484d!important;border-radius:3px;cursor:pointer}'; d.head.appendChild(st);
+    d.querySelectorAll('mark,.kw,b,strong').forEach(x=>{ if(!x.closest('h1,h2,h3')) x.classList.add('tmk'); });
+    d.addEventListener('click',e=>{ const k=e.target.closest('.tmk'); if(k) k.classList.toggle('tmshow'); }); return d; };
+  b.onclick=()=>{ const d=setup(); if(!d) return; on=!on; d.querySelectorAll('.tmshow').forEach(x=>x.classList.remove('tmshow')); d.body.classList.toggle('tmh',on); b.classList.toggle('on',on); b.textContent=on?'\uD83D\uDE48':'\uD83D\uDC41'; };
+  head.querySelector('button').before(b);
+});
+/* notifications (kept on this device) */
+let N=[]; try{ N=JSON.parse(localStorage.getItem('gc_notif'))||[]; }catch(e){}
+const save=()=>{ try{ localStorage.setItem('gc_notif',JSON.stringify(N)); }catch(e){} const d=$('bellDot'); if(d) d.style.display=N.some(n=>!n.s)?'block':'none'; };
+function add(m){ m=String(m||'').trim(); if(!m || (N[0]&&N[0].m===m&&Date.now()-N[0].t<6e4)) return; N.unshift({t:Date.now(),m,s:0}); N=N.slice(0,50); save(); }
+const st=$('storageBtn'), bell=st.cloneNode(false); bell.id='bellBtn'; bell.title='Notifications'; bell.setAttribute('aria-label','Notifications');
+bell.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span id="bellDot" class="acct-dot"></span>';
+bell.onclick=()=>{ sheet('Notifications',N.length?N.map(n=>'<div class="nt">'+(n.s?'':'<b style="color:var(--red)">\u25CF </b>')+escH(n.m)+'<br><span class="muted">'+new Date(n.t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'</span></div>').join(''):'<p class="muted">Nothing yet.</p>'); N.forEach(n=>n.s=1); save(); };
+st.before(bell); save();
+wrap('notify',(r,a)=>add(a[0]));
+wrap('showToast',(r,a)=>{ if(/^(Friend request|Duel|Challenge)|could not|failed|removed\.$|backup/i.test(a[0])) add(a[0]); });
+wrap('plOverShow',(r,a)=>add('Behind your plan: '+(a[0]||[]).length+' subject(s)'));
+wrap('wyShow',(r,a)=>add((a[1]||[]).length+' mistake(s) from your last practice day are ready to revise'));
+})();
 </script>
 </body>
 </html>

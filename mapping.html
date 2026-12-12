@@ -47,6 +47,9 @@ button:disabled{opacity:.45;cursor:default}
 .zb button{width:36px;height:36px;min-height:36px;padding:0;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center}
 .ld{font-size:13px;color:var(--muted);padding:56px 12px;text-align:center}
 .fc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-top:8px;min-height:52px}
+.fc:empty{display:none}
+#pop{position:absolute;z-index:6;display:none;width:min(250px,80%);max-height:230px;overflow:auto;margin:0;box-shadow:0 8px 24px rgba(0,0,0,.28);font-size:13.5px;padding-right:34px}
+#pop .px{position:absolute;top:4px;right:4px;width:28px;height:28px;min-height:28px;padding:0;border:0;background:none}
 .fc .t{font-weight:800}.fc .m{font-size:12px;color:var(--muted)}.fc .n{margin-top:4px}
 .dot{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
 .hint{font-size:12px;color:var(--muted);margin-top:8px}
@@ -167,11 +170,21 @@ const sel=new Set(names),feats=CF.filter(f=>sel.has(f.properties.name)||f.proper
 gh.selectAll('path').data(feats).join('path').attr('d',pa).style('fill',d=>d.properties.name===main?'var(--c-warn)':'var(--c-ok)').style('fill-opacity',d=>d.properties.name===main?0.55:0.4).style('stroke','var(--text)').style('stroke-width','0.6px').style('pointer-events','none');
 feats.forEach(f=>{if(f.properties.name===main)return;const c=pa.centroid(f),ar=pa.area(f);if(c&&isFinite(c[0])&&ar>4)HLL.push({n:f.properties.name,x:c[0],y:c[1],a:ar})});
 return names}
-function show(i){selId=i.id;const names=hl(i);let h='<div><span class="t">'+esc(i.n)+'</span> <span class="m">'+LN[i.k]+' · '+(i.s?'In your notes':'Added by Claude, check it')+'</span></div>';
+let tapPt=null,selIt=null;
+function popEl(){let p=$('pop');if(p)return p;p=document.createElement('div');p.id='pop';p.className='fc';$('mp').parentNode.appendChild(p);return p}
+function popClose(){selId=null;gh.selectAll('*').remove();HLL=[];layNow()}
+/* the fact card sits over the tapped place and follows it while the map is moved or zoomed */
+function popPlace(vis){const p=popEl(),o=vis.find(v=>v.i.id===selId);let x,y;
+if(o){x=o.sx;y=o.sy}else if(selId&&selIt&&selIt.id===selId&&tapPt&&on.has(selIt.k)){x=T.applyX(tapPt[0]);y=T.applyY(tapPt[1])}
+if(x===undefined||x<0||x>W||y<0||y>HH){p.style.display='none';return}
+const m=$('mp'),r=m.clientWidth/W,px=m.offsetLeft+m.clientLeft+x*r,py=m.offsetTop+m.clientTop+y*r;p.style.display='block';
+const w=p.offsetWidth,h=p.offsetHeight;p.style.left=Math.max(4,Math.min(px-w/2,p.parentNode.clientWidth-w-4))+'px';p.style.top=(y*r>h+16?py-h-14:py+14)+'px'}
+document.addEventListener('pointerdown',e=>{const m=$('mp');if(!T||!m.contains(e.target))return;const b=m.getBoundingClientRect(),r=m.clientWidth/W;tapPt=T.invert([(e.clientX-b.left-m.clientLeft)/r,(e.clientY-b.top-m.clientTop)/r])},true);
+function show(i){selId=i.id;selIt=i;const names=hl(i);let h='<div><span class="t">'+esc(i.n)+'</span> <span class="m">'+LN[i.k]+' · '+(i.s?'In your notes':'Added by Claude, check it')+'</span></div>';
 if(i.f)h+='<div class="n">'+esc(i.f)+'</div>';
 if(names.length)h+='<div class="n"><b>'+(i.k==='cb'?'Borders':'Countries')+':</b> '+esc(names.join(', '))+'</div>';
 else if(i.k==='cb')h+='<div class="n"><b>Borders:</b> none by land (island country)</div>';
-$('fc').innerHTML=h;layNow()}
+$('fc').innerHTML='';const p=popEl();p.innerHTML='<button class="px" aria-label="Close">\u2715</button>'+h;p.scrollTop=0;p.querySelector('.px').onclick=popClose;layNow()}
 function tap(i){const t=Date.now();if(lastTap===i&&t-lt<400){i.gone=true;gone.push(i);LS.set(GK,gone.map(z=>z.id));lastTap=null;lt=0;selId=null;gh.selectAll('*').remove();HLL=[];note('Hidden: '+i.n+'. Tap Undo to bring it back.');upd();chips();layNow()}else{lastTap=i;lt=t;show(i)}}
 function lay(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;layNow()})}
 function layNow(){if(!gp||!T)return;gp.selectAll('*').remove();drawRanges();phVis();const k=T.k,occ=[],vis=[];
@@ -186,7 +199,7 @@ if(lab){
 vis.slice().sort((a,b)=>(b.i.id===selId)-(a.i.id===selId)||(b.i.s-a.i.s)).forEach(o=>{const w=tw(o.i.n),q=fit(o.sx,o.sy,w,13,occ);
 if(q){occ.push([q[0],q[1],q[0]+w,q[1]+13]);tx(gp,q[3],q[1]+10,o.i.n,{a:q[2]})}
 else if(o.i.id===selId){tx(gp,Math.min(Math.max(2,o.sx+8),W-2-w),Math.min(Math.max(12,o.sy+4),HH-4),o.i.n,{a:'start'})}});
-if(rg==='IN'&&mode==='po')SL.forEach(s=>{if(s.a*k*k<650)return;const x=T.applyX(s.x),y=T.applyY(s.y),w=tw(s.name),b=[x-w/2,y-7,x+w/2,y+7];if(!overlaps(b,occ)){occ.push(b);tx(gp,x,y+4,s.name,{a:'middle',c:'var(--muted)'})}})}}
+if(rg==='IN'&&mode==='po')SL.forEach(s=>{if(s.a*k*k<650)return;const x=T.applyX(s.x),y=T.applyY(s.y),w=tw(s.name),b=[x-w/2,y-7,x+w/2,y+7];if(!overlaps(b,occ)){occ.push(b);tx(gp,x,y+4,s.name,{a:'middle',c:'var(--muted)'})}})}popPlace(vis)}
 function grpBadge(){[...$('lg').children].forEach(b=>{const g=GR.find(x=>x[0]===b.dataset.n),c=g[1].filter(k=>AV.has(k)&&on.has(k)).length,e=b.querySelector('.bd');if(c){if(e)e.textContent=c;else b.insertAdjacentHTML('beforeend','<span class="bd">'+c+'</span>')}else if(e)e.remove()})}
 function chips(){const av=AV=new Set(regItems().map(i=>i.k));const keep=[...on].filter(k=>av.has(k));on=new Set(keep.length?keep:['mt','rv'].filter(k=>av.has(k)));
 /* build index-59: the three group buttons (Land & nature / Water / Countries & places) are gone; every layer that exists for this area shows as one row of chips, in the same order as before. */
