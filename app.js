@@ -547,7 +547,7 @@ function effectiveTheme(){
   return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';   // Auto (the default): follow the device
 }
 /* Look (build index-55): 'new' is the default, 'classic' is the old appearance. Chosen in Profile > Appearance, saved in settings.look. */
-function applyLook(){ let l=null; try{ if(settings && (settings.look==='classic'||settings.look==='new')) l=settings.look; }catch(e){} if(!l){ try{ l=(localStorage.getItem('gc_look')==='classic')?'classic':'new'; }catch(e){ l='new'; } } document.documentElement.setAttribute('data-look',l); try{ localStorage.setItem('gc_look',l); }catch(e){} }
+function applyLook(){ let l=null; try{ if(settings && (settings.look==='classic'||settings.look==='new')) l=settings.look; }catch(e){} if(!l){ try{ l=(localStorage.getItem('gc_look2')==='new')?'new':'classic'; }catch(e){ l='classic'; } } document.documentElement.setAttribute('data-look',l); try{ localStorage.setItem('gc_look2',l); }catch(e){} }
 function applyTheme(){
   const eff = effectiveTheme();
   document.documentElement.setAttribute('data-theme', eff);
@@ -4350,7 +4350,7 @@ RULES:
 Start now.`;
 const CLAUDE_FILE_PROMPT = `You are an expert exam-paper digitizer. I have attached a PDF (a test paper, a PYQ paper or a book with questions). Turn EVERY multiple-choice question in it into ONE downloadable file called questions.json (UTF-8) that I can import into my practice app. Do the whole PDF; never stop after a few questions.
 
-SUBJECT: use the subject name I type in my message, exactly as typed, in every question. If I did not type one, ask me before you start.
+SUBJECT: if I type a subject name in my message, use it exactly as typed in every question. If I do not, give EACH question its own subject by reading what it asks (a mixed or full-length paper has many subjects). Do not stop to ask me.
 
 FILE FORMAT (valid JSON, nothing else in the file):
 {"book":"name of the book or test series, if shown","items":[
@@ -4359,7 +4359,7 @@ FILE FORMAT (valid JSON, nothing else in the file):
 
 RULES:
 1. num: the paper's own question number, as text. Never skip a question and never invent one.
-2. topic: the printed topic / chapter / section heading the question sits under, copied exactly. All questions under one heading get the same topic text. If the PDF has no topic headings, use the test or paper name as the topic.
+2. topic: if the question sits under a printed topic / chapter / section heading that names a real topic, copy that heading. If it does not (the paper is mixed; a heading like Test 5, Paper I or Section A is not a topic), read the question and give it its own topic. Use your knowledge of the syllabus of UPSC CSE, UPPCS, UPPSC RO/ARO and other competitive exams (and web search if you have it, only for topic names). The PREFERRED NAMES list at the end is a guide, not a limit: use a name from it when it fits, otherwise use the standard syllabus name. Pick a revision-sized topic (not a whole subject, not one tiny fact) and spell it the same way every time; never make two names for one topic. Classify every question one by one, however many there are.
 3. options: keys are lowercase a, b, c, d (e only if the paper really has five), one entry per option. If the paper labels options A-D, 1-4 or (i)-(iv), convert them to a-d and write correctKey with the converted letter.
 4. text and options: copy exactly. Only repair line breaks and hyphenation caused by the PDF layout. Do not reword, shorten or correct anything. If a word cannot be read (a scan), write [unclear] instead of guessing.
 5. Statements (1. 2. 3. or I. II. III.) stay inside "text", each on its own line (use \\n).
@@ -4368,14 +4368,20 @@ RULES:
 8. If a question depends on a figure or map, describe it briefly in square brackets, e.g. [Figure: ...].
 9. correctKey: take it ONLY from the answer key / solutions in the PDF: a key table at the end (match by question number), an "Ans." line after the question, or a marked / ticked option. Write the lowercase letter. If the paper marks the question disputed or cancelled, write "*". If no answer is printed anywhere, write "" (empty). Never guess and never use your own knowledge.
 10. explanation: the printed explanation, copied as one paragraph. If it only says something like "See the explanation of above question", copy that earlier explanation in full. If none is printed, write "".
-11. sourceTag: the exam and year or the test name if printed (e.g. "UPSC CSE 2021" or "Vision IAS Test 5"); otherwise "".
+11. sourceTag: the exam and year if printed for that question (e.g. "UPSC CSE 2021"); otherwise the test name (e.g. "Vision IAS Test 5"; if none is printed in a test paper, use the file name). For a book with neither, "".
 12. page: the PDF page number (first page of the PDF = 1) where the question starts.
 13. If the paper is bilingual, English only. Skip headers, footers, watermarks, page numbers, advertisements and social-media handles.
 14. The JSON must be valid: escape quotes and line breaks properly.
 
-BEFORE YOU DELIVER: load the file with a JSON parser to prove it opens, count the questions, and check that every question has text and at least 2 options. Put ALL the questions in this one file, however many there are. Only if it is truly impossible, split them into several files (questions-1.json, questions-2.json, ...) and tell me. In your message reply only with: the file link(s), the total number of questions, the count per topic, and how many questions have an empty correctKey. Nothing else.`;
+BEFORE YOU DELIVER: load the file with a JSON parser to prove it opens, count the questions, and check that every question has text and at least 2 options. Put ALL the questions in this one file, however many there are. Only if it is truly impossible, split them into several files (questions-1.json, questions-2.json, ...) and tell me. In your message reply only with: the file link(s), the total number of questions, the count per subject and topic, and how many questions have an empty correctKey. Nothing else.`;
 let curPromptKind='text';
-function curPrompt(){ return curPromptKind==='file' ? CLAUDE_FILE_PROMPT : GEMINI_PROMPT; }
+/* Names to prefer (not a limit): the Civilsdaily subtopics plus the student's own. */
+function preferredNames(){
+  const m=new Map(), add=(sj,t)=>{ if(!m.has(sj)) m.set(sj,new Set()); m.get(sj).add(t); };
+  try{ ((window.PYQ_DATA||{}).themes||[]).forEach(t=>add(t[0],t[1])); Object.keys(settings.myTopics||{}).forEach(k=>(settings.myTopics[k]||[]).forEach(t=>add(k,t))); }catch(e){}
+  return m.size ? '\n\nPREFERRED NAMES (subject: topics):\n'+Array.from(m,([sj,t])=>sj+': '+Array.from(t).join('; ')).join('\n') : '';
+}
+function curPrompt(){ return curPromptKind==='file' ? CLAUDE_FILE_PROMPT+preferredNames() : GEMINI_PROMPT; }
 function openGeminiPrompt(kind){
   curPromptKind = kind==='file' ? 'file' : 'text';
   document.getElementById('promptText').value = curPrompt();
@@ -4435,7 +4441,7 @@ async function aiFileImport(ev){
   });
   if(!out.length){ say('No usable questions in that file ('+skipped+' skipped: no text or fewer than 2 options).'); return; }
   const tops=new Set(out.map(q=>q.subject+'\u0001'+q.topic));
-  if(tops.size>1 && out.some(q=>!q.sj)){ say('The file has several topics but some questions have no subject. Nothing was imported. Tell Claude the subject name and ask for the file again.'); return; }
+  if(tops.size>1 && out.some(q=>!q.sj)){ say('The file has several topics but some questions have no subject. Nothing was imported. Ask Claude to give every question a subject and send the file again.'); return; }
   parsedBatch=out;
   say(out.length+' question'+(out.length===1?'':'s')+' loaded'+(skipped?', '+skipped+' skipped (no text or fewer than 2 options)':'')+(noAns?', '+noAns+' still need an answer selected':'')+'. Check them below, then Save.');
   document.getElementById('previewCard').style.display='block';
@@ -4445,7 +4451,7 @@ async function aiFileImport(ev){
 
 function copyGeminiPrompt(){
   copyText(curPrompt()).then(ok=>{
-    if(ok) showToast(curPromptKind==='file' ? 'Prompt copied \u2713 Paste it in Claude, attach your PDF and type the subject name.' : 'Prompt copied \u2713 Now paste it in Gemini and attach your PDF.', 'info');
+    if(ok) showToast(curPromptKind==='file' ? 'Prompt copied \u2713 Paste it in Claude, attach your PDF. Type a subject name only if the whole paper is one subject.' : 'Prompt copied \u2713 Now paste it in Gemini and attach your PDF.', 'info');
     else { showToast('Could not copy automatically \u2014 tap the box, Select all, Copy.', 'error'); const t=document.getElementById('promptText'); t.focus(); t.select(); }
   });
 }
@@ -8097,19 +8103,17 @@ function anSummaryHtml(){
   const e=_anE, qr=e.qr||[], tot=e.total||qr.length||1, n={c:0,s:0,r:0,k:0,p:0};
   _anW.forEach(r=>{ if(r.g) n[r.g]++; else n.p++; });
   const cs=n.c+n.s, rate=cs/tot*100, allowed=Math.max(0,Math.ceil(0.02*tot)-1), cut=Math.max(0,cs-allowed);
-  const unsure=qr.filter(r=>r.o && r.c && r.c!=='s').length, done=_anW.length-n.p, AX=25;
+  const done=_anW.length-n.p, AX=25;
   const seg=(k,col)=>n[k]?'<div style="width:'+(n[k]/tot/(AX/100)*100)+'%;background:'+col+';border-right:1.5px solid var(--card,#fff);box-sizing:border-box;"></div>':'';
   const dot=(c,t)=>'<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;"><span style="width:9px;height:9px;border-radius:50%;background:'+c+';display:inline-block;"></span>'+t+'</span>';
-  return '<div class="stats"><div class="stat"><div class="num" style="color:var(--green)">'+e.correct+'</div><div class="lbl">Correct</div></div><div class="stat"><div class="num" style="color:var(--red)">'+e.incorrect+'</div><div class="lbl">Wrong</div></div><div class="stat"><div class="num">'+e.unattempted+'</div><div class="lbl">Unattempted</div></div></div>'
-   +'<h3 style="margin:12px 0 2px;">Mistake distribution</h3><div class="muted" style="font-size:12px;">'+_anW.length+' wrong \u00b7 '+done+' classified \u00b7 '+n.p+' pending</div>'
+  return '<h3 style="margin:0 0 2px;">Mistake distribution</h3><div class="muted" style="font-size:12px;">'+_anW.length+' wrong \u00b7 '+done+' classified \u00b7 '+n.p+' pending</div>'
    +'<div style="position:relative;margin:22px 0 8px;"><div style="position:absolute;top:-16px;left:'+(2/AX*100)+'%;transform:translateX(-50%);font-size:10px;">2% goal</div>'
    +'<div style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--bg2,#eee);">'+seg('c',ANC[0][2])+seg('s',ANC[1][2])+seg('r',ANC[2][2])+seg('k',ANC[3][2])+seg('p','#9aa0a6')+'</div>'
    +'<div style="position:absolute;top:-4px;left:'+(2/AX*100)+'%;height:22px;width:2px;background:var(--text,#000);"></div></div>'
    +'<div style="font-size:12px;line-height:1.9;">'+dot(ANC[0][2],'Conceptual '+n.c)+dot(ANC[1][2],'Silly '+n.s)+dot(ANC[2][2],'Revision void '+n.r)+dot(ANC[3][2],'Knowledge gap '+n.k)+(n.p?dot('#9aa0a6','Pending '+n.p):'')+'</div>'
    +'<div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px;"><div class="muted" style="font-size:12px;">Conceptual + Silly</div><div style="font-size:22px;font-weight:600;">'+cs+' / '+tot+' = '+rate.toFixed(1)+'%</div>'
    +'<div style="font-size:13px;margin-top:4px;">Target: below 2% of the test, five tests in a row.</div>'
-   +'<div style="font-size:12px;margin-top:2px;color:'+(cut?'var(--red)':'var(--green)')+';">'+(cut?'Cut at least '+cut+' mistake'+(cut>1?'s':'')+'.':'Within target.')+(n.p?' '+n.p+' pending, so this is not final.':'')+'</div></div>'
-   +(anOn('cm')?'<div class="muted" style="font-size:12px;margin-top:8px;">Right but unsure: '+unsure+'</div>':'');
+   +'<div style="font-size:12px;margin-top:2px;color:'+(cut?'var(--red)':'var(--green)')+';">'+(cut?'Cut at least '+cut+' mistake'+(cut>1?'s':'')+'.':'Within target.')+(n.p?' '+n.p+' pending, so this is not final.':'')+'</div></div>';
 }
 function anCardInner(k){
   const r=_anW[k], q=qById(r.i)||{}, conf={s:'Sure',b:'50\u201350',t:'1 in 3',g:'Guess'}[r.c]||'';
@@ -8164,7 +8168,35 @@ function anUnsHtml(){
     return '<div style="border-top:1px solid var(--border);padding:10px 0 2px;margin-top:6px;"><div style="display:flex;justify-content:space-between;"><b>'+escH(t.n)+'</b><button type="button" class="secondary" style="padding:3px 10px;font-size:12px;" onclick="anTogT('+ti+')">'+t.recs.length+' questions '+(op?'\u25B4':'\u25BE')+'</button></div><div style="margin:8px 0;">'+ch+'</div>'+anTicks(t.recs)+(op?t.recs.map((r,i)=>{ const q=qById(r.i)||{}; return '<div style="border-top:1px dashed var(--border);margin-top:8px;padding-top:8px;">'+qHtml(q.text||'',(i+1)+'. ')+explBlock(q)+'</div>'; }).join(''):'')+'</div>'; }).join('');
   return h+'</div>';
 }
-function anRefresh(){ const r=document.getElementById('anRank'), u=document.getElementById('anUns'), s=document.getElementById('anSum'); if(s) s.innerHTML=anSummaryHtml(); if(r) r.innerHTML=anRankHtml(); if(u) u.innerHTML=anUnsHtml(); }
+/* Three tabs: Review (one mistake at a time), Confidence, Fix first. */
+let _anTab='r', _anQ=0;
+function anHeroHtml(){
+  const e=_anE, tot=e.total||1, seg=(v,c)=>v?'<div style="width:'+(v/tot*100)+'%;background:'+c+';"></div>':'';
+  return '<div style="background:var(--ink);color:var(--ink-text);border-radius:14px;padding:12px 14px;margin-top:10px;"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 8px;"><span><b style="font-size:28px;">'+e.correct+'</b> of '+tot+' correct</span><span style="font-size:13px;">'+e.incorrect+' wrong \u00b7 '+e.unattempted+' unattempted</span></div><div style="display:flex;height:9px;border-radius:5px;overflow:hidden;background:#8a8fb0;margin-top:8px;">'+seg(e.correct,'#2FBF8F')+seg(e.incorrect,'#F0625D')+'</div></div>';
+}
+function anReviewHtml(){
+  const n=_anW.length, uns=anUnsHtml(), un=uns?_anE.qr.filter(r=>r.o && r.c && r.c!=='s').length:0;
+  if(!n && !uns) return '<div class="card muted">No wrong answers in this test.</div>';
+  if(!n) _anQ='u'; else if(_anQ==='u' && !uns) _anQ=0;
+  const dot='min-width:38px;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;font-weight:700;';
+  let h=n?'<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:13px;margin:2px 2px 8px;"><b>'+_anW.filter(r=>r.g).length+' of '+n+' mistakes sorted</b><span class="muted">Tap a reason, the next opens</span></div>':'<div style="margin-bottom:8px;">No wrong answers in this test.</div>';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">'+_anW.map((r,k)=>{ const c=ANC.find(x=>x[0]===r.g); return '<button type="button" class="secondary" aria-label="Mistake '+(k+1)+(c?', '+c[1]:'')+'" style="'+dot+(c?'background:'+c[2]+';color:'+c[3]+';':'')+(_anQ===k?'outline:3px solid var(--ink);outline-offset:1px;':'')+'" onclick="anGo('+k+')">'+(k+1)+'</button>'; }).join('')
+   +(uns?'<button type="button" class="secondary" style="height:38px;min-height:38px;padding:0 12px;border-radius:19px;border:2px dashed var(--muted);'+(_anQ==='u'?'outline:3px solid var(--ink);':'')+'" onclick="anGo(\'u\')">Unsure '+un+'</button>':'')+'</div>';
+  if(_anQ==='u') return h+uns;
+  const nav=(t,to,off)=>'<button type="button" class="secondary" style="flex:1;min-height:44px;" onclick="anGo('+to+')"'+(off?' disabled':'')+'>'+t+'</button>';
+  return h+'<div class="card" id="anC-'+_anQ+'">'+anCardInner(_anQ)+'</div><div style="display:flex;gap:8px;margin-bottom:12px;">'+nav('\u2039 Previous',_anQ-1,_anQ<=0)+nav('Next \u203a',_anQ+1,_anQ>=n-1)+'</div>';
+}
+function anBodyHtml(){
+  _anG=[];
+  const conf=anConfCard(), tabs=[['r','Review'],['c','Confidence'],['f','Fix first']].filter(t=>t[0]!=='c'||conf);
+  const bar='<div class="seg" style="margin:10px 0;">'+tabs.map(t=>'<button type="button" class="'+(_anTab===t[0]?'on':'')+'" aria-pressed="'+(_anTab===t[0])+'" onclick="anSetTab(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>';
+  if(_anTab==='c') return bar+conf;
+  if(_anTab==='f') return bar+'<div class="card">'+anSummaryHtml()+'</div>'+(_anW.length?'<div class="card"><h3 style="margin:0 0 4px;">Fix the biggest first</h3><div id="anRank">'+anRankHtml()+'</div></div>':'');
+  return bar+anReviewHtml();
+}
+function anSetTab(t){ _anTab=t; anRefresh(); }
+function anGo(k){ _anQ=k; anRefresh(); }
+function anRefresh(){ const b=document.getElementById('anBody'); if(b) b.innerHTML=anBodyHtml(); }
 function anTogS(i){ const n=_anSN[i]; _anOS[n]=!_anOS[n]; anRefresh(); }
 function anTogQ(){ _anOQ=!_anOQ; anRefresh(); }
 function anTogT(i){ _anOT[i]=!_anOT[i]; anRefresh(); }
@@ -8173,17 +8205,16 @@ function openAnalysis(e0){
   anViewSet(e);   // remembered, so a reload brings this screen back (anRestoreView)
   _anE=e; _anBack=(e0&&e0.qr)?'':el.innerHTML; _anW=e.qr.filter(r=>!r.o); _anOS={}; _anOQ=false; _anOT={};
   const first=anGroup(_anW)[0]; if(first) _anOS[first.s]=true;
-  el.innerHTML='<div class="card"><div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Detailed analysis</h3><button class="secondary" onclick="closeAnalysis()">Back to results</button></div><div id="anSum" style="margin-top:8px;">'+anSummaryHtml()+'</div></div>'
-    +'<div id="anConf">'+anConfCard()+'</div>'+(_anW.length?'<div class="card"><h3 style="margin:0 0 4px;">Fix the biggest first</h3><div id="anRank">'+anRankHtml()+'</div></div><h3 style="margin-top:6px;">Why did you miss each one?</h3>':'<div class="card muted">No wrong answers in this test.</div>')
-    +_anW.map((r,k)=>'<div class="card" id="anC-'+k+'">'+anCardInner(k)+'</div>').join('')+'<div id="anUns">'+anUnsHtml()+'</div>';
+  _anTab='r'; _anOQ=true; const u=_anW.findIndex(r=>!r.g); _anQ=u<0?0:u;
+  el.innerHTML='<div class="card"><div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Detailed analysis</h3><button class="secondary" onclick="closeAnalysis()">Back to results</button></div>'+anHeroHtml()+'</div><div id="anBody">'+anBodyHtml()+'</div>';
   window.scrollTo(0,0);
 }
 /* ----- stage 4: confidence report + Progress history (last test per topic, past tests on demand) ----- */
 const CL=[['s','Sure'],['b','50\u201350'],['t','1 in 3'],['g','Guess']]; let _anCS={};
-function anRow(lab,n,c,sc){
+function anRow(lab,n,c,sc,quiet){
   const acc=n?c/n*100:0, g=c*sc.r, l=(n-c)*sc.w, net=g-l, be=(sc.r+sc.w)?sc.w/(sc.r+sc.w)*100:0, pos=net>=0, f=fmtM;   /* marks: at most 2 digits after the decimal, like 1.33 or 0.44 */
-  return '<div style="border-top:1px solid var(--border);padding:9px 0;"><div style="display:flex;justify-content:space-between;"><b>'+lab+'</b><span class="muted" style="font-size:12px;">'+c+' of '+n+' correct \u00b7 '+acc.toFixed(1)+'%'+(n<10?' \u00b7 small sample':'')+'</span></div>'
-   +'<div style="position:relative;margin:8px 0;height:10px;"><div style="height:10px;border-radius:5px;background:var(--bg2,#eee);overflow:hidden;"><div style="width:'+acc+'%;height:10px;background:'+(pos?'#00C853':'var(--red)')+';"></div></div><div style="position:absolute;top:-3px;left:'+be+'%;height:16px;width:2px;background:var(--text,#000);"></div></div>'
+  return '<div style="border-top:1px solid var(--border);padding:9px 0;"><div style="display:flex;justify-content:space-between;"><b>'+lab+'</b><span class="muted" style="font-size:12px;">'+c+' of '+n+' correct \u00b7 '+acc.toFixed(1)+'%'+((n<10&&!quiet)?' \u00b7 small sample':'')+'</span></div>'
+   +'<div style="position:relative;margin:8px 0;height:10px;"><div style="height:10px;border-radius:5px;background:var(--bg2,#eee);overflow:hidden;"><div style="'+((n&&!pos)?'margin-left:'+acc+'%;width:'+(100-acc)+'%;background:var(--red)':'width:'+(net>0?acc:0)+'%;background:#00C853')+';height:10px;"></div></div><div style="position:absolute;top:-3px;left:'+be+'%;height:16px;width:2px;background:var(--text,#000);"></div></div>'
    +'<div style="font-size:12px;">+'+f(g)+' \u2212'+f(l)+' = <b style="color:'+(pos?'var(--green)':'var(--red)')+';">'+(pos?'+':'\u2212')+f(Math.abs(net))+' marks</b></div></div>';
 }
 function anConfCard(){
@@ -8191,14 +8222,16 @@ function anConfCard(){
   const qrAll=_anE.qr, qrC=qrAll.filter(r=>r.c); if(!qrC.length) return '';   // only answers that were marked for confidence
   const sc=_anE.sch||{r:1,w:0}, tally=(rs)=>CL.map(c=>{ const x=rs.filter(r=>r.c===c[0]); return [c[1],x.length,x.filter(r=>r.o).length]; });
   const subs={}; qrC.forEach(r=>{ (subs[r.s]=subs[r.s]||[]).push(r); });
-  let h='<div class="card"><h3 style="margin:0 0 2px;">How sure vs how right</h3>'+tally(qrC).map(t=>anRow(t[0],t[1],t[2],sc)).join('');
-  const G=qrC.filter(r=>r.o).length*sc.r-qrC.filter(r=>!r.o).length*sc.w;
-  h+='<div style="border-top:1px solid var(--border);padding-top:8px;font-size:13px;">All marked answers: net <b>'+(G>=0?'+':'\u2212')+fmtM(Math.abs(G))+'</b> marks</div><h3 style="margin:14px 0 2px;font-size:14px;">By subject, this test only</h3>';
+  const all=tally(qrC), quiet=all.every(t=>t[1]<10), G=qrC.filter(r=>r.o).length*sc.r-qrC.filter(r=>!r.o).length*sc.w;
+  const col='display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr 1fr;gap:4px;align-items:center;text-align:center;';
+  let h='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><h3 style="margin:0;">How sure vs how right</h3><span style="font-size:13px;">All marked: <b style="color:'+(G>0?'var(--green)':G<0?'var(--red)':'inherit')+';">'+(G>=0?'+':'\u2212')+fmtM(Math.abs(G))+'</b> marks</span></div>'
+   +all.map(t=>anRow(t[0],t[1],t[2],sc,quiet)).join('')+'<div class="muted" style="font-size:11.5px;">'+(quiet?'Small sample: every row has under 10 answers. ':'')+'The black line is break-even.</div></div>';
+  h+='<div class="card"><h3 style="margin:0 0 6px;font-size:14px;">By subject, this test only</h3><div style="'+col+'font-size:11.5px;font-weight:600;"><span></span>'+CL.map(c=>'<span>'+c[1]+'</span>').join('')+'</div>';
   Object.keys(subs).forEach(n=>{ const t=tally(subs[n]), open=!!_anCS[n];
-    h+='<div style="border-top:1px solid var(--border);"><button type="button" onclick="anTogC(this.dataset.n)" data-n="'+escH(n)+'" style="width:100%;background:transparent;border:none;padding:9px 0;text-align:left;color:inherit;"><div style="display:flex;justify-content:space-between;"><b>'+escH(n)+'</b><span>'+(open?'\u25B4':'\u25BE')+'</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px;font-size:12px;">'+t.map(x=>'<span><b style="font-size:14px;">'+(x[1]?Math.round(x[2]/x[1]*100):0)+'%</b><br><span class="muted">'+x[0]+'</span></span>').join('')+'</div></button>'+(open?t.map(x=>anRow(x[0],x[1],x[2],sc)).join(''):'')+'</div>'; });
-  return h+'</div>';
+    h+='<div style="border-top:1px solid var(--border);"><button type="button" onclick="anTogC(this.dataset.n)" data-n="'+escH(n)+'" aria-expanded="'+open+'" style="'+col+'width:100%;background:transparent;border:none;padding:10px 0;color:inherit;font-size:13px;"><b style="text-align:left;">'+escH(n)+' '+(open?'\u25B4':'\u25BE')+'</b>'+t.map(x=>'<span>'+(x[1]?Math.round(x[2]/x[1]*100)+'%':'\u2013')+'</span>').join('')+'</button>'+(open?t.map(x=>anRow(x[0],x[1],x[2],sc)).join(''):'')+'</div>'; });
+  return h+'<div class="muted" style="font-size:11.5px;">Tap a subject for its marks. \u2013 means none marked.</div></div>';
 }
-function anTogC(n){ _anCS[n]=!_anCS[n]; const el=document.getElementById('anConf'); if(el) el.innerHTML=anConfCard(); }
+function anTogC(n){ _anCS[n]=!_anCS[n]; anRefresh(); }
 /* Progress history: latest test per topic; earlier tests only when you ask. Built from history entries that carry qr. */
 let _anSrc='all', _anHS={}, _anHP={}, _anHQ={};
 const AN_SRC=[['series','Test series'],['pyq','PYQ'],['all','Combined']], AN_SL={practice:'Combined',pyq:'PYQ',series:'Test series'};
@@ -8337,7 +8370,10 @@ async function anRestoreView(){
   document.querySelectorAll('#testResults button[onclick="closeAnalysis()"]').forEach(b=>{ b.textContent='Close'; });   // there is no results page to go back to after a reload
   window.scrollTo(0,0);
 }
-function anPick(k,c){ const r=_anW[k]; if(!r) return; r.g=c; anSave(); anRefresh(); const d=document.getElementById('anC-'+k); if(d) d.innerHTML=anCardInner(k); }
+function anPick(k,c){ const r=_anW[k]; if(!r) return; const fresh=!r.g; r.g=c; anSave(); anRefresh();
+  if(!fresh) return;   // changing an already saved reason stays on the same question
+  const after=_anW.findIndex((x,i)=>i>k && !x.g), next=after>=0?after:_anW.findIndex(x=>!x.g);
+  if(next>=0) setTimeout(()=>{ if(_anQ===k && _anTab==='r') anGo(next); },450); }
 function anFlag(k){ const r=_anW[k], q=qById(r.i); if(!q) return; q.flagged=!q.flagged; try{ srOnFlag(q,q.flagged); persistQuestion(q); }catch(e){ console.warn(e); } r.f=q.flagged?1:0; anSave(); const d=document.getElementById('anC-'+k); if(d) d.innerHTML=anCardInner(k); }
 function finishTest(){
   if(!session) return;
@@ -10230,7 +10266,7 @@ function renderThemeSeg(){
   ['light','auto','dark'].forEach(k=>{ const b=$h('thm-'+k); if(b) b.classList.toggle('on',k===cur); });
 }
 function renderLookSeg(){
-  const cur=(settings.look==='classic')?'classic':'new';
+  const cur=(settings.look==='new')?'new':'classic';
   ['new','classic'].forEach(k=>{ const b=$h('look-'+k); if(b) b.classList.toggle('on',k===cur); });
 }
 function setLookPref(k){ settings.look=(k==='classic')?'classic':'new'; persistSettings(); applyLook(); renderLookSeg(); }

@@ -409,3 +409,13 @@ Approved by the owner. Files changed: `index.html`, new `app.js`, `sw.js` (cache
   - **Detailed analysis (`gc_view`, `anRestoreView`)**: after a reload the analysis of the same test opens again from its saved test record; its button then reads *Close* and leads to the Test screen.
   - **Safety**: if the restore runs more than 3 times within 20 s the saved place is dropped and the app opens on Home (`gc_nav_try`). The Mapping page shows a *Close* button if it has not started after 6 s (`mapping.html` tells the app `gcMap:'ready'`).
   - **Way back audit**: every page has a way back: tabs by the bottom bar (hidden only in a running test, which ends with *Finish test*), Profile pages by the back arrow, sheets by their cross or *Done*, the one-pager and Mapping by their cross, Duels by back/close, the analysis by *Close*.
+
+## Detailed analysis in three tabs, Classic by default
+- Detailed analysis: score card on top, then tabs Review (one mistake at a time; a first-time reason moves to the next unsorted one; "Unsure n" holds Right but unsure), Confidence, Fix first (mistake distribution, 2% goal, ranked topics). Nothing was removed.
+- Confidence bars: green when marks are gained, red (the wrong share) when marks are lost. Subject grid shows a dash where nothing was marked.
+- Default appearance is Classic; New only if chosen in Profile (`settings.look`). The device cache key is now `gc_look2`, because the old key had stored "new" without anyone choosing it.
+
+## Claude file prompt: topics for mixed papers
+- Claude gives each question its own subject and topic when the PDF has no real topic headings, for any number of questions. A typed subject still applies to all.
+- Owner: do not limit topic names to the Civilsdaily list. Claude also uses its knowledge of UPSC CSE, UPPCS, UPPSC RO/ARO etc.; the list plus `settings.myTopics` is added to the copied prompt as preferred names only.
+- `sourceTag` falls back to the test name, so a test series can still be found by name.
