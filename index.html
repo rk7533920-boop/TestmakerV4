@@ -1314,7 +1314,7 @@ button,label,summary,.st-sw,.pf-rw,.tile,.lrow,.modebtn,.chips button,.seg butto
       <button class="lrow" onclick="pfOpen('pyq')"><span>Previous year questions<small id="pfPyqSub"></small></span><span class="chev">&#8250;</span></button>
       <button class="lrow" onclick="pfOpen('ncert')"><span>NCERT questions<small id="pfNcertSub"></small></span><span class="chev">&#8250;</span></button>
       <div class="card pf-card">
-        <label class="st-sw pf-r"><input type="checkbox" id="slToggle" class="sw" onchange="setSlShare(this.checked)">Share my uploaded tests and NCERT questions in the Shared library</label>
+        <label class="st-sw pf-r"><input type="checkbox" id="slToggle" class="sw" onchange="setSlShare(this.checked)">Share my uploaded questions and NCERT questions in the Shared library</label>
         <small class="muted" style="display:block;margin-top:4px;">Other students can then add them to their app from Add questions &#8250; Shared library. Turning it on also shares the tests you already uploaded and the NCERT questions.</small>
       </div>
       <button class="lrow" onclick="dupOpen()"><span>Remove duplicate questions</span><span class="chev">&#8250;</span></button>
@@ -1465,7 +1465,7 @@ Ans. (b)
 
     <div class="card" id="slCard">
       <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Shared library</h3><button class="secondary sm" id="slOpenBtn" onclick="slToggleOpen()">Open</button></div>
-      <p class="muted" style="font-size:12.5px;margin:6px 0 0;">Tests shared by students and the NCERT questions. Tap Download to add a whole test to your app for practice.</p>
+      <p class="muted" style="font-size:12.5px;margin:6px 0 0;">Questions shared by students, sorted by subject and topic, and the NCERT questions. Tap Download to add a topic to your app for practice.</p>
       <div id="slBody" style="display:none;margin-top:8px;">
         <p id="slStatus" class="muted" style="font-size:12px;margin:0 0 8px;"></p>
         <div class="row" style="margin-bottom:8px;"><button class="secondary sm" onclick="slLoad(true)">Refresh</button></div>
@@ -1649,7 +1649,7 @@ Ans. (b)
   <button class="primary" onclick="finishTest()">Finish test</button>
 </div>
 
-<script src="app.js?v=dcc2ca97d3" charset="utf-8"></script>
+<script src="app.js?v=c3ec6f3fbc" charset="utf-8"></script>
 <!-- ===== Friendly Duels (live head-to-head). Needs the Firestore rules + TTL policies listed in the setup note below. ===== -->
 <style id="duelCss">
 #duelRoot{position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--text);display:none;overflow:auto;padding-top:env(safe-area-inset-top,0);font-family:Poppins,sans-serif}
