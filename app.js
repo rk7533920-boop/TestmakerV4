@@ -1735,7 +1735,7 @@ async function initApp(){
   try{ navRefresh(); }catch(e){}
   checkBackupReminder();
   noticeRun();   // start-up notices now, as soon as everything is loaded
-  setTimeout(()=>{ Promise.resolve(ncertSeed()).catch(()=>{}).then(()=>slPublishAll(false)); }, 3500);
+  setTimeout(()=>{ Promise.resolve(ncertSeed()).catch(()=>{}); }, 3500);
   setTimeout(()=>{ cleanLegacyCopy().catch(e=>console.warn(e)); }, 5000);
   setTimeout(()=>{ repairSplitWords(); }, 1500);
   setTimeout(()=>{ dailyBackup(); }, 6000);
@@ -3599,7 +3599,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-65';
+const APP_BUILD = 'index-71';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -4309,7 +4309,7 @@ function saveBatch(){
   if(parsedBatch.length){ renderPreview(); } else { document.getElementById('previewCard').style.display='none'; checkHide(); suggestNextRange(); }
   renderBank();
   if(newQs.length) performBackup('save');
-  if(newQs.length){ try{ slSoon(); }catch(e){} }   // Shared library: the new test is added a few seconds later when sharing is on
+  if(newQs.length){ try{ slAsk(newQs); }catch(e){} }   // Shared library: nothing is shared by itself; the student is asked (Yes / No) once for this upload
 }
 function discardBatch(){
   checkHide();
@@ -4321,7 +4321,7 @@ function discardBatch(){
 
 /* ---------- Gemini helper: a ready-made prompt students paste into Gemini (or any AI app) together with their PDF.
    The AI replies in the plain "Q1. ... (a) ... Ans: (b)" layout that the normal Parse button reads. ---------- */
-const GEMINI_PROMPT = `You are an expert exam-paper digitizer. I have attached a PDF of a coaching-institute test paper (the question paper, and maybe its answer key / solutions). Convert EVERY multiple-choice question in it into the plain-text format below, so I can paste it straight into my practice app.
+const GEMINI_PROMPT = `You are an expert exam-paper digitizer. I have attached a PDF of an exam paper, test or book with multiple-choice questions (the questions, and maybe an answer key / solutions). Convert EVERY multiple-choice question in it into the plain-text format below, so I can paste it straight into my practice app.
 
 FORMAT (one question after another, blank line between questions):
 
@@ -4332,27 +4332,120 @@ Q1. Full question text. Keep any statements exactly as printed, each on its own 
 (d) fourth option
 Ans: (b)
 Explanation: the printed explanation as one paragraph (leave this line out only if the paper has none)
-Tag: exam name and year, e.g. UPSC CSE 2021 (leave this line out if not shown)
+Tag: exam name and year, or the test name, e.g. UPSC CSE 2021 or Vision IAS Test 5 (leave this line out if not shown)
 
 RULES:
 1. Number the questions Q1., Q2., Q3. ... following the paper's own numbering. Never skip a question and never invent one.
-2. Options are always lowercase in brackets: (a) (b) (c) (d), and (e) only if the paper really has five. One option per line.
-3. Copy the question and option text exactly. Only repair line-breaks and hyphenation caused by the PDF layout. Do not reword, shorten or correct anything.
-4. Match-the-following: keep both lists as printed (A. ... B. ... and 1. ... 2. ...), then give the option lines.
-5. Answer: take it ONLY from the answer key / solutions in the PDF. Write Ans: (x). If the paper marks it disputed or cancelled, write Ans: (*). If no answer is given anywhere, leave the Ans line out completely. Never guess and never use your own knowledge.
+2. Options are always lowercase in brackets: (a) (b) (c) (d), and (e) only if the paper really has five. One option per line. If the paper labels the options A-D, 1-4 or (i)-(iv), convert them to (a)-(d) and write the Ans letter with the converted label.
+3. Copy the question and option text exactly. Only repair line-breaks and hyphenation caused by the PDF layout. Do not reword, shorten or correct anything. If a word cannot be read (a scan or blurry PDF), write [unclear] instead of guessing it.
+4. Match-the-following: if the paper prints it as a table, write it as pipe rows (rule 8); if it prints two lists, keep both lists as printed (A. ... B. ... and 1. ... 2. ...). Then give the option lines.
+5. Answer: take it ONLY from the PDF itself: a key table at the end (match by question number), an "Ans." line after the question, or a marked / ticked option. Write Ans: (x). If the paper marks it disputed or cancelled, write Ans: (*). If no answer is given anywhere, leave the Ans line out completely. Never guess and never use your own knowledge.
 5a. Explanations: give an Explanation line for EVERY question that has one printed, copied as one paragraph. If the paper says something like "See the explanation of above question", copy the full text of that earlier explanation instead of the sentence.
 6. If the paper is bilingual (English and Hindi), output the English version only.
-7. Skip headers, footers, watermarks, page numbers, instructions, advertisements and social-media handles.
+7. Skip headers, footers, watermarks, page numbers, general exam instructions, advertisements and social-media handles. But if several questions share a passage, data set or directions (for example "Read the passage and answer Q5-7"), repeat that full passage / directions at the start of every question that uses it.
 8. If a question depends on a figure or map, describe it briefly in square brackets, e.g. [Figure: ...]. Write every TABLE as pipe rows, one row per line, header row first, placed in the question text before the options, e.g.\n| Column I | Column II |\n| A. Aihole | 1. Karnataka |\nDo not describe a table in words and do not turn it into a list.
-9. Put your whole answer in ONE plain-text code block so I can copy it with one tap. No greeting, no comments outside the block.
-10. If the paper has more than 30 questions, give the first 30, then stop. When I reply "continue", carry on from the next question number in a new code block in the same format.
+9. Put your answer in ONE plain-text code block so I can copy it with one tap. No greeting and no comments outside the block, except the short notes described in rule 10.
+10. There is NO limit on the number of questions: give ALL the questions of the paper in one reply. Only if you truly run out of space, stop after a complete question (never in the middle of one) and write, outside the code block, one line: "Done up to Q<number>. Reply continue." When I reply "continue", carry on from the next question in a new code block in the same format, with no repeats. When the last question is done, write, outside the code block, one line: "All done. Total questions: N".
 
 Start now.`;
-function openGeminiPrompt(){ document.getElementById('promptText').value = GEMINI_PROMPT; document.getElementById('promptOverlay').classList.add('open'); document.getElementById('promptBody').scrollTop = 0; }
+const CLAUDE_FILE_PROMPT = `You are an expert exam-paper digitizer. I have attached a PDF (a test paper, a PYQ paper or a book with questions). Turn EVERY multiple-choice question in it into ONE downloadable file called questions.json (UTF-8) that I can import into my practice app. Do the whole PDF; never stop after a few questions.
+
+SUBJECT: use the subject name I type in my message, exactly as typed, in every question. If I did not type one, ask me before you start.
+
+FILE FORMAT (valid JSON, nothing else in the file):
+{"book":"name of the book or test series, if shown","items":[
+{"num":"1","subject":"...","topic":"...","text":"...","options":[{"key":"a","text":"..."},{"key":"b","text":"..."},{"key":"c","text":"..."},{"key":"d","text":"..."}],"correctKey":"b","explanation":"...","sourceTag":"...","page":12}
+]}
+
+RULES:
+1. num: the paper's own question number, as text. Never skip a question and never invent one.
+2. topic: the printed topic / chapter / section heading the question sits under, copied exactly. All questions under one heading get the same topic text. If the PDF has no topic headings, use the test or paper name as the topic.
+3. options: keys are lowercase a, b, c, d (e only if the paper really has five), one entry per option. If the paper labels options A-D, 1-4 or (i)-(iv), convert them to a-d and write correctKey with the converted letter.
+4. text and options: copy exactly. Only repair line breaks and hyphenation caused by the PDF layout. Do not reword, shorten or correct anything. If a word cannot be read (a scan), write [unclear] instead of guessing.
+5. Statements (1. 2. 3. or I. II. III.) stay inside "text", each on its own line (use \\n).
+6. Match-the-following and tables: if the paper prints a table, write it inside "text" as pipe rows, one row per line, header row first, before the options. If it prints two lists, keep the lists (A. ... / 1. ...) as lines. Never describe a table in words.
+7. If several questions share a passage, data set or directions, repeat the full passage / directions at the start of the "text" of every question that uses it.
+8. If a question depends on a figure or map, describe it briefly in square brackets, e.g. [Figure: ...].
+9. correctKey: take it ONLY from the answer key / solutions in the PDF: a key table at the end (match by question number), an "Ans." line after the question, or a marked / ticked option. Write the lowercase letter. If the paper marks the question disputed or cancelled, write "*". If no answer is printed anywhere, write "" (empty). Never guess and never use your own knowledge.
+10. explanation: the printed explanation, copied as one paragraph. If it only says something like "See the explanation of above question", copy that earlier explanation in full. If none is printed, write "".
+11. sourceTag: the exam and year or the test name if printed (e.g. "UPSC CSE 2021" or "Vision IAS Test 5"); otherwise "".
+12. page: the PDF page number (first page of the PDF = 1) where the question starts.
+13. If the paper is bilingual, English only. Skip headers, footers, watermarks, page numbers, advertisements and social-media handles.
+14. The JSON must be valid: escape quotes and line breaks properly.
+
+BEFORE YOU DELIVER: load the file with a JSON parser to prove it opens, count the questions, and check that every question has text and at least 2 options. Put ALL the questions in this one file, however many there are. Only if it is truly impossible, split them into several files (questions-1.json, questions-2.json, ...) and tell me. In your message reply only with: the file link(s), the total number of questions, the count per topic, and how many questions have an empty correctKey. Nothing else.`;
+let curPromptKind='text';
+function curPrompt(){ return curPromptKind==='file' ? CLAUDE_FILE_PROMPT : GEMINI_PROMPT; }
+function openGeminiPrompt(kind){
+  curPromptKind = kind==='file' ? 'file' : 'text';
+  document.getElementById('promptText').value = curPrompt();
+  const t=document.getElementById('promptTitle'), b=document.getElementById('promptOpenBtn');
+  if(t) t.textContent = curPromptKind==='file' ? 'Ask Claude for a question file' : 'Turn any coaching PDF into questions with AI';
+  if(b) b.textContent = curPromptKind==='file' ? 'Open Claude' : 'Open Gemini';
+  document.getElementById('promptOverlay').classList.add('open'); document.getElementById('promptBody').scrollTop = 0;
+}
+function openPromptApp(){ window.open(curPromptKind==='file' ? 'https://claude.ai/new' : 'https://gemini.google.com/app','_blank','noopener'); }
 function closeGeminiPrompt(){ document.getElementById('promptOverlay').classList.remove('open'); }
+/* ===== Import AI file (build index-68) =====
+   Claude makes a questions.json file (CLAUDE_FILE_PROMPT); this reads it, checks every question, and shows the usual "Check your questions" list instead of saving straight away.
+   Accepted: {"items":[...]} / {"questions":[...]} / {"bank":[...]} / a bare list. Per question: text, options [{key,text}] (or plain strings), correctKey, and optionally num, subject, topic,
+   explanation, sourceTag, page. Subject and topic can differ question by question, so a whole multi-topic book comes in at once. A question with no usable text or fewer than 2 options is
+   skipped and counted; a missing or unknown answer simply shows "select the correct answer" in the list. Nothing is saved here: the normal Save button (duplicates, book order, backup) does that. */
+const AIF_KEYS='abcdefgh';
+async function aiFileImport(ev){
+  const inp=ev.target, file=inp.files && inp.files[0]; inp.value='';
+  const msg=document.getElementById('aiFileMsg'), say=t=>{ if(msg) msg.textContent=t; };
+  if(!file) return;
+  if(file.size>25*1024*1024){ say('That file is too big (over 25 MB). Ask Claude for smaller files.'); return; }
+  let data;
+  try{
+    let txt=String(await file.text()).replace(/^\uFEFF/,'').trim();
+    const fence=txt.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i); if(fence) txt=fence[1];
+    data=JSON.parse(txt);
+  }catch(e){ say('This is not a valid JSON file ('+String(e&&e.message||'').slice(0,80)+'). Nothing was imported. Ask Claude to check the file and send it again.'); try{ logIssue('ai-file-invalid-json', errBrief(e), 'aij'); }catch(x){} return; }
+  const list = Array.isArray(data) ? data : (data && (Array.isArray(data.items) ? data.items : Array.isArray(data.questions) ? data.questions : Array.isArray(data.bank) ? data.bank : [])) || [];
+  if(!list.length){ say('No questions found in that file.'); return; }
+  const dS=String(data&&data.subject||'').trim(), dT=String(data&&data.topic||'').trim(), bk=bookKey((data&&data.book)||file.name);
+  const out=[]; let skipped=0, noAns=0;
+  list.forEach((q,i)=>{
+    if(!q || typeof q!=='object'){ skipped++; return; }
+    const text=String(q.text==null?'':q.text).replace(/\r\n?/g,'\n').trim();
+    let opts=q.options;
+    if(opts && !Array.isArray(opts) && typeof opts==='object') opts=Object.keys(opts).map(k=>({key:k,text:opts[k]}));
+    if(!text || !Array.isArray(opts)){ skipped++; return; }
+    const seen=new Set(), os=[];
+    opts.forEach((o,j)=>{
+      let key, t;
+      if(o && typeof o==='object'){ key=String(o.key==null?'':o.key); t=o.text; } else { key=''; t=o; }
+      key=key.replace(/[^a-zA-Z]/g,'').toLowerCase().slice(0,1);
+      if(!key || seen.has(key)) key=AIF_KEYS.charAt(j);
+      t=String(t==null?'':t).replace(/\r\n?/g,'\n').trim();
+      if(!t || !key || seen.has(key)) return;
+      seen.add(key); os.push({key:key, text:t});
+    });
+    if(os.length<2){ skipped++; return; }
+    let ck=String(q.correctKey==null ? (q.answer==null?'':q.answer) : q.correctKey).replace(/[^a-zA-Z*]/g,'').toLowerCase().slice(0,1);
+    if(ck!=='*' && !seen.has(ck)) ck='';
+    if(!ck) noAns++;
+    const sRaw=String(q.subject||dS||'').trim(), tRaw=String(q.topic||dT||'').trim(), pg=parseInt(q.page,10);
+    const it={tempId:uid(), num:String(q.num!=null && String(q.num)!=='' ? q.num : (i+1)), subject:sRaw||'General', topic:tRaw||'General', sj:!!sRaw, text:text, options:os, correctKey:ck,
+      sourceTag:String(q.sourceTag||q.tag||'').trim()||null, explanation:String(q.explanation||'').trim()||null};
+    if(pg>0){ it.bk=bk; it.bp=pg; }
+    out.push(it);
+  });
+  if(!out.length){ say('No usable questions in that file ('+skipped+' skipped: no text or fewer than 2 options).'); return; }
+  const tops=new Set(out.map(q=>q.subject+'\u0001'+q.topic));
+  if(tops.size>1 && out.some(q=>!q.sj)){ say('The file has several topics but some questions have no subject. Nothing was imported. Tell Claude the subject name and ask for the file again.'); return; }
+  parsedBatch=out;
+  say(out.length+' question'+(out.length===1?'':'s')+' loaded'+(skipped?', '+skipped+' skipped (no text or fewer than 2 options)':'')+(noAns?', '+noAns+' still need an answer selected':'')+'. Check them below, then Save.');
+  document.getElementById('previewCard').style.display='block';
+  renderPreview();
+  try{ document.getElementById('previewCard').scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){}
+}
+
 function copyGeminiPrompt(){
-  copyText(GEMINI_PROMPT).then(ok=>{
-    if(ok) showToast('Prompt copied \u2713 Now paste it in Gemini and attach your PDF.', 'info');
+  copyText(curPrompt()).then(ok=>{
+    if(ok) showToast(curPromptKind==='file' ? 'Prompt copied \u2713 Paste it in Claude, attach your PDF and type the subject name.' : 'Prompt copied \u2713 Now paste it in Gemini and attach your PDF.', 'info');
     else { showToast('Could not copy automatically \u2014 tap the box, Select all, Copy.', 'error'); const t=document.getElementById('promptText'); t.focus(); t.select(); }
   });
 }
@@ -9847,13 +9940,14 @@ async function ncertDownload(subjJson){
               sharedLib/{id}/parts/p{i}                    = {i, items:[question, ...]} (at most 30 questions / 400 KB each, counted in UTF-8 bytes)
    Exam tags are never used for grouping: a file is just Subject > Topic. Built-in PYQs (known exam + year) are never shared (they are in every app). The built-in NCERT questions are shared as "Subject > NCERT"; if two students share them, the list shows only the newest file.
    Every other Subject > Topic file is listed once per student, because two students' "Polity > Preamble" hold different questions (adding both is safe: duplicates are skipped on download).
-   Sharing is switched on in Profile (settings.slShare, off by default). A file is re-sent only when its questions changed (sig).
+   Nothing is shared by itself (build index-67): after Save the student is asked Yes / No (slAsk); a Yes marks that upload's questions q.shr=true and only marked questions are sent. A file is re-sent only when its questions changed (sig).
+   "Delete my shared history" (slDeleteMine) removes all of this student's files and clears the marks.
    Questions added FROM the library are remembered by content in settings.slSkipQ so they are not shared back; settings.slSkip keeps the names for the "Add again" label.
    Older files of this student (v missing: "Untitled: ..." and test-name files) are removed from the library after the new files are safely there. Needs the sharedLib rule in the Firebase console (see CLAUDE.md). */
 const SL_COL='sharedLib', SL_V=2; let _slBusy=false, _slAgain=false, _slTimer=null, _slErr='', _slList=null, _slNote='', _slWaitN=0, _slRetryN=0;
 const _slEnc = (typeof TextEncoder!=='undefined') ? new TextEncoder() : null;
 function slBytes(s){ return _slEnc ? _slEnc.encode(s).length : String(s).length*3; }   // Firestore limits the size in bytes, not characters (Hindi letters take 3 bytes)
-function slOn(){ return settings.slShare===true; }
+function slOn(){ return true; }   // sharing is no longer a switch: only questions the student said Yes to (q.shr) are ever sent
 function setSlShare(v){
   settings.slShare=!!v; prefPersist();
   _slErr=''; _slNote=''; _slWaitN=0; _slRetryN=0;
@@ -9867,6 +9961,7 @@ function slTests(){
   const got=new Set(Array.isArray(settings.slSkipQ)?settings.slSkipQ:[]), m=new Map();
   liveBank().forEach(q=>{
     if(!q || q.arch) return;
+    if(!q.shr) return;                           // only questions the student chose to share (Yes after Save)
     if(!qIsSeries(q)) return;                    // built-in PYQs (known exam + year) are in every app already, so they are never shared
     if(got.has(csig(q))) return;                 // it came from the Shared library
     const s=slClean(q.subject,'General'), t=slClean(q.topic,'General'), k=s.toLowerCase()+'\u0001'+t.toLowerCase();
@@ -9921,7 +10016,7 @@ async function slPublish(t, mine){
 function slWait(){ if(_slWaitN++<8){ clearTimeout(_slTimer); _slTimer=setTimeout(()=>{ slPublishAll(false); }, 20000); } }
 async function slPublishAll(manual){
   if(!slOn()) return;
-  if(!fbOk()){ _slNote='Sharing is on. It starts as soon as you are signed in to the online account.'; if(manual) showToast(_slNote,'info'); slWait(); try{ slRenderStatus(); }catch(e){} return; }
+  if(!fbOk()){ _slNote='Sharing starts as soon as you are signed in to the online account.'; if(manual) showToast(_slNote,'info'); slWait(); try{ slRenderStatus(); }catch(e){} return; }
   if(_slBusy){ _slAgain=true; if(manual) showToast('Sharing is already running. Your tests are checked again right after.','info'); return; }
   if(session && !session.done){ _slNote='Sharing waits while a test is open and continues when it ends.'; if(manual) showToast(_slNote,'info'); slSoon(60000); try{ slRenderStatus(); }catch(e){} return; }
   _slBusy=true; _slAgain=false; _slNote=''; let sent=0, same=0, skipped=0, unread=0, removed=0; const fails=[]; let nTests=0;
@@ -9945,7 +10040,7 @@ async function slPublishAll(manual){
     if(manual){
       if(fails.length) showToast(_slErr+(sent?' ('+sent+' file'+(sent===1?'':'s')+' were shared.)':''),'error');
       else if(sent) showToast('Shared '+sent+' file'+(sent===1?'':'s')+' (Subject \u203A Topic) to the library.','info');
-      else if(!nTests) showToast('You have no uploaded questions to share yet. They are added here automatically when you save some.','info');
+      else if(!nTests) showToast('Nothing to share yet. After you save questions, choose Yes when asked.','info');
       else showToast('Your questions are already in the Shared library.','info');
     }
     if(fails.length || unread){ if(_slRetryN++<3) slSoon(120000); } else _slRetryN=0;
@@ -9960,6 +10055,42 @@ async function slPublishAll(manual){
     try{ const b=$h('slBody'); if(_slList===null && b && b.style.display!=='none') slLoad(true); }catch(e){}
   }
 }
+/* Asked once after every Save (build index-67): Yes marks this upload's questions to be shared (q.shr) and sends them; No / the cross leaves them private. */
+function slAsk(newQs){
+  const m=new Map(); newQs.forEach(q=>{ const k=slName(q); m.set(k,(m.get(k)||0)+1); });
+  if(!m.size) return;
+  const old=document.getElementById('slAskOv'); if(old) old.remove();
+  const o=document.createElement('div'); o.id='slAskOv';
+  o.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:9100;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;';
+  const rows=[...m.entries()].map(([k,n])=>'<li>'+escH(k)+' <span class="muted">\u00B7 '+n+'</span></li>').join('');
+  o.innerHTML='<div style="'+PA_SHEET+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><b style="font-size:16px;">Share these questions?</b><button class="secondary sm" id="slAskX" aria-label="Close">\u2715</button></div>'
+    +'<p style="margin:8px 0 6px;font-size:13.5px;">Add this upload to the Shared library so other students can download it?</p>'
+    +'<ul style="margin:0 0 12px 18px;padding:0;font-size:13.5px;">'+rows+'</ul>'
+    +'<div style="display:flex;gap:8px;"><button class="secondary" id="slAskNo" style="flex:1;">No</button><button class="primary" id="slAskYes" style="flex:1;">Yes, share</button></div></div>';
+  document.body.appendChild(o);
+  const shut=()=>{ o.remove(); };
+  o.onclick=e=>{ if(e.target===o) shut(); };
+  o.querySelector('#slAskX').onclick=shut; o.querySelector('#slAskNo').onclick=shut;
+  o.querySelector('#slAskYes').onclick=()=>{
+    shut();
+    newQs.forEach(q=>{ if(!q || q.arch) return; q.shr=true; try{ markDirty(q); _cs.delete(q.id); persistQuestion(q); }catch(e){} });   // the mark is saved with the question
+    slPublishAll(true);
+  };
+}
+/* Each student can delete everything they ever shared (their own files only) and clear the marks, so nothing is re-sent by mistake */
+async function slDeleteMine(btn){
+  if(!fbOk()){ showToast('Sign in to the online account first.','error'); return; }
+  if(!confirm('Delete everything you have shared in the Shared library? Questions other students already downloaded stay with them, and your own questions stay in your app.')) return;
+  if(btn) btn.disabled=true;
+  try{
+    const snap=await firebase.firestore().collection(SL_COL).where('owner','==',fbUid).get();
+    for(const d of snap.docs) await slDelete(d.id);
+    const list=bank.filter(q=>q.shr);
+    if(list.length){ await qHydrate(list,true); list.forEach(q=>{ delete q.shr; markDirty(q); _cs.delete(q.id); qInvalidate(q); persistQuestion(q); }); }
+    _slList=null; showToast('Your shared history is deleted ('+snap.size+' file'+(snap.size===1?'':'s')+').','info'); slLoad(true);
+  }catch(e){ try{ logIssue('shared-library-delete-failed', errBrief(e), 'sldm'); }catch(x){} showToast(slErrText(e),'error'); }
+  if(btn) btn.disabled=false;
+}
 function slToggleOpen(){
   const b=$h('slBody'), btn=$h('slOpenBtn'); if(!b) return;
   const open=b.style.display==='none'; b.style.display=open?'':'none'; if(btn) btn.textContent=open?'Close':'Open';
@@ -9968,7 +10099,7 @@ function slToggleOpen(){
 function slSoon(ms){ if(!slOn()) return; clearTimeout(_slTimer); _slTimer=setTimeout(()=>{ slPublishAll(false); }, ms||15000); }
 function slRenderStatus(){
   const e=$h('slStatus'); if(!e) return;
-  let t = slOn() ? 'Sharing is on: your uploaded questions and the NCERT questions are added to this library automatically, one file for each Subject \u203A Topic.' : 'Sharing is off. Your questions stay private. Turn it on in Profile to share yours.';
+  let t = 'Nothing is shared automatically. After you save questions you are asked once; only a Yes adds them here, one file for each Subject \u203A Topic.';
   if(_slErr) t+=' '+_slErr; if(_slNote) t+=' '+_slNote;
   e.textContent=t;
   const sw=$h('slToggle'); if(sw) sw.checked=slOn();
@@ -9995,7 +10126,7 @@ async function slLoad(force){
 function slDraw(){
   const box=$h('slList'); if(!box) return;
   const L=(_slList||[]).slice();
-  if(!L.length){ box.innerHTML='<p class="empty">Nothing here yet. When a student turns sharing on in Profile, their questions appear here by subject and topic.</p>'; return; }
+  if(!L.length){ box.innerHTML='<p class="empty">Nothing here yet. When a student chooses to share an upload, it appears here by subject and topic.</p>'; return; }
   L.sort((a,b)=>slSubj(a).localeCompare(slSubj(b)) || slTopicOf(a).localeCompare(slTopicOf(b)));
   const got=new Set((settings.slSkip||[]).map(x=>String(x).toLowerCase())), groups=new Map();
   L.forEach(v=>{ const s=slSubj(v); if(!groups.has(s)) groups.set(s,[]); groups.get(s).push(v); });

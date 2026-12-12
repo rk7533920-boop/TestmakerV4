@@ -1183,11 +1183,11 @@ button,label,summary,.st-sw,.pf-rw,.tile,.lrow,.modebtn,.chips button,.seg butto
 </div>
 <div id="promptOverlay" onclick="if(event.target===this) closeGeminiPrompt()">
   <div class="info-sheet">
-    <h4>Turn any coaching PDF into questions with AI</h4>
+    <h4 id="promptTitle">Turn any coaching PDF into questions with AI</h4>
     <div id="promptBody">
       <textarea id="promptText" readonly style="width:100%;min-height:170px;font-size:11.5px;"></textarea>
     </div>
-    <div class="row pair"><button class="primary" onclick="copyGeminiPrompt()">Copy prompt</button><button class="secondary" onclick="window.open('https://gemini.google.com/app','_blank','noopener')">Open Gemini</button><button class="secondary" onclick="closeGeminiPrompt()">Close</button></div>
+    <div class="row pair"><button class="primary" onclick="copyGeminiPrompt()">Copy prompt</button><button class="secondary" id="promptOpenBtn" onclick="openPromptApp()">Open Gemini</button><button class="secondary" onclick="closeGeminiPrompt()">Close</button></div>
   </div>
 </div>
 <header class="topbar">
@@ -1313,10 +1313,6 @@ button,label,summary,.st-sw,.pf-rw,.tile,.lrow,.modebtn,.chips button,.seg butto
       <div class="grp-h">Questions and help</div>
       <button class="lrow" onclick="pfOpen('pyq')"><span>Previous year questions<small id="pfPyqSub"></small></span><span class="chev">&#8250;</span></button>
       <button class="lrow" onclick="pfOpen('ncert')"><span>NCERT questions<small id="pfNcertSub"></small></span><span class="chev">&#8250;</span></button>
-      <div class="card pf-card">
-        <label class="st-sw pf-r"><input type="checkbox" id="slToggle" class="sw" onchange="setSlShare(this.checked)">Share my uploaded questions and NCERT questions in the Shared library</label>
-        <small class="muted" style="display:block;margin-top:4px;">Other students can then add them to their app from Add questions &#8250; Shared library. Turning it on also shares the tests you already uploaded and the NCERT questions.</small>
-      </div>
       <button class="lrow" onclick="dupOpen()"><span>Remove duplicate questions</span><span class="chev">&#8250;</span></button>
       <button class="lrow danger" style="margin-top:30px;" onclick="deleteAllFromSettings()">Delete all my questions</button>
     </div>
@@ -1430,6 +1426,9 @@ Ans. (b)
       </div>
       <div id="addAi" style="display:none;">
         <div class="row pair"><button class="primary" onclick="openGeminiPrompt()">✨ Get AI prompt</button><button class="secondary" onclick="setAddMode('paste')">Go to Paste text</button></div>
+        <div class="row pair" style="margin-top:8px;"><button class="secondary" onclick="openGeminiPrompt('file')">Get Claude file prompt</button><button class="secondary" onclick="document.getElementById('aiFileIn').click()">Import AI file</button></div>
+        <input type="file" id="aiFileIn" accept=".json,application/json,text/plain" style="display:none;" onchange="aiFileImport(event)">
+        <p id="aiFileMsg" class="muted" style="font-size:12.5px;margin:8px 0 0;"></p>
       </div>
     </div>
 
@@ -1465,10 +1464,10 @@ Ans. (b)
 
     <div class="card" id="slCard">
       <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Shared library</h3><button class="secondary sm" id="slOpenBtn" onclick="slToggleOpen()">Open</button></div>
-      <p class="muted" style="font-size:12.5px;margin:6px 0 0;">Questions shared by students, sorted by subject and topic, and the NCERT questions. Tap Download to add a topic to your app for practice.</p>
+      <p class="muted" style="font-size:12.5px;margin:6px 0 0;">Questions students chose to share, sorted by subject and topic. Tap Download to add a topic to your app for practice.</p>
       <div id="slBody" style="display:none;margin-top:8px;">
         <p id="slStatus" class="muted" style="font-size:12px;margin:0 0 8px;"></p>
-        <div class="row" style="margin-bottom:8px;"><button class="secondary sm" onclick="slLoad(true)">Refresh</button></div>
+        <div class="row" style="margin-bottom:8px;gap:8px;"><button class="secondary sm" onclick="slLoad(true)">Refresh</button><button class="secondary sm" onclick="slDeleteMine(this)">Delete my shared history</button></div>
         <div id="slList"></div>
       </div>
     </div>
@@ -1649,7 +1648,7 @@ Ans. (b)
   <button class="primary" onclick="finishTest()">Finish test</button>
 </div>
 
-<script src="app.js?v=490f5343e3" charset="utf-8"></script>
+<script src="app.js?v=26259515f4" charset="utf-8"></script>
 <!-- ===== Friendly Duels (live head-to-head). Needs the Firestore rules + TTL policies listed in the setup note below. ===== -->
 <style id="duelCss">
 #duelRoot{position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--text);display:none;overflow:auto;padding-top:env(safe-area-inset-top,0);font-family:Poppins,sans-serif}
@@ -2173,11 +2172,20 @@ function editSheet(s,t){
   const map=bankMap(), others=(t==null?Object.keys(map).filter(x=>x!==s):(map[s]||[]).filter(x=>x!==t));
   const o=sheet('Edit '+(t==null?'subject':'topic'),'<input id="tmName" value="'+escH(t==null?s:t)+'"><button class="primary" id="tmRen">Rename</button>'
     +(others.length?'<select id="tmInto"><option value="">Merge into\u2026</option>'+others.map(x=>'<option>'+escH(x)+'</option>').join('')+'</select><button class="secondary" id="tmMer">Merge</button>':'')
-    +(t==null?'<select id="tmTop"><option value="">Edit a topic\u2026</option>'+(map[s]||[]).map(x=>'<option>'+escH(x)+'</option>').join('')+'</select>':''));
+    +(t==null?'<select id="tmTop"><option value="">Edit a topic\u2026</option>'+(map[s]||[]).map(x=>'<option>'+escH(x)+'</option>').join('')+'</select>':'')
+    +((map[s]||[]).length>1?'<div style="margin-top:14px;"><b style="font-size:13.5px;">Merge several topics</b><div style="margin:6px 0;max-height:34vh;overflow:auto;">'+(map[s]||[]).map(x=>'<label class="nt" style="display:flex;align-items:center;gap:10px;"><input type="checkbox" data-t="'+escH(x)+'"'+(x===t?' checked':'')+' style="width:auto;margin:0;flex:none;"><span style="flex:1;min-width:0;">'+escH(x)+'</span></label>').join('')+'</div><input id="tmMName" placeholder="Name of the merged topic" value="'+escH(t||'')+'"><button class="secondary" id="tmMM" style="width:100%;margin-top:6px;">Merge ticked topics</button></div>':''));
   const tp=o.querySelector('#tmTop'); if(tp) tp.onchange=()=>{ if(tp.value) editSheet(s,tp.value); };
   const go=async v=>{ v=v.trim(); if(!v||v===(t==null?s:t)) return; close(); await (t==null?move(s,null,v,null):move(s,t,s,v)); showToast('Saved','success'); };
   o.querySelector('#tmRen').onclick=()=>go($('tmName').value);
   const m=o.querySelector('#tmMer'); if(m) m.onclick=()=>go($('tmInto').value);
+  const mm=o.querySelector('#tmMM'); if(mm) mm.onclick=async()=>{   // several topics of this subject into one (the same move() as Rename / Merge, once per topic)
+    const sel=[...o.querySelectorAll('input[data-t]:checked')].map(c=>c.getAttribute('data-t')), nm=$('tmMName').value.trim();
+    if(sel.length<2){ showToast('Tick at least two topics.','error'); return; }
+    if(!nm){ showToast('Type the name of the merged topic.','error'); return; }
+    mm.disabled=true; close();
+    for(const x of sel){ if(x!==nm) await move(s,x,s,nm); }
+    showToast('Merged '+sel.length+' topics into \u201C'+nm+'\u201D','success');
+  };
 }
 window.tmEditSheet=editSheet;   // used by the Library's Edit button
 
