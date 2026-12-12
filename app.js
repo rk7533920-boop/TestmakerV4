@@ -3599,7 +3599,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-73';
+const APP_BUILD = 'index-74';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -4289,12 +4289,46 @@ function removeBatchItem(tempId){
   renderPreview();
   if(!parsedBatch.length) document.getElementById('previewCard').style.display='none';
 }
+/* Build index-74: when Save skips repeated questions, say WHERE the copies already in the app are (read-only). The repeat check looks at text, options and answer only, and it also
+   counts archived questions and questions under another Subject > Topic, so a re-import under new names can add nothing while the old copies sit somewhere else. */
+function dupeWhere(hits){
+  if(!hits || !hits.length) return;
+  const live=new Map(), arch=new Set(); let same=0, hid=0;
+  hits.forEach(h=>{
+    if(!h.mine){ same++; return; }
+    const q=h.hit; if(q.arch){ arch.add(q); return; }
+    const k=(q.subject||'General')+' \u203A '+(q.topic||'General'); live.set(k,(live.get(k)||0)+1);
+    try{ if(!qIsSeries(q)) hid++; }catch(e){}
+  });
+  const old=document.getElementById('dupWhereOv'); if(old) old.remove();
+  const o=document.createElement('div'); o.id='dupWhereOv';
+  o.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:9200;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;';
+  const rows=[...live.entries()].sort((a,b)=>b[1]-a[1]);
+  let h='<div style="'+PA_SHEET+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><b style="font-size:16px;">'+hits.length+' question'+(hits.length===1?'':'s')+' not added: already in your app</b><button class="secondary sm" id="dwX" aria-label="Close">\u2715</button></div>'
+    +'<p class="muted" style="margin:8px 0 6px;font-size:13px;">The same question (text, options and answer) was found, so it was not saved again. Here is where the existing copies are:</p><ul style="margin:0 0 10px 18px;padding:0;font-size:13.5px;">';
+  rows.slice(0,12).forEach(r=>{ h+='<li>'+escH(r[0])+' <span class="muted">\u00B7 '+r[1]+'</span></li>'; });
+  if(rows.length>12) h+='<li class="muted">and '+(rows.length-12)+' more topic'+(rows.length-12===1?'':'s')+'</li>';
+  if(arch.size) h+='<li><b>Archived</b> <span class="muted">\u00B7 '+arch.size+' (hidden from the Library and from tests)</span></li>';
+  if(same) h+='<li>Repeated inside this same file <span class="muted">\u00B7 '+same+'</span></li>';
+  h+='</ul>';
+  if(hid) h+='<p class="muted" style="margin:0 0 8px;font-size:12.5px;">Exam + year tag on '+hid+' of them: they are in the Library but not offered in Practice tests.</p>';
+  h+='<p class="muted" style="margin:0 0 10px;font-size:12.5px;">The new Subject / Topic in your file is not applied to existing copies. To change names, use Library \u203A Edit (rename or merge).</p>';
+  if(arch.size) h+='<button class="primary" id="dwRestore" style="width:100%;margin-bottom:8px;">Restore the '+arch.size+' archived question'+(arch.size===1?'':'s')+'</button>';
+  h+='<button class="secondary" id="dwOk" style="width:100%;">OK</button></div>';
+  o.innerHTML=h; document.body.appendChild(o);
+  const shut=()=>{ o.remove(); };
+  o.onclick=e=>{ if(e.target===o) shut(); };
+  o.querySelector('#dwX').onclick=shut; o.querySelector('#dwOk').onclick=shut;
+  const rb=o.querySelector('#dwRestore');
+  if(rb) rb.onclick=()=>{ let n=0; arch.forEach(q=>{ if(q.arch){ try{ restoreQ(q); n++; }catch(e){} } }); shut(); try{ renderBank(); }catch(e){} showToast('Restored '+n+' question'+(n===1?'':'s')+'. They are back in the Library and in tests.','success'); };
+}
 function saveBatch(){
   if(parsedBatch.some(q=>!subjOk(q))){ showToast('Type the subject name first.','error'); flagFieldError(document.getElementById('batchSubj')); return; }   // nothing is saved without a subject
   const ready = parsedBatch.filter(q=>q.correctKey);
   const skipped = parsedBatch.length - ready.length;
   const allNew = ready.map(q=>({id:uid(), num:q.num, subject:q.subject, topic:q.topic, text:q.text, options:q.options, correctKey:q.correctKey, sourceTag:q.sourceTag||null, explanation:q.explanation||null, flagged:false, issue:false, attemptCount:0, ...(coversList.length?{tt:coversList.slice()}:{})}));
-  const dd = dedupeIncoming(allNew), newQs = dd.fresh;   // questions already in the bank (same text, options and answer) are not added again
+  const _hits=[], _inB=new Set(bank);
+  const dd = dedupeIncoming(allNew, (hit,q)=>{ _hits.push({hit:hit, mine:_inB.has(hit)}); }), newQs = dd.fresh;   // questions already in the bank (same text, options and answer) are not added again; _hits = where the existing copies are
   newQs.forEach(newQ=>bank.push(newQ));
   { let _tp=false; ready.forEach(q=>{ if(q.bk && q.bp && tposNote(q.subject,q.topic,q.bk,q.bp)) _tp=true; }); if(_tp) persistSettings(); }   // book position of each topic, so later sessions slot in at the right place
   if(newQs.length) persistNewQuestions(newQs);
@@ -4306,6 +4340,7 @@ function saveBatch(){
   if(!parsedBatch.length){ const _sa=document.getElementById('solutionsArea'); if(_sa) _sa.value=''; document.getElementById('pasteArea').value=''; }
   document.getElementById('parseMsg').textContent = newQs.length+' saved'+(dd.dupes?', '+dupeNote(dd):'')+(skipped?(', '+skipped+' still need an answer selected'):'.');
   if(dd.dupes) showToast(dupeNote(dd)+(newQs.length?'':' — nothing new to save'),'info');
+  if(dd.dupes){ try{ dupeWhere(_hits); }catch(e){} }   // read-only: says where the existing copies are
   if(parsedBatch.length){ renderPreview(); } else { document.getElementById('previewCard').style.display='none'; checkHide(); suggestNextRange(); }
   renderBank();
   if(newQs.length) performBackup('save');
