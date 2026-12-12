@@ -799,6 +799,7 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 .bkact.g6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));}
 .bkact.g6>.bkb{grid-column:span 2;}
 .bkact.g6>.bkb{flex-wrap:nowrap;white-space:nowrap;}
+.bkact.g6>.bkb.h{grid-column:span 3;}
 .bkact.g6>.bkb.w{grid-column:span 6;}
 .bkact.g6{row-gap:8px;}
 .bkb .bkl{min-width:0;overflow:hidden;text-overflow:ellipsis;}
@@ -1047,7 +1048,7 @@ button,label,summary,.st-sw,.pf-rw,.tile,.lrow,.modebtn,.chips button,.seg butto
 </style>
 </head>
 <body data-tab="home">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="ico-onepager" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M12 7v10M7.2 8.5h2.8M7.2 11h2.8M7.2 13.5h2.8M14 8.5h2.8M14 11h2.8M14 13.5h2.8"/></g></symbol><symbol id="ico-upload" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4.5M7.8 8.7 12 4.5l4.2 4.2M5 15v3.2A1.8 1.8 0 0 0 6.8 20h10.4a1.8 1.8 0 0 0 1.8-1.8V15"/></g></symbol><symbol id="ico-notes" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5V6.5A2.5 2.5 0 0 1 7 4h6.5a2.5 2.5 0 0 1 2.5 2.5"/><rect x="7.5" y="6.5" width="12" height="15" rx="2.5"/><path d="M10.5 10.6h6M10.5 13.2h4M10.5 15.8h5.2M10.5 18.4h3"/></g></symbol><symbol id="ico-export" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 9l5-5l5 5"/><path d="M12 4v12"/></g></symbol><symbol id="ico-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/><path d="M9 7v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></g></symbol><symbol id="ico-dots" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></g></symbol><symbol id="ico-flag" viewBox="0 0 24 24"><g style="fill:var(--ff,none)" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1-7 0a5 5 0 0 0-7 0v-9z"/><path d="M5 21v-7" fill="none"/></g></symbol><symbol id="ico-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h1m8-9v1m8 8h1m-15.4-6.4l.7.7m12.1-.7l-.7.7"/><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0-1 3a2 2 0 0 1-4 0a3.5 3.5 0 0 0-1-3"/><path d="M9.7 17h4.6"/></g></symbol><symbol id="ico-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636-2.87l-8.106-13.536a1.914 1.914 0 0 0-3.274 0z"/><path d="M12 16h.01"/></g></symbol><symbol id="ico-recall" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 15.8A3.9 3.9 0 0 1 6.9 8.3 5 5 0 0 1 16.4 7a3.9 3.9 0 0 1 .9 8.8z"/><circle cx="7" cy="19.2" r="1.15"/><circle cx="4.2" cy="21.6" r=".7"/><path d="M10.2 9.6l3.6 3.6M13.8 9.6l-3.6 3.6"/></g></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="ico-onepager" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M12 7v10M7.2 8.5h2.8M7.2 11h2.8M7.2 13.5h2.8M14 8.5h2.8M14 11h2.8M14 13.5h2.8"/></g></symbol><symbol id="ico-upload" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4.5M7.8 8.7 12 4.5l4.2 4.2M5 15v3.2A1.8 1.8 0 0 0 6.8 20h10.4a1.8 1.8 0 0 0 1.8-1.8V15"/></g></symbol><symbol id="ico-notes" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5V6.5A2.5 2.5 0 0 1 7 4h6.5a2.5 2.5 0 0 1 2.5 2.5"/><rect x="7.5" y="6.5" width="12" height="15" rx="2.5"/><path d="M10.5 10.6h6M10.5 13.2h4M10.5 15.8h5.2M10.5 18.4h3"/></g></symbol><symbol id="ico-export" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 9l5-5l5 5"/><path d="M12 4v12"/></g></symbol><symbol id="ico-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/><path d="M9 7v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></g></symbol><symbol id="ico-dots" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></g></symbol><symbol id="ico-flag" viewBox="0 0 24 24"><g style="fill:var(--ff,none)" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1-7 0a5 5 0 0 0-7 0v-9z"/><path d="M5 21v-7" fill="none"/></g></symbol><symbol id="ico-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h1m8-9v1m8 8h1m-15.4-6.4l.7.7m12.1-.7l-.7.7"/><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0-1 3a2 2 0 0 1-4 0a3.5 3.5 0 0 0-1-3"/><path d="M9.7 17h4.6"/></g></symbol><symbol id="ico-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636-2.87l-8.106-13.536a1.914 1.914 0 0 0-3.274 0z"/><path d="M12 16h.01"/></g></symbol><symbol id="ico-recall" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 15.8A3.9 3.9 0 0 1 6.9 8.3 5 5 0 0 1 16.4 7a3.9 3.9 0 0 1 .9 8.8z"/><circle cx="7" cy="19.2" r="1.15"/><circle cx="4.2" cy="21.6" r=".7"/><path d="M10.2 9.6l3.6 3.6M13.8 9.6l-3.6 3.6"/></g></symbol><symbol id="ico-edit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></g></symbol></svg>
 <div id="toastRoot"></div>
 <input type="file" id="opFile" accept=".html,.htm,.pdf,.png,.jpg,.jpeg,.webp,text/html,application/pdf,image/*" style="display:none" onchange="opPicked(this)">
 <div id="opMakeOverlay" onclick="if(event.target===this) opMakeClose()"><div class="info-sheet" id="opMakeBox"></div></div>
@@ -1330,6 +1331,7 @@ button,label,summary,.st-sw,.pf-rw,.tile,.lrow,.modebtn,.chips button,.seg butto
       <span id="pyqYears" style="display:none;"></span>
       <div id="pyqList"></div>
       <button class="lrow danger" id="pyqClear" style="margin-top:14px;display:none;" onclick="pyqClearAll()">Reset all to the PDF numbers</button>
+      <button class="lrow danger" style="margin-top:14px;" onclick="pyqCleanOpen()">Remove PYQ questions</button>
     </div>
     <div id="pfSub-ncert" style="display:none;">
       <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>NCERT questions</h2></div>
@@ -1506,7 +1508,6 @@ Ans. (b)
     <div id="testIdle" class="card">
       <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Choose your own</h3></div>
       <div class="stp first"><b>1</b>Choose questions</div>
-      <div class="row" id="kindRow" style="margin:8px 0 2px;"></div>
       <div class="filterSummary" style="margin:8px 0;">
         <span id="filterSummaryText">All subjects &amp; topics</span>
         <button class="secondary sm" onclick="toggleFilterPicker()" id="filterToggleBtn">Choose</button>
@@ -5241,7 +5242,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-62';
+const APP_BUILD = 'index-64';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -7633,6 +7634,7 @@ async function executeDelete(){
   let toDelete;
   if(type==='all') toDelete = bank.slice();
   else if(type==='subject') toDelete = bank.filter(q=>(q.subject||'General')===subject);
+  else if(type==='list') toDelete = pendingDelete.list.slice();   // the PYQ cleanup (Profile > Previous year questions)
   else toDelete = bank.filter(q=>(q.subject||'General')===subject && (q.topic||'General')===topic);
   const affectedBatches = [...new Set(toDelete.map(q=>q._batchId).filter(Boolean))];
   const ids = new Set(toDelete.map(q=>q.id));
@@ -7823,12 +7825,14 @@ function bankActs(kind,s,tp){
   const notesArg = "[{subject:'"+esc(s)+"',topic:"+(top?"'"+esc(tp)+"'":'null')+"}]";
   const share = top ? "shareTopic('"+esc(s)+"','"+esc(tp)+"')" : "shareSubject('"+esc(s)+"')";
   const del = top ? "requestDelete('topic','"+esc(s)+"','"+esc(tp)+"')" : "requestDelete('subject','"+esc(s)+"')";
+  const edit = top ? "tmEditSheet('"+esc(s)+"','"+esc(tp)+"')" : "tmEditSheet('"+esc(s)+"')";
   const ic = n=>'<svg class="bico" aria-hidden="true"><use href="#ico-'+n+'"/></svg>';
   const nc = top ? 0 : notes.filter(n=>!n.del && n.subject===s).length;
-  let h = '<div class="bkact'+(top?'':' g6')+'">'
-    +'<button type="button" class="bkb" onclick="event.stopPropagation();openNotes('+notesArg+')" title="Notes for this '+(top?'topic':'subject')+'">'+ic('notes')+'Notes'+(nc?' <span class="bkc">'+nc+'</span>':'')+'</button>'
-    +'<button type="button" class="bkb" onclick="event.stopPropagation();'+share+'" title="Share this '+(top?'topic':'whole subject')+' as a JSON file">'+ic('export')+'Export</button>'
-    +'<button type="button" class="bkb d" onclick="event.stopPropagation();'+del+'" title="Delete this '+(top?'topic':'subject')+'">'+ic('trash')+'Delete</button>';
+  let h = '<div class="bkact g6">'
+    +'<button type="button" class="bkb h" onclick="event.stopPropagation();openNotes('+notesArg+')" title="Notes for this '+(top?'topic':'subject')+'">'+ic('notes')+'Notes'+(nc?' <span class="bkc">'+nc+'</span>':'')+'</button>'
+    +'<button type="button" class="bkb h" onclick="event.stopPropagation();'+share+'" title="Share this '+(top?'topic':'whole subject')+' as a JSON file">'+ic('export')+'Export</button>'
+    +'<button type="button" class="bkb h" onclick="event.stopPropagation();'+edit+'" title="Rename or merge this '+(top?'topic':'subject')+'">'+ic('edit')+'Edit</button>'
+    +'<button type="button" class="bkb d h" onclick="event.stopPropagation();'+del+'" title="Delete this '+(top?'topic':'subject')+'">'+ic('trash')+'Delete</button>';
   if(!top){ const sq="'"+esc(s)+"'";
     h += '<button type="button" class="bkb w" onclick="event.stopPropagation();opMakeOpen('+sq+')" title="Make a short revision sheet from your notes and flagged questions">'+ic('onepager')+'<span class="bkl">Make one-pager</span></button>'
       +'<button type="button" class="bkb w" onclick="event.stopPropagation();opPick('+sq+')" title="Add the finished one-pager (HTML, PDF or image) for this subject">'+ic('upload')+'<span class="bkl">'+(opHas(s)?'Replace one-pager':'Upload one-pager')+'</span></button>'; }
@@ -8597,15 +8601,15 @@ function renderFilterTree(){
   el.innerHTML = flagRow + subjects.map(s=>{
     let topics = map[s];
     if(st.has) topics=topics.slice().sort((a,b)=>(pq(s,b).pyq-pq(s,a).pyq)||(pq(s,b).all-pq(s,a).all));
-    const expanded = !ser && expandedFilterSubjects.has(s), so=st.sj[s]||{all:0,pyq:0};
+    const expanded = expandedFilterSubjects.has(s), so=st.sj[s]||{all:0,pyq:0};
     const topicsHtml = expanded ? topics.map(t=>
       `<label class="filter-topic"><input type="checkbox" ${topicChecked(s,t)?'checked':''} onchange="toggleFilterTopic('${esc(s)}','${esc(t)}')"><span style="flex:1;min-width:0;">${escH(t)}</span><span class="pyqn">${pq(s,t).all}</span>${st.has?`<span class="pyqn y">${pq(s,t).pyq}</span>`:''}</label>`
     ).join('') : '';
     return `<div class="filter-subj">
         <input type="checkbox" class="subj-cb" ${subjectCheckState(s)==='all'?'checked':''} onchange="toggleFilterSubject('${esc(s)}')">
-        <span class="sname" onclick="${ser?`toggleFilterSubject('${esc(s)}')`:`toggleFilterExpand('${esc(s)}')`}">${escH(s)}</span>
+        <span class="sname" onclick="toggleFilterExpand('${esc(s)}')">${escH(s)}</span>
         <span class="pyqn">${so.all}</span>${st.has?`<span class="pyqn y">${so.pyq}</span>`:''}
-        ${ser?'':`<button class="filter-expand" onclick="toggleFilterExpand('${esc(s)}')">${expanded?'\u25BE':'\u25B8'}</button>`}
+        <button class="filter-expand" onclick="toggleFilterExpand('${esc(s)}')">${expanded?'\u25BE':'\u25B8'}</button>
       </div>${topicsHtml}`;
   }).join('');
   const cbs = el.querySelectorAll('.subj-cb');
@@ -9754,7 +9758,7 @@ function renderAnHist(){
     Object.values(per).forEach(x=>{ const sj=S[x.s]||(S[x.s]={s:x.s,T:{}}); (sj.T[x.t]=sj.T[x.t]||{n:x.t,tests:[]}).tests.push({e:e,c:x.c,recs:x.recs}); }); });
   const subs=Object.values(S).map(sj=>{ const T=Object.values(sj.T), c=[0,0,0,0,0]; T.forEach(t=>t.tests[0].c.forEach((v,i)=>{ c[i]+=v; })); T.sort((a,b)=>anCmp({c:b.tests[0].c},{c:a.tests[0].c})); return {s:sj.s,T:T,c:c,last:T.map(t=>t.tests[0].e).sort((a,b)=>new Date(b.date)-new Date(a.date))[0]}; }).sort(anCmp);
   const legend=ANC.map(c=>'<span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+c[2]+';"></i>'+c[1]+'</span>').join('')+'<span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px dashed var(--muted);box-sizing:border-box;"></i>No reason yet</span>';
-  let h='<h3 style="margin:0 0 10px;">Test analysis</h3><div class="pl-vw" style="margin-bottom:10px;">'+AN_SRC.map(c=>'<button type="button" class="'+(_anSrc===c[0]?'on':'')+'" onclick="anSetSrc(\''+c[0]+'\')">'+c[1]+'</button>').join('')+'</div><div class="muted" style="display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;">'+legend+'</div>';
+  let h='<h3 style="margin:0 0 10px;">Test analysis</h3><div class="muted" style="display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;">'+legend+'</div>';
   if(!subs.length) h+='<p class="muted">No analysed tests yet.</p>';
   subs.forEach((sj,si)=>{ const open=!!_anHS[sj.s];
     h+='<div style="border:1px solid var(--border);border-radius:14px;padding:2px 12px;margin-top:10px;"><button type="button" onclick="anHTogS('+si+')" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:none;padding:10px 0;min-height:0;text-align:left;color:inherit;"><span><b style="font-size:15px;">'+escH(sj.s)+'</b><br><span class="muted" style="font-size:12px;">'+sj.T.length+' topic'+(sj.T.length>1?'s':'')+' \u00b7 '+anDL(sj.last)+'</span></span><span style="display:flex;align-items:center;gap:8px;flex:none;"><span class="muted" style="font-size:12px;">'+anSm(sj.c)+' wrong</span><span aria-hidden="true" style="display:inline-block;transition:transform .2s;'+(open?'transform:rotate(180deg);':'')+'">'+CHV+'</span></span></button>';
@@ -11517,7 +11521,7 @@ async function slRemove(id, btn){
    A question is a PYQ when one of its exam tags is a recognised exam with a year ("UPSC Prelims 2019", "UPPSC Pre 2018"); it belongs to Test series when it has any other tag
    ("PW Test 5") or no tag at all. A question with both kinds of tag is in both. The student's choice (settings.tkind) is remembered. PYQs are sorted by Civilsdaily subtopic
    with the year filter; Test series are listed by subject only (a subtopic can still be set when uploading). Flagged questions are always available. */
-function testKindNow(){ return (typeof settings!=='undefined' && settings && settings.tkind==='series') ? 'series' : 'pyq'; }
+function testKindNow(){ return 'series'; }   /* the PYQs | Test series buttons are gone (build index-63): the app is test series only */
 function examKnown(key){ return !!key && key!=='miscellaneous'; }
 function qIsPyq(q){ return examEntries(q.sourceTag).some(e=>e.year && examKnown(e.key)); }
 function qIsSeries(q){ const es=examEntries(q.sourceTag); return !es.length || es.some(e=>!(e.year && examKnown(e.key))); }
@@ -13021,10 +13025,14 @@ async function move(s,t,ns,nt){
   persistSettings();
   if(t==null){ try{ await opIdxLoad(); const r=opIdx.get(s), d=opIdx.get(ns);
     if(r&&!r.del&&(!d||d.del)){ const rec=await idbGet('gc_op_'+r.id); if(rec&&rec.buf){ await opStore(ns,new File([rec.buf],r.name||('one-pager.'+r.type),{type:r.mime})); await opRemove(s); } } }catch(e){} }
-  testFilterSel={}; renderFilterTree(); updateFilterSummary(); try{ renderBank(); }catch(e){}
+  testFilterSel=null; renderFilterTree(); updateFilterSummary(); try{ renderBank(); }catch(e){}
+}
+function bankMap(){   // every subject and its topics in the whole bank (the Library's view, not only the practice pool)
+  const m={}; liveBank().forEach(q=>{ const a=q.subject||'General', b=q.topic||'General'; (m[a]||(m[a]=new Set())).add(b); });
+  const ord=creationOrder(), out={}; Object.keys(m).sort(subjectCmp(ord)).forEach(a=>{ out[a]=[...m[a]].sort(topicCmp(ord,a)); }); return out;
 }
 function editSheet(s,t){
-  const map=getSubjectTopicsMap(), others=(t==null?Object.keys(map).filter(x=>x!==s):(map[s]||[]).filter(x=>x!==t));
+  const map=bankMap(), others=(t==null?Object.keys(map).filter(x=>x!==s):(map[s]||[]).filter(x=>x!==t));
   const o=sheet('Edit '+(t==null?'subject':'topic'),'<input id="tmName" value="'+escH(t==null?s:t)+'"><button class="primary" id="tmRen">Rename</button>'
     +(others.length?'<select id="tmInto"><option value="">Merge into\u2026</option>'+others.map(x=>'<option>'+escH(x)+'</option>').join('')+'</select><button class="secondary" id="tmMer">Merge</button>':'')
     +(t==null?'<select id="tmTop"><option value="">Edit a topic\u2026</option>'+(map[s]||[]).map(x=>'<option>'+escH(x)+'</option>').join('')+'</select>':''));
@@ -13033,15 +13041,43 @@ function editSheet(s,t){
   o.querySelector('#tmRen').onclick=()=>go($('tmName').value);
   const m=o.querySelector('#tmMer'); if(m) m.onclick=()=>go($('tmInto').value);
 }
-wrap('renderFilterTree',()=>{
-  const el=$('filterTree'); if(!el) return; let s=null;
-  el.querySelectorAll('.filter-subj,.filter-topic').forEach(row=>{
-    const sub=row.classList.contains('filter-subj'); if(sub && row.querySelector('.flag-cb')) return;
-    const name=(sub?row.querySelector('.sname'):row.querySelector('input+span')).textContent; if(sub) s=name; const sj=s, t=sub?null:name;
-    const b=document.createElement('button'); b.type='button'; b.className='tmdots'; b.textContent='\u22EE'; b.setAttribute('aria-label','Edit '+name);
-    b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); editSheet(sj,t); }; row.appendChild(b);
-  });
-});
+window.tmEditSheet=editSheet;   // used by the Library's Edit button
+
+/* PYQ cleanup (build index-64). A PYQ-only question has only exam tags that carry a year ("UPSC Prelims 2019"); a question that also belongs to a test series is never touched.
+   The sheet lists the exams with their counts (all ticked), says how many are flagged / attempted, then saves a backup file of the ticked questions (same format as Restore from a file,
+   with flags and attempts) and only after that deletes them. */
+let pqSel=null, pqArm=false, pqBusy=false;
+function pqKeys(q){ return [...new Set(examEntries(q.sourceTag).filter(e=>e.year&&examKnown(e.key)).map(e=>e.key))]; }
+function pqSplit(){ const only=[], kept=[]; bank.forEach(q=>{ if(!qIsPyq(q)) return; if(qIsSeries(q)) kept.push(q); else only.push(q); }); return {only:only, kept:kept}; }
+function pqPick(sp){ return sp.only.filter(q=>pqKeys(q).every(k=>pqSel.has(k))); }
+function pqUpd(){
+  const sp=pqSplit(), pick=pqPick(sp), f=pick.filter(q=>q.flagged).length, a=pick.filter(q=>q.attemptCount>0).length;
+  $('pqSum').innerHTML='<b>'+pick.length+'</b> question'+(pick.length===1?'':'s')+' \u00b7 '+f+' flagged \u00b7 '+a+' attempted';
+  $('pqKept').textContent=sp.kept.length ? sp.kept.length+' more also belong to a test series and stay.' : '';
+  const b=$('pqGo'); b.disabled=!pick.length; b.textContent = pqArm ? 'Tap again: save the backup file and delete' : 'Delete '+pick.length+' question'+(pick.length===1?'':'s');
+}
+async function pqGo(){
+  if(pqBusy) return; if(!pqArm){ pqArm=true; pqUpd(); return; }
+  const pick=pqPick(pqSplit()); if(!pick.length) return;
+  pqBusy=true; const b=$('pqGo'); b.disabled=true; b.textContent='Saving the backup file\u2026';
+  try{
+    const parts=[]; await qEach(pick.slice(), 1000, part=>{ part.forEach(q=>{ if(LEAN.has(q)) throw new Error('could not read question '+q.id+' from this device'); parts.push(JSON.stringify(stripForBackup(q))); }); });
+    const bs='['+parts.join(',')+']', d=new Date(), fn='testmaker-pyq-backup-'+d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'.json';
+    const text='{"app":"ghatnachakra-test-maker","version":2,"exportedAt":'+JSON.stringify(d.toISOString())+',"sum":'+JSON.stringify(fnv(bs))+',"bank":'+bs+'}';
+    if(inClaudeViewer()) await shareFile(text,fn); else triggerFileDownload(text,fn);
+  }catch(e){ pqBusy=false; pqArm=false; pqUpd(); try{ logIssue('pyq-cleanup-backup-failed', errBrief(e), 'pcb'); }catch(x){} showToast('The backup file could not be made, so nothing was deleted.','error'); return; }
+  try{ pendingDelete={type:'list', list:pick}; await executeDelete(); close(); try{ testFilterSel=null; renderFilterTree(); updateFilterSummary(); }catch(e){} showToast('Removed '+pick.length+' PYQ question'+(pick.length===1?'':'s')+'. The backup file is saved.','success'); }
+  catch(e){ try{ logIssue('pyq-cleanup-delete-failed', errBrief(e), 'pcd'); }catch(x){} showToast('The delete did not finish. Your backup file is saved; open this again to retry.','error'); }
+  pqBusy=false; pqArm=false;
+}
+window.pyqCleanOpen=function(){
+  const sp=pqSplit(); if(!sp.only.length){ showToast('There are no PYQ-only questions to remove.','info'); return; }
+  const ex=new Map(); sp.only.forEach(q=>pqKeys(q).forEach(k=>ex.set(k,(ex.get(k)||0)+1))); pqSel=new Set(ex.keys()); pqArm=false;
+  const rows=[...ex.entries()].sort((a,b)=>b[1]-a[1]).map(([k,n])=>'<label class="nt" style="display:flex;align-items:center;gap:10px;"><input type="checkbox" checked data-k="'+escH(k)+'" style="width:auto;margin:0;flex:none;"><span style="flex:1;min-width:0;">'+escH(examLabels.get(k)||k)+'</span><span class="muted">'+n+'</span></label>').join('');
+  const o=sheet('Remove PYQ questions', rows+'<p id="pqSum" style="margin:12px 0 4px;font-size:13.5px;"></p><p id="pqKept" class="muted" style="margin:0 0 8px;font-size:12.5px;"></p><button type="button" id="pqGo" class="primary" style="width:100%;background:var(--red,#c0392b);color:#fff;border-color:var(--red,#c0392b);"></button>');
+  o.querySelectorAll('input[data-k]').forEach(c=>{ c.onchange=()=>{ if(c.checked) pqSel.add(c.getAttribute('data-k')); else pqSel.delete(c.getAttribute('data-k')); pqArm=false; pqUpd(); }; });
+  $('pqGo').onclick=pqGo; pqUpd();
+};
 
 /* one-pager format */
 let fmt='';
