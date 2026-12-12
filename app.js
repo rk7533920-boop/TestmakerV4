@@ -1735,7 +1735,7 @@ async function initApp(){
   try{ navRefresh(); }catch(e){}
   checkBackupReminder();
   noticeRun();   // start-up notices now, as soon as everything is loaded
-  setTimeout(()=>{ Promise.resolve(pyqSeed()).catch(()=>{}).then(()=>ncertSeed()).catch(()=>{}).then(()=>slPublishAll(false)); }, 3500);
+  setTimeout(()=>{ Promise.resolve(ncertSeed()).catch(()=>{}).then(()=>slPublishAll(false)); }, 3500);
   setTimeout(()=>{ cleanLegacyCopy().catch(e=>console.warn(e)); }, 5000);
   setTimeout(()=>{ repairSplitWords(); }, 1500);
   setTimeout(()=>{ dailyBackup(); }, 6000);
@@ -9798,26 +9798,6 @@ function pyqClassify(items){
   });
   return {hit:hit, extra:extra};
 }
-/* ===== Built-in UPSC PYQs (build index-49) =====
-   pyq-bank.js (window.PYQ_BANK) holds every UPSC Prelims PYQ with its PW OnlyIAS explanation, already sorted under the Civilsdaily subtopics (questions with no subtopic: subject PYQ, topic = year),
-   plus the 2026 paper from the Civilsdaily PDF (no explanations). The first time a student opens the app after this version it is added to the student's own bank through importFromText
-   (so it is saved, synced, deduplicated and behaves exactly like uploaded questions). settings.pyqSeedV remembers it was done; raise PYQ_BANK_VER when pyq-bank.js gets new questions. */
-const PYQ_BANK_VER=1; let _seedBusy=false;
-function pyqLoadBank(){ return new Promise(res=>{ if(window.PYQ_BANK) return res(true); const sc=document.createElement('script'); sc.src='pyq-bank.js?v='+PYQ_BANK_VER; sc.onload=()=>res(!!window.PYQ_BANK); sc.onerror=()=>res(false); document.head.appendChild(sc); }); }
-async function pyqSeed(){
-  if(_seedBusy || (settings.pyqSeedV|0)>=PYQ_BANK_VER) return;
-  if(session && !session.done){ setTimeout(pyqSeed,60000); return; }   // not in the middle of a test
-  _seedBusy=true;
-  try{
-    if(!(await pyqLoadBank())) return;   // offline on the very first open: tried again next time
-    try{ showToast('Loading the UPSC PYQs into your app (one time, please wait)\u2026','info'); }catch(e){}
-    const K='ABCD', items=window.PYQ_BANK.map(r=>({subject:r[1], topic:r[2], text:r[4], options:r[5].map((t,i)=>({key:K[i],text:t})), correctKey:String(r[6]).toUpperCase(), sourceTag:r[3]?('UPSC Prelims '+r[3]):null, explanation:r[7]||null}));
-    await importFromText(JSON.stringify({bank:items}), true);
-    settings.pyqSeedV=PYQ_BANK_VER; persistSettings();
-    window.PYQ_BANK=null;
-  }catch(e){ try{ logIssue('pyq-seed-failed', errBrief(e), 'ps'); }catch(x){} }
-  finally{ _seedBusy=false; }
-}
 /* ===== Built-in NCERT questions (Arihant NCERT MCQs) =====
    ncert-bank.js (window.NCERT_BANK, rows [subject, question, [A,B,C,D], answer letter, explanation]) is added to the student's own bank once, the same way as the PYQs:
    subject = Economics / Geography / History / Polity, topic "NCERT", exam tag "Arihant NCERT MCQs" (no year, so they are Test series questions, not PYQs).
@@ -9865,7 +9845,7 @@ async function ncertDownload(subjJson){
    A file is one Subject > Topic, exactly like the student's own library (build index-66). Exam tags are NOT used for grouping and are not needed.
    Firestore: sharedLib/{uid}_{hash of "Subject > Topic"}  = file card {owner, ownerName, name, subject, topic, subjects, count, parts, sig, v:2, ncert, status, updatedAt}
               sharedLib/{id}/parts/p{i}                    = {i, items:[question, ...]} (at most 30 questions / 400 KB each, counted in UTF-8 bytes)
-   Built-in PYQs are never shared (they are in every app). The built-in NCERT questions are shared as "Subject > NCERT"; if two students share them, the list shows only the newest file.
+   Exam tags are never used for grouping: a file is just Subject > Topic. Built-in PYQs (known exam + year) are never shared (they are in every app). The built-in NCERT questions are shared as "Subject > NCERT"; if two students share them, the list shows only the newest file.
    Every other Subject > Topic file is listed once per student, because two students' "Polity > Preamble" hold different questions (adding both is safe: duplicates are skipped on download).
    Sharing is switched on in Profile (settings.slShare, off by default). A file is re-sent only when its questions changed (sig).
    Questions added FROM the library are remembered by content in settings.slSkipQ so they are not shared back; settings.slSkip keeps the names for the "Add again" label.
@@ -9887,7 +9867,7 @@ function slTests(){
   const got=new Set(Array.isArray(settings.slSkipQ)?settings.slSkipQ:[]), m=new Map();
   liveBank().forEach(q=>{
     if(!q || q.arch) return;
-    if(!isNcertQ(q) && !qIsSeries(q)) return;   // built-in PYQs are in every app already
+    if(!qIsSeries(q)) return;                    // built-in PYQs (known exam + year) are in every app already, so they are never shared
     if(got.has(csig(q))) return;                 // it came from the Shared library
     const s=slClean(q.subject,'General'), t=slClean(q.topic,'General'), k=s.toLowerCase()+'\u0001'+t.toLowerCase();
     let e=m.get(k); if(!e){ e={name:slName(q), subject:s.slice(0,60), topic:t.slice(0,60), list:[], ncert:true}; m.set(k,e); }
