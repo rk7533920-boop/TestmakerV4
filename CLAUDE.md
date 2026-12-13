@@ -434,3 +434,6 @@ Owner could not find uploaded questions in the Library or in tests, and re-impor
 - `saveBatch` (app.js) now collects the existing copies through `dedupeIncoming`'s `onHit` and calls `dupeWhere(hits)`: a sheet (with a cross) that lists, per Subject > Topic, how many existing copies there are, how many are Archived (with a **Restore** button = existing `restoreQ`), how many repeat inside the same file, and how many carry an exam + year tag (in the Library, not offered in Practice). It changes no data except when the owner taps Restore. The skip behaviour itself is unchanged.
 - Not done (owner to decide): moving the existing copies to the new Subject / Topic of the file, or counting archived copies as new.
 
+
+## Fixed chapter list
+- `CHAPTERS` in app.js is the constant subject/topic list (Ancient, Medieval, Arts & Culture separate; no Civilsdaily additions). New topics only as a last resort, flagged in Check your questions. PYQ numbers still use pyq-data.js. Repeats sheet can move existing copies to the file's Subject / Topic.
