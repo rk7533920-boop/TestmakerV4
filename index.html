@@ -417,7 +417,7 @@ button.fab{bottom:calc(78px + env(safe-area-inset-bottom,0px));}
 .tile{border:none;border-radius:16px;padding:16px 14px;text-align:left;min-height:84px;display:flex;align-items:flex-end;font-size:15px;font-weight:700;color:var(--text);}
 .tile .ti{font-size:22px;}
 .cvrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;} .cvrow:empty{display:none;} .cvchip{display:inline-flex;align-items:center;gap:6px;background:var(--accent-bg);color:var(--text);border-radius:999px;padding:4px 6px 4px 10px;font-size:12.5px;} .cvchip button{border:none;background:transparent;color:inherit;padding:0 4px;min-height:0;font-size:12px;line-height:1;}
-.tile.add{background:var(--brand-bg);} .tile.lib{background:var(--warn-bg);} .tile.fight{background:var(--accent-bg);} .tile.map{background:var(--green-bg);}
+.tile.ai{background:var(--brand-bg);grid-column:1/-1;} .tile.add{background:var(--brand-bg);} .tile.lib{background:var(--warn-bg);} .tile.fight{background:var(--accent-bg);} .tile.map{background:var(--green-bg);}
 /* edit goals sheet */
 #goalsOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:none;align-items:flex-end;justify-content:center;}
 #goalsOverlay.open{display:flex;}
@@ -623,6 +623,9 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 @media (min-width:700px){#examOverlay{align-items:center;} #examOverlay .info-sheet{border-radius:20px;max-width:460px;}}
 #aiOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:none;align-items:flex-end;justify-content:center;}
 #aiOverlay.open{display:flex;}
+#aiHomeOv{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:59;display:none;align-items:flex-end;justify-content:center;}
+#aiHomeOv.open{display:flex;}
+@media (min-width:700px){#aiHomeOv{align-items:center;} #aiHomeOv .info-sheet{border-radius:20px;max-width:560px;}}
 @media (min-width:700px){#aiOverlay{align-items:center;} #aiOverlay .info-sheet{border-radius:20px;max-width:560px;}}
 .ai-rep{border:1px solid var(--border);border-radius:14px;padding:2px 12px;margin-top:10px;}
 .ai-rep>summary{cursor:pointer;padding:10px 0;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center;}
@@ -1155,6 +1158,12 @@ button,label,summary,.st-sw,.pf-rw,.tile,.lrow,.modebtn,.chips button,.seg butto
     <div class="row pair" style="margin-top:14px;"><button class="primary" onclick="saveExamDate()">Save</button><button class="secondary" onclick="saveExamDate(true)">Remove date</button></div>
   </div>
 </div>
+<div id="aiHomeOv" onclick="if(event.target===this) aiSheetClose()">
+  <div class="info-sheet" style="max-height:92vh;overflow-y:auto;">
+    <div class="gs-head"><h4>Insights from Claude</h4><button class="back" onclick="aiSheetClose()" aria-label="Close" style="font-size:16px;">✕</button></div>
+    <div id="aiBody" style="margin-top:8px;"></div>
+  </div>
+</div>
 <div id="aiOverlay" onclick="if(event.target===this) aiReplyClose()">
   <div class="info-sheet" style="max-height:92vh;overflow-y:auto;">
     <div class="gs-head"><h4>Claude's reply</h4><button class="back" onclick="aiReplyClose()" aria-label="Close" style="font-size:16px;">✕</button></div>
@@ -1270,6 +1279,7 @@ button,label,summary,.st-sw,.pf-rw,.tile,.lrow,.modebtn,.chips button,.seg butto
         <button id="hmLib" class="tile lib" onclick="goLib()"><span class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M10 4v16M15 5.5l4.5 14"/></svg></span><span>Library</span></button>
         <button id="hmChallenge" class="tile fight" onclick="Duel.open()"><span class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/><path d="M5 9V5h4M19 9V5h-4"/></svg></span><span>Challenge a friend</span><span id="dlDot"></span></button>
         <button id="hmMap" class="tile map" onclick="mapOpen()"><span class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4z"/><path d="M9 4v13M15 7v13"/></svg></span><span>Mapping</span></button>
+        <button id="hmAi" class="tile ai" onclick="aiSheetOpen()"><span class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg></span><span>Insights from Claude</span></button>
       </div>
     </div>
   </section>
@@ -1307,7 +1317,7 @@ button,label,summary,.st-sw,.pf-rw,.tile,.lrow,.modebtn,.chips button,.seg butto
       <div class="grp-h">Practice and look</div>
       <div class="card pf-card">
         <label class="st-sw pf-r"><input type="checkbox" id="shufToggle" class="sw" onchange="setShuffle(this.checked)">Shuffle options of repeated questions</label>
-        <label class="st-sw pf-r"><input type="checkbox" id="aiToggle" class="sw" onchange="setAiOn(this.checked)">Insights from Claude (Progress tab)</label>
+        <label class="st-sw pf-r"><input type="checkbox" id="aiToggle" class="sw" onchange="setAiOn(this.checked)">Insights from Claude (Home tile)</label>
       </div>
       <button class="lrow" onclick="pfOpen('appearance')"><span>Appearance<small id="pfThemeSub"></small></span><span class="chev">›</span></button>
       <div class="grp-h">Questions and help</div>
@@ -1449,6 +1459,7 @@ Ans. (b)
 
     <div id="previewCard" class="card" style="display:none;">
       <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Check your questions</h3></div>
+      <div id="batchTestRow" style="margin:4px 0 8px;"><label for="batchTest" class="bt-lab">Test name <span>shown on every question, you can change it</span></label><input type="text" id="batchTest" class="tag-input" style="width:100%;box-sizing:border-box;" placeholder="e.g. Vision IAS Test 1 (6310)" autocomplete="off" oninput="onBatchTest()"></div>
       <div id="batchTagRow" class="row" style="margin:8px 0 4px;display:none;">
         <input type="text" id="batchSubj" class="tag-input" placeholder="Subject (required)">
         <input type="text" id="batchTopic" class="tag-input" placeholder="Topic (optional)">
@@ -1464,10 +1475,11 @@ Ans. (b)
 
     <div class="card" id="slCard">
       <div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Shared library</h3><button class="secondary sm" id="slOpenBtn" onclick="slToggleOpen()">Open</button></div>
-      <p class="muted" style="font-size:12.5px;margin:6px 0 0;">Questions students chose to share, sorted by subject and topic. Tap Download to add a topic to your app for practice.</p>
+      <p class="muted" style="font-size:12.5px;margin:6px 0 0;">Tests students chose to share, newest first. Tap Download to add a whole test to your app, with its subjects and topics.</p>
       <div id="slBody" style="display:none;margin-top:8px;">
         <p id="slStatus" class="muted" style="font-size:12px;margin:0 0 8px;"></p>
         <div class="row" style="margin-bottom:8px;gap:8px;"><button class="secondary sm" onclick="slLoad(true)">Refresh</button><button class="secondary sm" onclick="slDeleteMine(this)">Delete my shared history</button></div>
+        <div id="slDelMsg" style="display:none;align-items:flex-start;gap:8px;border:1.5px solid var(--border);border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:13px;"></div>
         <div id="slList"></div>
       </div>
     </div>
@@ -1632,7 +1644,6 @@ Ans. (b)
       <div id="historyList"><p class="empty">No attempts yet.</p></div>
     </div>
 
-    <div class="card" id="aiCard" style="display:none;"></div>
 
     <div class="card">
       <button type="button" id="allTestsBtn" onclick="atToggleAll()" aria-expanded="false" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:none;padding:2px 0;min-height:0;text-align:left;color:inherit;"><h3 style="margin:0;">All my tests</h3><span style="display:flex;align-items:center;gap:8px;"><span class="muted" id="allTestsCount"></span><span id="allTestsChev" style="display:inline-flex;transition:transform .2s;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></span></button>
@@ -1648,7 +1659,7 @@ Ans. (b)
   <button class="primary" onclick="finishTest()">Finish test</button>
 </div>
 
-<script src="app.js?v=f535998407" charset="utf-8"></script>
+<script src="app.js?v=ceb4e45486" charset="utf-8"></script>
 <!-- ===== Friendly Duels (live head-to-head). Needs the Firestore rules + TTL policies listed in the setup note below. ===== -->
 <style id="duelCss">
 #duelRoot{position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--text);display:none;overflow:auto;padding-top:env(safe-area-inset-top,0);font-family:Poppins,sans-serif}
@@ -2135,6 +2146,53 @@ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
 #tmOv input,#tmOv select{width:100%;margin:6px 0}
 #tmOv .nt{padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px}
 .tmdots{border:0;background:none;box-shadow:none;color:var(--muted);min-height:0;padding:2px 8px;font-size:18px;flex:none}
+/* build index-75: Edit subject / topic sheet */
+#tmOv .info-sheet.tmx{max-width:480px;max-height:88vh;border-radius:26px 26px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+.tmx-grab{width:40px;height:4px;border-radius:4px;background:var(--border);margin:0 auto 12px}
+#tmOv .tmx .gs-head{align-items:flex-start;gap:12px;margin-bottom:14px}
+#tmOv .tmx .gs-head h4{margin:0;font-size:21px;line-height:1.25;overflow-wrap:anywhere}
+.tmx-eyebrow{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.tmx-sub{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-top:3px}
+.tmx-sec{background:var(--bg);border-radius:18px;padding:14px;margin:0 0 12px}
+.tmx-lab{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:0 0 8px}
+.tmx-hint{margin:8px 2px 0;font-size:12px;line-height:1.45;color:var(--muted)}
+.tmx-row{display:flex;gap:8px;align-items:stretch}
+#tmOv .tmx input[type=text],#tmOv .tmx select{display:block;flex:1;min-width:0;width:100%;height:46px;margin:0;box-sizing:border-box;padding:0 14px;border:1.5px solid var(--border);border-radius:13px;background:var(--card);color:var(--text);font:inherit;font-size:14.5px;outline:none}
+#tmOv .tmx input[type=text]:focus,#tmOv .tmx select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-bg)}
+#tmOv .tmx select{appearance:none;-webkit-appearance:none;padding-right:38px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B6F8D' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.tmx-btn{flex:none;height:46px;min-height:0;padding:0 20px;border-radius:13px;font-size:14px;font-weight:700}
+.tmx-btn.tmx-full{width:100%}
+.tmx-list{max-height:26vh;overflow:auto;background:var(--card);border:1.5px solid var(--border);border-radius:14px}
+.tmx-item{display:flex;align-items:center;gap:6px;padding:0 8px 0 0;border-bottom:1px solid var(--border)}
+.tmx-item:last-child{border-bottom:none}
+.tmx-pick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:11px 0 11px 14px;cursor:pointer}
+#tmOv .tmx .tmx-pick input{flex:none;width:19px;height:19px;margin:0;padding:0;accent-color:var(--brand)}
+.tmx-pick .nm{flex:1;min-width:0;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.tmx-pick .ct{flex:none;font-size:11.5px;font-weight:600;color:var(--muted);background:var(--bg);border-radius:999px;padding:2px 9px}
+.tmx-ed{flex:none;width:34px;height:34px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;border:none;border-radius:10px;background:var(--brand-bg);color:var(--text)}
+.tmx-mbar{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#tmOv .tmx .tmx-mbar input[type=text]{flex:none}
+/* build index-75: import summary (subject-wise, topics folded), gentle new-topic note, test-name field */
+.bt-lab{display:block;font-size:12.5px;font-weight:700;margin:0 0 5px}.bt-lab span{font-weight:500;color:var(--muted);margin-left:6px;font-size:11.5px}
+.imp-sum{background:var(--bg);border-radius:16px;padding:12px 12px 10px;margin:0 0 12px}
+.imp-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 2px 8px;font-size:14px}.imp-head span{font-size:12px;color:var(--muted)}
+.imp-row{background:var(--card);border:1px solid var(--border);border-radius:12px;margin:0 0 6px;overflow:hidden}
+.imp-row summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.imp-row summary::-webkit-details-marker{display:none}
+.imp-row .nm{flex:1;min-width:0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.imp-row .ct{flex:none;font-size:12px;font-weight:700;background:var(--brand-bg);color:var(--text);border-radius:999px;padding:2px 10px}
+.imp-row .chev{flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-3px 4px 0 2px;transition:transform .15s}
+.imp-row[open] .chev{transform:rotate(-135deg);margin-top:3px}
+.imp-tops{padding:0 12px 8px 12px;border-top:1px solid var(--border)}
+.imp-trow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:13px;color:var(--text);border-bottom:1px dashed var(--border)}.imp-trow:last-child{border-bottom:none}
+.imp-trow span:last-child{color:var(--muted);font-weight:600}
+.imp-tip{margin:6px 2px 0;font-size:11.5px;color:var(--muted)}
+.imp-note{background:var(--brand-bg);border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.imp-note-h{display:flex;align-items:center;gap:9px;font-size:14px}
+.imp-plus{flex:none;width:22px;height:22px;border-radius:50%;background:var(--hi);color:#14183B;font-weight:800;font-size:15px;line-height:22px;text-align:center}
+.imp-note p{margin:6px 0 8px 31px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.imp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-left:31px}
+.imp-chip{background:var(--card);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600;line-height:1.35}.imp-chip i{font-style:normal;font-weight:500;color:var(--muted);margin-left:6px;font-size:11.5px}
 #bellDot{display:none;background:var(--red,#d33)}
 </style>
 <script>
@@ -2169,23 +2227,49 @@ function bankMap(){   // every subject and its topics in the whole bank (the Lib
   const ord=creationOrder(), out={}; Object.keys(m).sort(subjectCmp(ord)).forEach(a=>{ out[a]=[...m[a]].sort(topicCmp(ord,a)); }); return out;
 }
 function editSheet(s,t){
-  const map=bankMap(), others=(t==null?Object.keys(map).filter(x=>x!==s):(map[s]||[]).filter(x=>x!==t));
-  const o=sheet('Edit '+(t==null?'subject':'topic'),'<input id="tmName" value="'+escH(t==null?s:t)+'"><button class="primary" id="tmRen">Rename</button>'
-    +(others.length?'<select id="tmInto"><option value="">Merge into\u2026</option>'+others.map(x=>'<option>'+escH(x)+'</option>').join('')+'</select><button class="secondary" id="tmMer">Merge</button>':'')
-    +(t==null?'<select id="tmTop"><option value="">Edit a topic\u2026</option>'+(map[s]||[]).map(x=>'<option>'+escH(x)+'</option>').join('')+'</select>':'')
-    +((map[s]||[]).length>1?'<div style="margin-top:14px;"><b style="font-size:13.5px;">Merge several topics</b><div style="margin:6px 0;max-height:34vh;overflow:auto;">'+(map[s]||[]).map(x=>'<label class="nt" style="display:flex;align-items:center;gap:10px;"><input type="checkbox" data-t="'+escH(x)+'"'+(x===t?' checked':'')+' style="width:auto;margin:0;flex:none;"><span style="flex:1;min-width:0;">'+escH(x)+'</span></label>').join('')+'</div><input id="tmMName" placeholder="Name of the merged topic" value="'+escH(t||'')+'"><button class="secondary" id="tmMM" style="width:100%;margin-top:6px;">Merge ticked topics</button></div>':''));
-  const tp=o.querySelector('#tmTop'); if(tp) tp.onchange=()=>{ if(tp.value) editSheet(s,tp.value); };
+  /* build index-75: calmer layout (sections, labelled fields, topic rows with count + pencil). Same actions as before: Rename, Merge into, Edit one topic, Merge several topics. */
+  const map=bankMap(), kind=t==null?'subject':'topic', cur=t==null?s:t, topics=map[s]||[];
+  const others=(t==null?Object.keys(map).filter(x=>x!==s):topics.filter(x=>x!==t));
+  const tc=new Map(); let total=0; liveBank().forEach(q=>{ if((q.subject||'General')!==s) return; const b=q.topic||'General'; tc.set(b,(tc.get(b)||0)+1); total++; });
+  const nq=n=>n.toLocaleString('en-IN')+' question'+(n===1?'':'s');
+  const sub=t==null ? nq(total)+' · '+topics.length+' topic'+(topics.length===1?'':'s') : nq(tc.get(t)||0)+' · in '+escH(s);
+  const pen='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  let h='<div class="tmx-sec"><label class="tmx-lab" for="tmName">'+(t==null?'Subject':'Topic')+' name</label><div class="tmx-row"><input type="text" id="tmName" autocomplete="off" value="'+escH(cur)+'"><button type="button" class="primary tmx-btn" id="tmRen">Rename</button></div></div>';
+  if(others.length) h+='<div class="tmx-sec"><label class="tmx-lab" for="tmInto">Merge into another '+kind+'</label><div class="tmx-row"><select id="tmInto"><option value="">Choose one…</option>'+others.map(x=>'<option>'+escH(x)+'</option>').join('')+'</select><button type="button" class="secondary tmx-btn" id="tmMer">Merge</button></div><p class="tmx-hint">Every question moves there, and this '+kind+' disappears.</p></div>';
+  if((t==null && topics.length) || topics.length>1){
+    const many=topics.length>1;
+    h+='<div class="tmx-sec"><div class="tmx-lab" style="margin-bottom:4px;">'+(t==null?'Topics in this subject':'Combine with other topics')+'</div>'
+      +'<p class="tmx-hint" style="margin:0 0 8px;">'+(t==null ? (many?'Tap the pencil to edit one topic, or tick two or more to combine them.':'Tap the pencil to edit this topic.') : 'Tick the topics to combine.')+'</p>'
+      +'<div class="tmx-list">'+topics.map(x=>'<div class="tmx-item">'
+        +(many?'<label class="tmx-pick"><input type="checkbox" data-t="'+escH(x)+'"'+(x===t?' checked':'')+'><span class="nm">'+escH(x)+'</span><span class="ct">'+(tc.get(x)||0)+'</span></label>':'<span class="tmx-pick"><span class="nm">'+escH(x)+'</span><span class="ct">'+(tc.get(x)||0)+'</span></span>')
+        +(x===t?'':'<button type="button" class="tmx-ed" data-edit="'+escH(x)+'" aria-label="Edit '+escH(x)+'" title="Edit this topic">'+pen+'</button>')
+      +'</div>').join('')+'</div>'
+      +(many?'<div class="tmx-mbar"><input type="text" id="tmMName" autocomplete="off" placeholder="Name of the merged topic" value="'+escH(t||'')+'"><button type="button" class="secondary tmx-btn tmx-full" id="tmMM">Merge ticked topics</button></div>':'')
+      +'</div>';
+  }
+  const o=sheet('<span class="tmx-eyebrow">Edit '+kind+'</span>'+escH(cur)+'<span class="tmx-sub">'+sub+'</span>', h);
+  o.firstChild.classList.add('tmx'); o.firstChild.insertAdjacentHTML('afterbegin','<div class="tmx-grab"></div>');
+  o.querySelectorAll('[data-edit]').forEach(b=>{ b.onclick=()=>editSheet(s,b.getAttribute('data-edit')); });
   const go=async v=>{ v=v.trim(); if(!v||v===(t==null?s:t)) return; close(); await (t==null?move(s,null,v,null):move(s,t,s,v)); showToast('Saved','success'); };
   o.querySelector('#tmRen').onclick=()=>go($('tmName').value);
   const m=o.querySelector('#tmMer'); if(m) m.onclick=()=>go($('tmInto').value);
-  const mm=o.querySelector('#tmMM'); if(mm) mm.onclick=async()=>{   // several topics of this subject into one (the same move() as Rename / Merge, once per topic)
-    const sel=[...o.querySelectorAll('input[data-t]:checked')].map(c=>c.getAttribute('data-t')), nm=$('tmMName').value.trim();
-    if(sel.length<2){ showToast('Tick at least two topics.','error'); return; }
-    if(!nm){ showToast('Type the name of the merged topic.','error'); return; }
-    mm.disabled=true; close();
-    for(const x of sel){ if(x!==nm) await move(s,x,s,nm); }
-    showToast('Merged '+sel.length+' topics into \u201C'+nm+'\u201D','success');
-  };
+  const mm=o.querySelector('#tmMM'), mn=o.querySelector('#tmMName');
+  if(mm){
+    const boxes=[...o.querySelectorAll('input[data-t]')];
+    const upd=()=>{ const on=boxes.filter(c=>c.checked), n=on.length;
+      mm.textContent = n>1 ? 'Merge '+n+' topics' : 'Merge ticked topics'; mm.className=(n>1?'primary':'secondary')+' tmx-btn tmx-full';
+      if(mn.dataset.u!=='1') mn.value = n ? on[0].getAttribute('data-t') : ''; };   // the merged name follows the first ticked topic until the student types their own
+    mn.oninput=()=>{ mn.dataset.u='1'; };
+    boxes.forEach(c=>{ c.onchange=upd; }); if(t!=null) mn.dataset.u='1'; upd();
+    mm.onclick=async()=>{   // several topics of this subject into one (the same move() as Rename / Merge, once per topic)
+      const sel=boxes.filter(c=>c.checked).map(c=>c.getAttribute('data-t')), nm=mn.value.trim();
+      if(sel.length<2){ showToast('Tick at least two topics.','error'); return; }
+      if(!nm){ showToast('Type the name of the merged topic.','error'); return; }
+      mm.disabled=true; close();
+      for(const x of sel){ if(x!==nm) await move(s,x,s,nm); }
+      showToast('Merged '+sel.length+' topics into “'+nm+'”','success');
+    };
+  }
 }
 window.tmEditSheet=editSheet;   // used by the Library's Edit button
 

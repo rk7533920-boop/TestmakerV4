@@ -3599,7 +3599,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-74';
+const APP_BUILD = 'index-77';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -4259,9 +4259,9 @@ function onBatchTag(){   // optional Subject / Topic typed above the review list
   syncSaveBtn();
 }
 function renderPreview(){
-  renderBatchTags(); try{ coversSync(); }catch(e){}
+  renderBatchTags(); renderBatchTest(); try{ coversSync(); }catch(e){}
   const el = document.getElementById('previewList');
-  el.innerHTML = newTopicNote(parsedBatch);
+  el.innerHTML = importSummary(parsedBatch)+newTopicNote(parsedBatch);
   parsedBatch.forEach(q=>{
     const div = document.createElement('div');
     div.className = 'pq';
@@ -4274,13 +4274,25 @@ function renderPreview(){
       <div class="pq-opts">${optsHtml}</div>
       ${explHtml}
       <div class="pq-foot">
-        <input type="text" class="tag-input" style="max-width:170px;" placeholder="Year/Exam (optional)" value="${q.sourceTag?escH(q.sourceTag):''}" oninput="setBatchTag('${q.tempId}', this.value)">
+        <input type="text" class="tag-input qtag" style="flex:1 1 170px;max-width:100%;" placeholder="Test / exam name (optional)" value="${q.sourceTag?escH(q.sourceTag):''}" oninput="setBatchTag('${q.tempId}', this.value)">
         <span class="flag">${q.correctKey ? (q.correctKey==='*' ? '⚠ Ans. (*) — disputed, any option scored correct' : '') : '⚠ select the correct answer'}</span>
         <button class="del-x" onclick="removeBatchItem('${q.tempId}')">✕</button>
       </div>`;
     el.appendChild(div);
   });
   syncSaveBtn();
+}
+/* One "Test name" box for the whole batch (build index-75): typing there sets the tag of every question; each question's own box can still be changed after that. */
+function renderBatchTest(){
+  const el=document.getElementById('batchTest'); if(!el || document.activeElement===el) return;
+  const tags=new Set(parsedBatch.map(q=>q.sourceTag||''));
+  if(tags.size===1){ el.value=[...tags][0]; el.placeholder='e.g. Vision IAS Test 1 (6310)'; }
+  else { el.value=''; el.placeholder='Different names — type one here to use it for all'; }
+}
+function onBatchTest(){
+  const v=(document.getElementById('batchTest').value||'').trim()||null;
+  parsedBatch.forEach(q=>{ q.sourceTag=v; });
+  document.querySelectorAll('#previewList input.qtag').forEach(i=>{ i.value=v||''; });
 }
 function setBatchAnswer(tempId,key){ const q=parsedBatch.find(x=>x.tempId===tempId); if(q) q.correctKey=key; renderPreview(); }
 function setBatchTag(tempId,val){ const q=parsedBatch.find(x=>x.tempId===tempId); if(q) q.sourceTag = val.trim()||null; }
@@ -4311,7 +4323,6 @@ function dupeWhere(hits){
   if(arch.size) h+='<li><b>Archived</b> <span class="muted">\u00B7 '+arch.size+' (hidden from the Library and from tests)</span></li>';
   if(same) h+='<li>Repeated inside this same file <span class="muted">\u00B7 '+same+'</span></li>';
   h+='</ul>';
-  if(hid) h+='<p class="muted" style="margin:0 0 8px;font-size:12.5px;">Exam + year tag on '+hid+' of them: they are in the Library but not offered in Practice tests.</p>';
   h+='<p class="muted" style="margin:0 0 10px;font-size:12.5px;">The existing copies keep their old Subject / Topic unless you move them.</p>';
   const mv=hits.filter(x=>x.mine && x.q && x.q.sj!==false && x.q.topic && x.q.topic!=='General' && (x.q.subject!==x.hit.subject || x.q.topic!==x.hit.topic));
   if(mv.length) h+='<button class="primary" id="dwMove" style="width:100%;margin-bottom:8px;">Move '+mv.length+' to the new Subject / Topic</button>';
@@ -4405,14 +4416,48 @@ const CHAPTERS={
 };
 function chapterKey(s){ const x=String(s||'').trim().toLowerCase(); return Object.keys(CHAPTERS).find(k=>k.toLowerCase()===x); }
 function chapterTopicsFor(s){ const k=chapterKey(s); if(k) return CHAPTERS[k].split('|'); return String(s||'').trim() ? [] : Object.values(CHAPTERS).join('|').split('|'); }
+/* build index-75: a long coaching tag such as "Vision IAS GENERAL STUDIES (P) 2026 – Test – 6310" becomes "Vision IAS Test 6310" (coaching name + Test + number).
+   Only tags that end in "Test <number>" are shortened; every other tag (exam + year, "PYQ Paper UPSC CSE 2021", a short name) is kept exactly as written. */
+function tidyTestTag(t){
+  t=String(t==null?'':t).replace(/\s+/g,' ').trim(); if(!t) return null;
+  if(t.length<=30) return t;
+  const m=t.match(/^(.*?)[\s,\-–—:|]*\b(?:mock\s+)?test\b[\s\-–—:#.]*(?:no\.?\s*)?(\d{1,6})\s*$/i); if(!m) return t;
+  let head=m[1].replace(/\bgeneral\s+studies\b/ig,' ').replace(/\(\s*(?:p|m|prelims?|mains?)\s*\)/ig,' ').replace(/\b(?:19|20)\d{2}\b/g,' ').replace(/\b(?:prelims?|mains?|test\s+series|series|gs|csat|paper[\s-]*[ivx\d]+)\b/ig,' ')
+    .replace(/[()]/g,' ').replace(/\s+/g,' ').replace(/^[\s,\-–—:|]+|[\s,\-–—:|]+$/g,'');
+  return (head?head+' ':'')+'Test '+m[2];
+}
+/* Subject-wise summary of a batch: one row per subject with its question count; the topics stay folded under it until the student opens them. */
+var impOpen=new Set();
+function impToggle(k,on){ if(on) impOpen.add(k); else impOpen.delete(k); }
+function impGroups(list){
+  const subs=new Map();
+  list.forEach(q=>{ const s=String(q.subject||'General').replace(/\s+/g,' ').trim()||'General', t=String(q.topic||'General').replace(/\s+/g,' ').trim()||'General';
+    let o=subs.get(s); if(!o){ o={n:0,tops:new Map()}; subs.set(s,o); } o.n++; o.tops.set(t,(o.tops.get(t)||0)+1); });
+  return [...subs.entries()].sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]));
+}
+function impRows(groups,ns){
+  ns=ns||'';   // ns keeps the open/closed state of the review list apart from the Share pop-up
+  return groups.map(([s,o])=>'<details class="imp-row" data-k="'+escH(ns+s)+'"'+(impOpen.has(ns+s)?' open':'')+' ontoggle="impToggle(this.getAttribute(\'data-k\'),this.open)"><summary><span class="nm">'+escH(s)+'</span><span class="ct">'+o.n+'</span><span class="chev" aria-hidden="true"></span></summary>'
+    +'<div class="imp-tops">'+[...o.tops.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([t,n])=>'<div class="imp-trow"><span>'+escH(t)+'</span><span>'+n+'</span></div>').join('')+'</div></details>').join('');
+}
+function importSummary(list){
+  if(!list || !list.length) return '';
+  const g=impGroups(list), nt=g.reduce((a,x)=>a+x[1].tops.size,0);
+  if(g.length<2 && nt<2) return '';   // one subject and one topic: nothing to summarise
+  return '<div class="imp-sum"><div class="imp-head"><b>What is in this file</b><span>'+list.length+' question'+(list.length===1?'':'s')+' · '+g.length+' subject'+(g.length===1?'':'s')+'</span></div>'+impRows(g)+'<p class="imp-tip">Tap a subject to see its topics.</p></div>';
+}
 function newTopicNote(list){
   const m=new Map();
   list.forEach(q=>{ const t=String(q.topic||'').trim(); if(!chapterKey(q.subject)||!t) return;
     if(chapterTopicsFor(q.subject).some(x=>x.toLowerCase()===t.toLowerCase())) return;
-    const k=q.subject+' \u203A '+t; m.set(k,(m.get(k)||0)+1); });
-  return m.size ? '<div class="pq"><b>\u26A0 New topic, not in the chapter list</b>'+Array.from(m,([k,n])=>'<div class="muted">'+escH(k)+' \u00B7 '+n+'</div>').join('')+'</div>' : '';
+    const k=chapterKey(q.subject)+'\u0001'+t; if(!m.has(k)) m.set(k,{s:chapterKey(q.subject),t:t}); });
+  if(!m.size) return '';
+  const n=m.size;
+  return '<div class="imp-note"><div class="imp-note-h"><span class="imp-plus" aria-hidden="true">+</span><b>'+n+' new topic'+(n===1?'':'s')+' will be added to your list</b></div>'
+    +'<p>'+(n===1?'This one isn’t':'These aren’t')+' in your chapter list yet, so we’ll create '+(n===1?'it':'them')+' for you when you save. Nothing to fix.</p>'
+    +'<div class="imp-chips">'+Array.from(m.values(),x=>'<span class="imp-chip">'+escH(x.t)+'<i>'+escH(x.s)+'</i></span>').join('')+'</div></div>';
 }
-const CLAUDE_FILE_PROMPT = `You are an expert exam-paper digitizer. I have attached a PDF (a test paper, a PYQ paper or a book with questions). Turn EVERY multiple-choice question in it into ONE downloadable file called questions.json (UTF-8) that I can import into my practice app. Do the whole PDF; never stop after a few questions. Accuracy matters more than speed: one wrong key or broken file costs me a whole attempt, so work carefully and check your own work.\n\nFILE FORMAT (valid JSON, nothing else in the file):\n{"book":"name of the book or test series, if shown","items":[\n{"num":"1","subject":"...","topic":"...","text":"...","options":[{"key":"a","text":"..."},{"key":"b","text":"..."},{"key":"c","text":"..."},{"key":"d","text":"..."}],"correctKey":"b","explanation":"...","sourceTag":"...","page":12}\n]}\n\nRULES:\n1. num: the paper's own question number, as text. Never skip a question and never invent one.\n2. SUBJECT: if I type a subject name in my message, use it exactly as typed for every question. If I do not, give EACH question its own subject. Use ONLY these subject names, spelled exactly like this: Polity, Economics, Geography, Agriculture, Modern History, Arts & Culture, Ancient History, Medieval History, Environment, International Relations, Governance, Science & Tech, Ethics, Indian Society, Uttar Pradesh Special, Aptitude & Reasoning, Current Affairs, Off Topic. Ancient History and Medieval History are their own subjects; Arts & Culture is only art and culture. If a subject in PREFERRED NAMES fits better than these, use it exactly.\n3. TOPIC (consistency is the most important rule, because I add many papers over time and every question on the same idea must land in the same topic):\n   a. The PREFERRED NAMES list at the end is the MASTER LIST of topic names (grouped by subject). If a topic there fits the question, copy it character by character: same spelling, capital letters, spaces, & / and, and dash. Never make a second name for a topic that already exists there.\n   b. Never abbreviate and never use dotted initials. FR, F.R. and Fund. Rights all become Fundamental Rights. The same for every other topic: always the name in the list.\n   c. If a printed heading (chapter / section) names a real topic, match it to the master list and use the list's name; a heading like Test 5, Paper I or Section A is not a topic.\n   d. As the LAST resort, only if NOTHING in the master list fits, create a new topic: the full standard syllabus name of UPSC CSE / UPPCS / UPPSC RO-ARO, Title Case, no abbreviations, revision-sized (not a whole subject, not one tiny fact). Use the identical spelling for every question that needs it, in this file and in your reply. Do not create two names for one idea.\n   e. Classify every question one by one, however many there are. A question goes under the subject and topic that its ANSWER is about.\n4. CURRENT AFFAIRS: a question is current affairs when its answer depends on a recent event or news item (a scheme, law, judgment, report or index, summit, appointment, award, mission, place in the news) or when the paper prints it under a Current Affairs section. Give such a question subject "Current Affairs" and ONE of these topics, spelled exactly: Polity and Governance; Economy; International Relations; Environment and Ecology; Science and Technology; Defence and Security; Social Issues and Schemes; Reports and Indices; Awards, Sports and Persons; Places in News; Culture in News. A question that tests a static concept (even if worded with a recent example) stays in its normal subject and topic.\n5. options: keys are lowercase a, b, c, d (e only if the paper really has five), one entry per option. If the paper labels options A-D, 1-4 or (i)-(iv), convert them to a-d and write correctKey with the converted letter.\n6. text and options: copy exactly. Only repair line breaks and hyphenation caused by the PDF layout. Do not reword, shorten or correct anything. If a word cannot be read (a scan), write [unclear] instead of guessing.\n7. Statements (1. 2. 3. or I. II. III.) stay inside "text", each on its own line (use \\n).\n8. Match-the-following and tables: if the paper prints a table, write it inside "text" as pipe rows, one row per line, header row first, before the options. If it prints two lists, keep the lists (A. ... / 1. ...) as lines. Never describe a table in words.\n9. If several questions share a passage, data set or directions, repeat the full passage / directions at the start of the "text" of every question that uses it.\n10. If a question depends on a figure or map, describe it briefly in square brackets, e.g. [Figure: ...].\n11. correctKey: take it ONLY from the answer key / solutions in the PDF: a key table at the end (match by question number), an "Ans." line after the question, or a marked / ticked option. Write the lowercase letter. If the paper marks the question disputed or cancelled, write "*". If no answer is printed anywhere, write "" (empty). Never guess and never use your own knowledge. Match key-table rows to question numbers with care: a shifted row is the worst mistake.\n12. explanation: the printed explanation, copied as one paragraph. If it only says something like "See the explanation of above question", copy that earlier explanation in full. If none is printed, write "".\n13. sourceTag: the name of the test, exactly as printed (e.g. "Vision IAS Test 5", "Forum IAS CA Test Nov 2025"); if no name is printed, the PDF file name without the extension. IMPORTANT: never write only an exam name plus a year (like UPSC CSE 2021, UPPSC 2019, BPSC 2020): my app hides such questions from my practice tests. If a question really comes from a real exam, write it as "PYQ Paper UPSC CSE 2021" (the extra word PYQ Paper is required). For a book with no test name, "".\n14. page: the PDF page number (first page of the PDF = 1) where the question starts.\n15. If the paper is bilingual, English only. Skip headers, footers, watermarks, page numbers, advertisements and social-media handles.\n16. The JSON must be valid: escape quotes and line breaks properly. Do not type the JSON by hand as one long text: put the questions in a Python list of dicts and write the file with json.dump(data, f, ensure_ascii=False, indent=1).\n\nBEFORE YOU DELIVER (run this in code, do not skip it):\n- Reload the file with json.load and confirm it opens.\n- Count the questions and compare with the highest question number printed in the PDF (and with the answer key's count). If they differ, find the missing or extra question and fix it.\n- Check every question: non-empty text, at least 2 options, keys unique lowercase letters, correctKey is one of the option keys or "*" or "", num is unique, subject and topic are non-empty.\n- Print every distinct subject > topic pair with its count. Check each pair against rules 2, 3 and 4: a name not in the master list or the fixed lists is NEW, and no two new names may be near-duplicates of each other or of a master-list name. Fix any spelling slip.\n- Re-read 5 random questions against the PDF (text, options, correctKey).\nPut ALL the questions in this one file, however many there are. Only if it is truly impossible, split them into several files (questions-1.json, questions-2.json, ...) and tell me.\n\nIn your message reply only with: the file link(s); the total number of questions; the count per subject and topic; the list of NEW topic or subject names you created (or "none"); how many questions have an empty correctKey; and any question numbers you could not read cleanly. Nothing else.`;
+const CLAUDE_FILE_PROMPT = `You are an expert exam-paper digitizer. I have attached a PDF (a test paper, a PYQ paper or a book with questions). Turn EVERY multiple-choice question in it into ONE downloadable file called questions.json (UTF-8) that I can import into my practice app. Do the whole PDF; never stop after a few questions. Accuracy matters more than speed: one wrong key or broken file costs me a whole attempt, so work carefully and check your own work.\n\nFILE FORMAT (valid JSON, nothing else in the file):\n{"book":"name of the book or test series, if shown","items":[\n{"num":"1","subject":"...","topic":"...","text":"...","options":[{"key":"a","text":"..."},{"key":"b","text":"..."},{"key":"c","text":"..."},{"key":"d","text":"..."}],"correctKey":"b","explanation":"...","sourceTag":"...","page":12}\n]}\n\nRULES:\n1. num: the paper's own question number, as text. Never skip a question and never invent one.\n2. SUBJECT: if I type a subject name in my message, use it exactly as typed for every question. If I do not, give EACH question its own subject. Use ONLY these subject names, spelled exactly like this: Polity, Economics, Geography, Agriculture, Modern History, Arts & Culture, Ancient History, Medieval History, Environment, International Relations, Governance, Science & Tech, Ethics, Indian Society, Uttar Pradesh Special, Aptitude & Reasoning, Current Affairs, Off Topic. Ancient History and Medieval History are their own subjects; Arts & Culture is only art and culture. If a subject in PREFERRED NAMES fits better than these, use it exactly.\n3. TOPIC (consistency is the most important rule, because I add many papers over time and every question on the same idea must land in the same topic):\n   a. The PREFERRED NAMES list at the end is the MASTER LIST of topic names (grouped by subject). If a topic there fits the question, copy it character by character: same spelling, capital letters, spaces, & / and, and dash. Never make a second name for a topic that already exists there.\n   b. Never abbreviate and never use dotted initials. FR, F.R. and Fund. Rights all become Fundamental Rights. The same for every other topic: always the name in the list.\n   c. If a printed heading (chapter / section) names a real topic, match it to the master list and use the list's name; a heading like Test 5, Paper I or Section A is not a topic.\n   d. As the LAST resort, only if NOTHING in the master list fits, create a new topic: the full standard syllabus name of UPSC CSE / UPPCS / UPPSC RO-ARO, Title Case, no abbreviations, revision-sized (not a whole subject, not one tiny fact). Use the identical spelling for every question that needs it, in this file and in your reply. Do not create two names for one idea.\n   e. Classify every question one by one, however many there are. A question goes under the subject and topic that its ANSWER is about.\n4. CURRENT AFFAIRS: a question is current affairs when its answer depends on a recent event or news item (a scheme, law, judgment, report or index, summit, appointment, award, mission, place in the news) or when the paper prints it under a Current Affairs section. Give such a question subject "Current Affairs" and ONE of these topics, spelled exactly: Polity and Governance; Economy; International Relations; Environment and Ecology; Science and Technology; Defence and Security; Social Issues and Schemes; Reports and Indices; Awards, Sports and Persons; Places in News; Culture in News. A question that tests a static concept (even if worded with a recent example) stays in its normal subject and topic.\n5. options: keys are lowercase a, b, c, d (e only if the paper really has five), one entry per option. If the paper labels options A-D, 1-4 or (i)-(iv), convert them to a-d and write correctKey with the converted letter.\n6. text and options: copy exactly. Only repair line breaks and hyphenation caused by the PDF layout. Do not reword, shorten or correct anything. If a word cannot be read (a scan), write [unclear] instead of guessing.\n7. Statements (1. 2. 3. or I. II. III.) stay inside "text", each on its own line (use \\n).\n8. Match-the-following and tables: if the paper prints a table, write it inside "text" as pipe rows, one row per line, header row first, before the options. If it prints two lists, keep the lists (A. ... / 1. ...) as lines. Never describe a table in words.\n9. If several questions share a passage, data set or directions, repeat the full passage / directions at the start of the "text" of every question that uses it.\n10. If a question depends on a figure or map, describe it briefly in square brackets, e.g. [Figure: ...].\n11. correctKey: take it ONLY from the answer key / solutions in the PDF: a key table at the end (match by question number), an "Ans." line after the question, or a marked / ticked option. Write the lowercase letter. If the paper marks the question disputed or cancelled, write "*". If no answer is printed anywhere, write "" (empty). Never guess and never use your own knowledge. Match key-table rows to question numbers with care: a shifted row is the worst mistake.\n12. explanation: the printed explanation, copied as one paragraph. If it only says something like "See the explanation of above question", copy that earlier explanation in full. If none is printed, write "".\n13. sourceTag: a SHORT test name of at most about 30 characters: the coaching or publisher name + the word Test + the test number printed on the paper. If the paper shows both a serial test number and a test code, write both, like "Vision IAS Test 1 (6310)"; if it shows only one number, write "Vision IAS Test 6310". Always include the number. Leave out the exam or paper type, subject words and years (no "General Studies", "(P)", "Prelims", "2026", "Series"), and spell it the same way on every question of the paper. If no test name is printed, the PDF file name without the extension. IMPORTANT: never write only an exam name plus a year (like UPSC CSE 2021, UPPSC 2019, BPSC 2020): my app hides such questions from my practice tests. If a question really comes from a real exam, write it as "PYQ Paper UPSC CSE 2021" (the extra word PYQ Paper is required). For a book with no test name, "".\n14. page: the PDF page number (first page of the PDF = 1) where the question starts.\n15. If the paper is bilingual, English only. Skip headers, footers, watermarks, page numbers, advertisements and social-media handles.\n16. The JSON must be valid: escape quotes and line breaks properly. Do not type the JSON by hand as one long text: put the questions in a Python list of dicts and write the file with json.dump(data, f, ensure_ascii=False, indent=1).\n\nBEFORE YOU DELIVER (run this in code, do not skip it):\n- Reload the file with json.load and confirm it opens.\n- Count the questions and compare with the highest question number printed in the PDF (and with the answer key's count). If they differ, find the missing or extra question and fix it.\n- Check every question: non-empty text, at least 2 options, keys unique lowercase letters, correctKey is one of the option keys or "*" or "", num is unique, subject and topic are non-empty.\n- Print every distinct subject > topic pair with its count. Check each pair against rules 2, 3 and 4: a name not in the master list or the fixed lists is NEW, and no two new names may be near-duplicates of each other or of a master-list name. Fix any spelling slip.\n- Re-read 5 random questions against the PDF (text, options, correctKey).\nPut ALL the questions in this one file, however many there are. Only if it is truly impossible, split them into several files (questions-1.json, questions-2.json, ...) and tell me.\n\nIn your message reply only with: the file link(s); the total number of questions; the count per subject and topic; the list of NEW topic or subject names you created (or "none"); how many questions have an empty correctKey; and any question numbers you could not read cleanly. Nothing else.`;
 let curPromptKind='text';
 /* Names to prefer (not a limit): the Civilsdaily subtopics plus the student's own. */
 function preferredNames(){
@@ -4474,7 +4519,7 @@ async function aiFileImport(ev){
     if(!ck) noAns++;
     const sRaw=String(q.subject||dS||'').trim(), tRaw=String(q.topic||dT||'').trim(), pg=parseInt(q.page,10);
     const it={tempId:uid(), num:String(q.num!=null && String(q.num)!=='' ? q.num : (i+1)), subject:sRaw||'General', topic:tRaw||'General', sj:!!sRaw, text:text, options:os, correctKey:ck,
-      sourceTag:String(q.sourceTag||q.tag||'').trim()||null, explanation:String(q.explanation||'').trim()||null};
+      sourceTag:tidyTestTag(q.sourceTag||q.tag), explanation:String(q.explanation||'').trim()||null};
     if(pg>0){ it.bk=bk; it.bp=pg; }
     out.push(it);
   });
@@ -6880,22 +6925,24 @@ function aiMd(src){
   end(); return h;
 }
 function aiRender(){
-  const host=$h('aiCard'); if(!host) return;
-  if(settings.aiOn===false){ host.style.display='none'; host.innerHTML=''; return; }
+  const tile=$h('hmAi'); if(tile) tile.style.display=(settings.aiOn===false)?'none':'';   // Home tile (build index-76; the card moved off the Progress tab)
+  const host=$h('aiBody'); if(!host) return;
+  if(settings.aiOn===false){ host.innerHTML=''; aiSheetClose(); return; }
   const per=aiPerNow(), reps=Array.isArray(settings.aiIns)?settings.aiIns:[];
   const when=at=>{ try{ return new Date(at).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } };
   const lbl=k=>(AI_PER.find(x=>x[0]===k)||['','']) [1];
   const rep=(r,open)=>'<details class="ai-rep"'+(open?' open':'')+'><summary><span>'+escH(when(r.at))+' · '+escH(lbl(r.per))+'</span><span class="muted" style="font-weight:600;">'+CHV+'</span></summary><div class="ai-md">'+aiMd(r.text)+'</div>'
     +'<div style="padding-bottom:10px;"><button type="button" class="secondary" style="width:100%;" onclick="aiReplyDel(\''+escH(r.at)+'\')">Delete reply</button></div></details>';
-  let h='<h3 style="margin:0;">Insights from Claude</h3>'
-    +'<p class="muted" style="margin:6px 0 0;font-size:13px;">Send your progress to Claude and get a review of where you stand.</p>'
+  let h='<p class="muted" style="margin:0;font-size:13px;">Send your progress to Claude and get a review of where you stand.</p>'
     +'<div class="chips" style="justify-content:flex-start;margin:10px 0;">'+AI_PER.map(x=>'<button type="button" class="'+(x[0]===per[0]?'on':'')+'" onclick="aiSetPer(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>'
     +'<button type="button" class="primary" style="width:100%;" onclick="aiOpenClaude()">Open Claude with my summary</button>'
     +'<div class="row pair" style="margin-top:8px;"><button type="button" class="secondary" style="flex:1;" onclick="aiDownload()">Download file</button><button type="button" class="secondary" style="flex:1;" onclick="aiCopy()">Copy text</button></div>'
     +'<button type="button" class="secondary" style="width:100%;margin-top:8px;" onclick="aiReplyOpen()">Paste Claude’s reply</button>';
   if(reps.length){ h+=rep(reps[0],true); if(reps.length>1) h+='<details class="ai-rep"><summary><span>Earlier replies ('+(reps.length-1)+')</span><span class="muted" style="font-weight:600;">'+CHV+'</span></summary>'+reps.slice(1).map(r=>rep(r,false)).join('')+'</details>'; }
-  host.style.display=''; host.innerHTML=h;
+  host.innerHTML=h;
 }
+function aiSheetOpen(){ try{ aiRender(); }catch(e){} const o=$h('aiHomeOv'); if(o) o.classList.add('open'); }
+function aiSheetClose(){ const o=$h('aiHomeOv'); if(o) o.classList.remove('open'); }
 /* ===== Planner "seen only" questions in the online account: meta/seen1, seen2 ... (15,000 ids each), merged by union ===== */
 const SEEN_CHUNK=15000; let _sBusy=false, _sDirty=false, _sTimer=null, _sLast=0;
 function seenCloudSoon(ms){ if(!notesCloudOn()) return; _sDirty=true; clearTimeout(_sTimer); _sTimer=setTimeout(()=>{ seenCloudSync(true).catch(()=>{}); }, ms||6000); }
@@ -7088,7 +7135,7 @@ function renderFilterTree(){
   const map = getSubjectTopicsMap(), st=pyqStats(), ser=testKindNow()==='series';
   if(ser) st.has=false;   // Test series: subjects only, no PYQ numbers
   let subjects = Object.keys(map);
-  if(!subjects.length){ el.innerHTML = '<p class="empty">'+(ser?'No test-series questions yet. Upload a test and it appears here.':'No PYQs yet.')+'</p>'; hyRender(st); return; }
+  if(!subjects.length){ el.innerHTML = '<p class="empty">'+(ser?'No questions yet. Upload a test and it appears here.':'No PYQs yet.')+'</p>'; hyRender(st); return; }
   const pq=(s,tp)=>((st.t[s]||{})[tp]||{all:0,pyq:0});
   if(st.has){ subjects=subjects.slice().sort((a,b)=>((st.sj[b]||{pyq:0}).pyq-(st.sj[a]||{pyq:0}).pyq)); }
   const fc = bank.filter(q=>q.flagged).length;
@@ -8773,6 +8820,7 @@ function bootPaint(){
   }
 }
 function renderHome(){
+  try{ aiRender(); }catch(e){}   // shows or hides the Insights from Claude tile (Profile switch)
   const g=$h('hmGreet'); if(!g) return;
   if(!_hq){ try{ srEnsure(); }catch(e){} try{ renderRevTile(); }catch(e){} }
   const hr=new Date().getHours();
@@ -10032,16 +10080,18 @@ function setSlShare(v){
 }
 function slClean(x,d){ x=String(x==null?'':x).replace(/\s+/g,' ').trim(); return x||d; }
 function slName(q){ return (slClean(q.subject,'General')+' \u203A '+slClean(q.topic,'General')).slice(0,120); }
+function slTagOf(q){ return slClean(q.sourceTag,'').slice(0,120); }
+/* Build index-76: ONE file per test name (the tag, e.g. "Vision IAS Test 1 (6310)") holding every subject and topic of that test; each question keeps its own subject and topic, so
+   Download rebuilds the same structure in the student's app. Questions with no tag stay one file per Subject > Topic. PYQ-tagged questions are shared too (no PYQ / test series split any more). */
 function slTests(){
   const got=new Set(Array.isArray(settings.slSkipQ)?settings.slSkipQ:[]), m=new Map();
   liveBank().forEach(q=>{
     if(!q || q.arch) return;
     if(!q.shr) return;                           // only questions the student chose to share (Yes after Save)
-    if(!qIsSeries(q)) return;                    // built-in PYQs (known exam + year) are in every app already, so they are never shared
     if(got.has(csig(q))) return;                 // it came from the Shared library
-    const s=slClean(q.subject,'General'), t=slClean(q.topic,'General'), k=s.toLowerCase()+'\u0001'+t.toLowerCase();
-    let e=m.get(k); if(!e){ e={name:slName(q), subject:s.slice(0,60), topic:t.slice(0,60), list:[], ncert:true}; m.set(k,e); }
-    e.list.push(q); if(!isNcertQ(q)) e.ncert=false;
+    const tag=slTagOf(q), s=slClean(q.subject,'General'), t=slClean(q.topic,'General'), k=tag ? 'tag\u0001'+tag.toLowerCase() : s.toLowerCase()+'\u0001'+t.toLowerCase();
+    let e=m.get(k); if(!e){ e={name:tag||slName(q), tag:!!tag, subject:s.slice(0,60), topic:tag?'':t.slice(0,60), subjects:new Set(), list:[], ncert:true}; m.set(k,e); }
+    e.subjects.add(s.slice(0,60)); e.list.push(q); if(!isNcertQ(q)) e.ncert=false;
   });
   return Array.from(m.values()).sort((a,b)=>a.name.localeCompare(b.name));
 }
@@ -10072,7 +10122,7 @@ async function slDelete(id){
   await ref.delete();
 }
 async function slPublish(t, mine){
-  const fs=firebase.firestore(), id=fbUid+'_'+hashStr(t.name.toLowerCase()), ref=fs.collection(SL_COL).doc(id), sig=slSig(t.list);
+  const fs=firebase.firestore(), id=fbUid+'_'+hashStr((t.tag?'tag|':'')+t.name.toLowerCase()), ref=fs.collection(SL_COL).doc(id), sig=slSig(t.list);
   const old=mine.get(id); if(old && old.sig===sig && old.status==='ready' && old.v===SL_V) return {r:'same', bad:0};
   const items=[]; let bad=0, unread=0;
   await qEach(t.list.slice(), 400, part=>{ part.forEach(q=>{ if(LEAN.has(q) && !hasOwn(q,'text')){ unread++; return; } const o=slItem(q); if(o) items.push(o); else bad++; }); });
@@ -10082,7 +10132,7 @@ async function slPublish(t, mine){
   items.forEach(o=>{ const b=o._b; delete o._b; if(cur.length && (cur.length>=30 || bytes+b>400000)){ parts.push(cur); cur=[]; bytes=0; } cur.push(o); bytes+=b; });
   if(cur.length) parts.push(cur);
   const FV=firebase.firestore.FieldValue;
-  await ref.set({owner:fbUid, ownerName:slOwnerName(), name:t.name, subject:t.subject, topic:t.topic, subjects:[t.subject], count:items.length, parts:parts.length, sig, v:SL_V, ncert:!!t.ncert, status:'uploading', updatedAt:FV.serverTimestamp()});
+  await ref.set({owner:fbUid, ownerName:slOwnerName(), name:t.name, subject:t.subject, topic:t.topic, subjects:Array.from(t.subjects||[t.subject]).slice(0,30), tag:!!t.tag, count:items.length, parts:parts.length, sig, v:SL_V, ncert:!!t.ncert, status:'uploading', updatedAt:FV.serverTimestamp()});
   for(let i=0;i<parts.length;i+=3) await Promise.all(parts.slice(i,i+3).map((p,j)=>ref.collection('parts').doc('p'+(i+j)).set({i:i+j, items:p})));
   for(let i=parts.length;i<((old&&old.parts)|0);i++){ try{ await ref.collection('parts').doc('p'+i).delete(); }catch(e){} }
   await ref.update({status:'ready', updatedAt:FV.serverTimestamp()});
@@ -10134,21 +10184,26 @@ async function slPublishAll(manual){
 function slAsk(newQs){
   const m=new Map(); newQs.forEach(q=>{ const k=slName(q); m.set(k,(m.get(k)||0)+1); });
   if(!m.size) return;
+  const g=impGroups(newQs.map(q=>({subject:slClean(q.subject,'General'),topic:slClean(q.topic,'General')})));
+  const tg=new Set(newQs.map(q=>slTagOf(q))), tag0=(tg.size===1?[...tg][0]:'');   // the one test name of this upload (empty when the questions carry different names)
   const old=document.getElementById('slAskOv'); if(old) old.remove();
   const o=document.createElement('div'); o.id='slAskOv';
   o.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:9100;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;';
-  const rows=[...m.entries()].map(([k,n])=>'<li>'+escH(k)+' <span class="muted">\u00B7 '+n+'</span></li>').join('');
+  const rows='<div class="imp-sum" style="margin:0 0 12px;">'+impRows(g,'share:')+'</div>';
   o.innerHTML='<div style="'+PA_SHEET+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><b style="font-size:16px;">Share these questions?</b><button class="secondary sm" id="slAskX" aria-label="Close">\u2715</button></div>'
-    +'<p style="margin:8px 0 6px;font-size:13.5px;">Add this upload to the Shared library so other students can download it?</p>'
-    +'<ul style="margin:0 0 12px 18px;padding:0;font-size:13.5px;">'+rows+'</ul>'
+    +'<label for="slAskTag" class="bt-lab" style="margin-top:8px;">Test name <span>the shared file is named like this, you can change it</span></label>'
+    +'<input type="text" id="slAskTag" class="tag-input" style="width:100%;box-sizing:border-box;margin-bottom:8px;" placeholder="e.g. Vision IAS Test 1 (6310)" autocomplete="off" value="'+escH(tag0)+'">'
+    +'<p style="margin:4px 0 6px;font-size:13.5px;">Add this upload to the Shared library so other students can download it?</p>'
+    +rows
     +'<div style="display:flex;gap:8px;"><button class="secondary" id="slAskNo" style="flex:1;">No</button><button class="primary" id="slAskYes" style="flex:1;">Yes, share</button></div></div>';
   document.body.appendChild(o);
   const shut=()=>{ o.remove(); };
   o.onclick=e=>{ if(e.target===o) shut(); };
   o.querySelector('#slAskX').onclick=shut; o.querySelector('#slAskNo').onclick=shut;
   o.querySelector('#slAskYes').onclick=()=>{
+    const nt=((o.querySelector('#slAskTag')||{}).value||'').replace(/\s+/g,' ').trim().slice(0,120);
     shut();
-    newQs.forEach(q=>{ if(!q || q.arch) return; q.shr=true; try{ markDirty(q); _cs.delete(q.id); persistQuestion(q); }catch(e){} });   // the mark is saved with the question
+    newQs.forEach(q=>{ if(!q || q.arch) return; q.shr=true; if(nt && nt!==slTagOf(q)){ q.sourceTag=nt; try{ qInvalidate(q); }catch(e){} } try{ markDirty(q); _cs.delete(q.id); persistQuestion(q); }catch(e){} });   // the mark is saved with the question
     slPublishAll(true);
   };
 }
@@ -10167,6 +10222,14 @@ function slConfirm(title, msg, yes){
     o.querySelector('#slCfX').onclick=()=>done(false); o.querySelector('#slCfNo').onclick=()=>done(false); o.querySelector('#slCfYes').onclick=()=>done(true);
   });
 }
+/* Build index-77: the result of "Delete my shared history" stays on screen under the buttons (toasts vanish in a few seconds) until the student closes it or taps the button again. */
+function slDelShow(text, kind){
+  const e=$h('slDelMsg'); if(!e) return;
+  if(!text){ e.style.display='none'; e.innerHTML=''; return; }
+  const col = kind==='error' ? 'var(--red)' : (kind==='ok' ? 'var(--green,#1a7f4b)' : 'var(--muted)');
+  e.style.display='flex'; e.style.borderColor=col;
+  e.innerHTML='<span style="flex:1;color:'+col+';">'+escH(text)+'</span><button type="button" class="secondary sm" onclick="slDelShow(\'\')" aria-label="Close">\u2715</button>';
+}
 function slDelErr(e){ return /permission/i.test(String(e&&e.code||'')) ? 'Firebase did not allow the delete (permission denied). The sharedLib rule must let the owner delete the files and their parts.' : slErrText(e); }
 /* Each student can delete everything they ever shared (their own files only) and clear the marks, so nothing is re-sent by mistake.
    Build index-73: own yes/no box instead of confirm(); one file that fails no longer stops the others; the marks are cleared even if a file failed; the result always says what happened. */
@@ -10174,6 +10237,7 @@ async function slDeleteMine(btn){
   if(!fbOk()){ showToast('Sign in to the online account first.','error'); return; }
   if(!(await slConfirm('Delete my shared history?','Everything you have shared in the Shared library will be deleted. Questions other students already downloaded stay with them, and your own questions stay in your app.','Delete'))) return;
   const lbl=btn?btn.textContent:'';
+  slDelShow('');
   if(btn){ btn.disabled=true; btn.textContent='Deleting\u2026'; }
   let found=0, gone=0, failed=0, firstErr=null;
   try{
@@ -10190,9 +10254,11 @@ async function slDeleteMine(btn){
     if(list.length){ await qHydrate(list,true); list.forEach(q=>{ delete q.shr; markDirty(q); _cs.delete(q.id); qInvalidate(q); persistQuestion(q); }); }
   }catch(e){ try{ logIssue('shared-library-delete-failed', 'marks: '+errBrief(e), 'sldm'); }catch(x){} }
   _slList=null;
-  if(failed) showToast((found? 'Deleted '+gone+' of '+found+' file'+(found===1?'':'s')+'. ' : '')+slDelErr(firstErr)+' Tap the button again to retry.','error');
-  else if(!found) showToast('No shared files of yours were found on this sign-in. Files shared before you signed in with Google belong to the earlier sign-in and cannot be removed from this account.','info');
-  else showToast('Your shared history is deleted ('+gone+' file'+(gone===1?'':'s')+').','info');
+  let msg, kind;
+  if(failed){ msg=(found? 'Deleted '+gone+' of '+found+' file'+(found===1?'':'s')+'. ' : '')+slDelErr(firstErr)+' Tap Delete my shared history again to retry.'; kind='error'; }
+  else if(!found){ msg='No shared files of yours were found on this sign-in. Nothing was uploaded, or the files were shared before you signed in with Google (they belong to the earlier sign-in and cannot be removed from this account).'; kind='info'; }
+  else { msg='Done. '+gone+' shared file'+(gone===1?'':'s')+' deleted from the Shared library. Your own questions are untouched.'; kind='ok'; }
+  slDelShow(msg, kind); showToast(msg, kind==='error'?'error':'info');
   if(btn){ btn.disabled=false; btn.textContent=lbl; }
   try{ slLoad(true); }catch(e){}
 }
@@ -10204,7 +10270,7 @@ function slToggleOpen(){
 function slSoon(ms){ if(!slOn()) return; clearTimeout(_slTimer); _slTimer=setTimeout(()=>{ slPublishAll(false); }, ms||15000); }
 function slRenderStatus(){
   const e=$h('slStatus'); if(!e) return;
-  let t = 'Nothing is shared automatically. After you save questions you are asked once; only a Yes adds them here, one file for each Subject \u203A Topic.';
+  let t = 'Nothing is shared automatically. After you save questions you are asked once; only a Yes adds them here, one file for each test name.';
   if(_slErr) t+=' '+_slErr; if(_slNote) t+=' '+_slNote;
   e.textContent=t;
   const sw=$h('slToggle'); if(sw) sw.checked=slOn();
@@ -10228,25 +10294,20 @@ async function slLoad(force){
     _slList=out; _slErr=''; slDraw(); slRenderStatus();
   }catch(e){ _slErr=slErrText(e); box.innerHTML='<p class="empty">'+escH(_slErr)+'</p>'; slRenderStatus(); }
 }
+function slMs(v){ try{ return v.updatedAt&&v.updatedAt.toMillis ? v.updatedAt.toMillis() : Date.now(); }catch(e){ return Date.now(); } }
 function slDraw(){
   const box=$h('slList'); if(!box) return;
   const L=(_slList||[]).slice();
-  if(!L.length){ box.innerHTML='<p class="empty">Nothing here yet. When a student chooses to share an upload, it appears here by subject and topic.</p>'; return; }
-  L.sort((a,b)=>slSubj(a).localeCompare(slSubj(b)) || slTopicOf(a).localeCompare(slTopicOf(b)));
-  const got=new Set((settings.slSkip||[]).map(x=>String(x).toLowerCase())), groups=new Map();
-  L.forEach(v=>{ const s=slSubj(v); if(!groups.has(s)) groups.set(s,[]); groups.get(s).push(v); });
-  let html='';
-  groups.forEach((arr,s)=>{
-    const tot=arr.reduce((a,v)=>a+(v.count|0),0);
-    html+='<div style="font-weight:700;margin:14px 0 4px;">'+escH(s)+' <span class="muted" style="font-weight:400;font-size:12px;">'+arr.length+' topic'+(arr.length===1?'':'s')+' \u00b7 '+fmtN(tot)+' questions</span></div>';
-    html+=arr.map(v=>{
-      const mine=v.owner===fbUid, when=v.updatedAt&&v.updatedAt.toMillis?new Date(v.updatedAt.toMillis()).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
-      const sub=fmtN(v.count)+' question'+((v.count|0)===1?'':'s')+' \u00b7 '+(mine?'shared by you':'shared by '+escH(v.ownerName||'a student'))+(when?' \u00b7 '+when:'');
-      const btn=mine ? '<button class="secondary sm" onclick="slRemove(\''+escH(v.id)+'\',this)">Remove</button>' : '<button class="primary sm" onclick="slDownload(\''+escH(v.id)+'\',this)">'+(got.has(String(v.name).toLowerCase())?'Add again':'Download')+'</button>';
-      return '<div class="lrow" style="cursor:default;"><span>'+escH(slTopicOf(v).slice(0,120))+'<small>'+sub+'</small></span>'+btn+'</div>';
-    }).join('');
-  });
-  box.innerHTML=html;
+  if(!L.length){ box.innerHTML='<p class="empty">Nothing here yet. When a student chooses to share an upload, it appears here.</p>'; return; }
+  L.sort((a,b)=>slMs(b)-slMs(a));   // the latest one is at the top (build index-76)
+  const got=new Set((settings.slSkip||[]).map(x=>String(x).toLowerCase()));
+  box.innerHTML=L.map(v=>{
+    const mine=v.owner===fbUid, when=v.updatedAt&&v.updatedAt.toMillis?new Date(v.updatedAt.toMillis()).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+    const subs=Array.isArray(v.subjects)?v.subjects.filter(Boolean):[], st=subs.length>1?' \u00b7 '+escH(subs.slice(0,3).join(', '))+(subs.length>3?' +'+(subs.length-3):''):'';
+    const sub=fmtN(v.count)+' question'+((v.count|0)===1?'':'s')+st+' \u00b7 '+(mine?'shared by you':'shared by '+escH(v.ownerName||'a student'))+(when?' \u00b7 '+when:'');
+    const btn=mine ? '<button class="secondary sm" onclick="slRemove(\''+escH(v.id)+'\',this)">Remove</button>' : '<button class="primary sm" onclick="slDownload(\''+escH(v.id)+'\',this)">'+(got.has(String(v.name).toLowerCase())?'Add again':'Download')+'</button>';
+    return '<div class="lrow" style="cursor:default;"><span>'+escH(String(v.name||'').slice(0,120))+'<small>'+sub+'</small></span>'+btn+'</div>';
+  }).join('');
 }
 async function slDownload(id, btn){
   const old=btn.textContent; btn.disabled=true; btn.textContent='Adding\u2026';
@@ -10285,7 +10346,7 @@ function testKindNow(){ return 'series'; }   /* the PYQs | Test series buttons a
 function examKnown(key){ return !!key && key!=='miscellaneous'; }
 function qIsPyq(q){ return examEntries(q.sourceTag).some(e=>e.year && examKnown(e.key)); }
 function qIsSeries(q){ const es=examEntries(q.sourceTag); return !es.length || es.some(e=>!(e.year && examKnown(e.key))); }
-function qKindOk(q){ return testKindNow()==='series' ? qIsSeries(q) : qIsPyq(q); }
+function qKindOk(q){ return true; }   /* build index-76 (owner's order): no split between PYQs and test series; every question is in the same pool, with or without an exam tag */
 function testPool(){ return liveBank().filter(qKindOk); }
 function renderKindRow(){
   const el=document.getElementById('kindRow'); if(!el) return; const k=testKindNow();
