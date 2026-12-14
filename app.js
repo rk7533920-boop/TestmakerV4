@@ -4400,18 +4400,18 @@ RULES:
 Start now.`;
 /* Fixed chapter list (owner approved). One name per chapter; a topic outside it is flagged to the student. */
 const CHAPTERS={
-'Polity':"Historical Background|Making of the Constitution|Features of the Constitution|Preamble|Union & its Territory|Citizenship|Fundamental Rights|DPSP|Fundamental Duties|Amendment of the Constitution|Basic Structure Doctrine|Emergency Provisions|Federalism & Centre–State Relations|Inter-State Relations|Special Provisions for States|Scheduled & Tribal Areas|President|Vice President|Prime Minister|Council of Ministers & Cabinet Committees|Governor|Chief Minister & State Council of Ministers|Parliament: Houses & Presiding Officers|Legislative Procedure & Budget|Parliamentary Committees & Forums|State Legislature|Supreme Court|High Courts & Subordinate Courts|Judicial Review|Judicial Activism & PIL|Tribunals & Alternate Dispute Resolution|Panchayati Raj|Urban Local Government|Constitutional Bodies|Non-Constitutional & Statutory Bodies|Elections & Representation of People's Act|Political Parties & Pressure Groups|Anti-Defection Law|Political Systems & Political Theory|Language Provisions|Cooperative Societies|Rights & Liabilities of Government",
-'Governance':"Good Governance|e-Governance|RTI|Citizen's Charter & Social Audit|Anti-Corruption|Civil Society & People's Participation|Administrative Reforms|Police Reforms|Judicial & Electoral Reforms|Public Policy & Public Sector|PPP|Rights Issues & Welfare Laws|Social Sector Schemes|Government Programmes & Portals",
-'Economics':"National Income Accounting|Money & Money Supply|Banking & Reforms|Monetary Policy & RBI|Inflation|Unemployment|Poverty|Inclusive Growth|Human Development|Budget|Fiscal Policy & Deficits|Taxation & GST|Balance of Payments|Exchange Rate|International Trade & WTO|IMF|World Bank & Others|Capital Markets|Industry|MSME|Services|Infrastructure|Planning & Five Year Plans|Economic Reforms since 1991|IPR",
-'Agriculture':"Crops & Cropping Pattern|Land Reforms & Land Use|Irrigation|Green Revolution & Research|Agricultural Marketing & MSP|Animal Husbandry|Fisheries|Food Processing|PDS|Farm Schemes & Subsidies",
+'Polity':"Historical Background|Making of the Constitution|Features of the Constitution|Preamble|Union & its Territory|Citizenship|Fundamental Rights|DPSP|Fundamental Duties|Amendment of the Constitution|Basic Structure Doctrine|Emergency Provisions|Federalism & Centre–State Relations|Inter-State Relations|Special Provisions for States|Scheduled & Tribal Areas|President|Vice President|Prime Minister|Council of Ministers & Cabinet Committees|Governor|Chief Minister & State Council of Ministers|Parliament: Houses & Presiding Officers|Legislative Procedure & Budget|Parliamentary Committees & Forums|State Legislature|Supreme Court|High Courts & Subordinate Courts|Judicial Review|Judicial Activism & PIL|Tribunals & Alternate Dispute Resolution|Panchayati Raj|Urban Local Government|Constitutional Bodies|Non-Constitutional & Statutory Bodies|Elections & Representation of People's Act|Political Parties & Pressure Groups|Anti-Defection Law|Political Systems & Political Theory|Language Provisions|Cooperative Societies|Rights & Liabilities of Government|Contempt of Court & Legal Profession|Finance Commission|Parliamentary Procedures & Devices|Writs",
+'Governance':"Good Governance|e-Governance|RTI|Citizen's Charter & Social Audit|Anti-Corruption|Civil Society & People's Participation|Administrative Reforms|Police Reforms|Judicial & Electoral Reforms|Public Policy & Public Sector|PPP|Rights Issues & Welfare Laws|Social Sector Schemes|Government Programmes & Portals|Criminal Laws, Police & Prisons|Defence & Internal Security|Health Schemes & Policy|Social Security, Insurance & Pension|Ethics & Integrity Case Studies",
+'Economics':"National Income Accounting|Money & Money Supply|Banking & Reforms|Monetary Policy & RBI|Inflation|Unemployment|Poverty|Inclusive Growth|Human Development|Budget|Fiscal Policy & Deficits|Taxation & GST|Balance of Payments|Exchange Rate|International Trade & WTO|IMF|World Bank & Others|Capital Markets|Industry|MSME|Services|Infrastructure|Planning & Five Year Plans|Economic Reforms since 1991|IPR|Bonds & Financial Instruments|Digital Economy & Payments|Sectors & Basic Economic Concepts",
+'Agriculture':"Crops & Cropping Pattern|Land Reforms & Land Use|Irrigation|Green Revolution & Research|Agricultural Marketing & MSP|Animal Husbandry|Fisheries|Food Processing|PDS|Farm Schemes & Subsidies|Farming Techniques & Sustainable Agriculture",
 'Geography':"Universe, Solar System & Earth|Latitude, Longitude & Time|Earth's Interior & Rocks|Landforms|Atmosphere & Temperature|Pressure & Winds|Precipitation & Cyclones|Ocean Waters & Relief|Currents, Tides & Waves|World Soils|Natural Hazards & Disasters|Continents & World Physical Features|World Climate & Vegetation|India: Location & Physiography|Indian Drainage|Indian Monsoon & Climate|Indian Soils|Natural Vegetation|Mineral Resources|Energy Resources|Water Resources|Population|Settlement|Migration|Industries|Transport|Trade|World Economic Geography|Map-based Questions",
 'Modern History':"18th Century India & European Advent|British Conquest & Expansion Policies|Constitutional Developments (Acts 1773–1947)|Economic Impact & British Policies|Education|Press|Socio-Religious Reform Movements|Revolt of 1857|Rise of Nationalism & Moderates|Extremist Phase & Partition of Bengal|Revolutionary Movements|Non-Cooperation & Khilafat|Civil Disobedience & Round Table Conferences|Quit India & WWII|INA|Towards Independence & Partition|Tribal Movements|Peasant Movements|Labour Movements|Women's Movements|Dalit Movements|Princely States",
 'Ancient History':"Prehistoric|Harappan|Vedic Age|Mahajanapadas|Buddhism, Jainism & Religious Reforms|Mauryan|Post-Mauryan|Sangam Age|Gupta & Post-Gupta|Ancient Science",
 'Medieval History':"Early Medieval (North & South)|Delhi Sultanate|Vijayanagar & Bahmani|Mughal Empire|Marathas & Regional Kingdoms|Bhakti Movement|Sufi Movement|Medieval Science",
 'Arts & Culture':"Architecture|Sculpture|Paintings|Religions|Philosophy|Music|Dance|Theatre|Puppetry|Cinema & Circus|Literature|Languages|Fairs & Festivals|Crafts|Heritage Sites|Cultural Institutions",
-'Environment':"Ecology & Ecosystems|Biodiversity Basics|Flora & Fauna|Protected Areas|India's Conservation Initiatives|International Conventions|Climate Change|Air Pollution|Water Pollution|Soil, Noise & Radioactive Pollution|Solid & E-Waste|Ozone, Acidification & Eutrophication|Environmental Laws & Institutions|EIA & Sustainable Development|Renewable Energy & Conservation|Disaster Management",
-'Science & Tech':"Mechanics & Heat|Sound & Optics|Electricity & Magnetism|Atomic & Nuclear Physics|Chemistry Basics|Everyday Chemistry|Cell Biology & Life Processes|Human Physiology & Nutrition|Diseases & Defence Mechanisms|Genetics & Evolution|Plant Biology|Biotechnology|Space & Astronomy|Defence Technology|IT & Electronics|Telecom|Nano|Robotics|Nuclear Energy",
-'International Relations':"India & Neighbours|Bilateral Relations|Regional Groupings|UN & International Organisations|Global Reports & Indices|Treaties & Conventions|Conflicts & Diaspora",
+'Environment':"Ecology & Ecosystems|Biodiversity Basics|Flora & Fauna|Protected Areas|India's Conservation Initiatives|International Conventions|Climate Change|Air Pollution|Water Pollution|Soil, Noise & Radioactive Pollution|Solid & E-Waste|Ozone, Acidification & Eutrophication|Environmental Laws & Institutions|EIA & Sustainable Development|Renewable Energy & Conservation|Disaster Management|Animals: Characteristics & Behaviour|Plants & Fungi|Species Habitat & Distribution|Chemical & Plastic Pollutants",
+'Science & Tech':"Mechanics & Heat|Sound & Optics|Electricity & Magnetism|Atomic & Nuclear Physics|Chemistry Basics|Everyday Chemistry|Cell Biology & Life Processes|Human Physiology & Nutrition|Diseases & Defence Mechanisms|Genetics & Evolution|Plant Biology|Biotechnology|Space & Astronomy|Defence Technology|IT & Electronics|Telecom|Nano|Robotics|Nuclear Energy|AI, Blockchain & Quantum|Energy Technologies (Hydrogen, Storage, Fuel Cells)",
+'International Relations':"India & Neighbours|Bilateral Relations|Regional Groupings|UN & International Organisations|Global Reports & Indices|Treaties & Conventions|Conflicts & Diaspora|Connectivity Projects & Choke Points",
 'Current Affairs':"Polity and Governance|Economy|International Relations|Environment and Ecology|Science and Technology|Defence and Security|Social Issues and Schemes|Reports and Indices|Awards, Sports and Persons|Places in News|Culture in News"
 };
 function chapterKey(s){ const x=String(s||'').trim().toLowerCase(); return Object.keys(CHAPTERS).find(k=>k.toLowerCase()===x); }
@@ -7017,7 +7017,7 @@ function getSubjectTopicsMap(){
 }
 function materializeSelection(){
   if(testFilterSel === null){
-    const map = getSubjectTopicsMap();
+    const map = pickerMap();
     testFilterSel = {};
     Object.keys(map).forEach(s=>{ testFilterSel[s] = 'all'; });
   }
@@ -7044,7 +7044,7 @@ function toggleFilterSubject(subject){
 }
 function toggleFilterTopic(subject, topic){
   materializeSelection();
-  const topics = getSubjectTopicsMap()[subject] || [];
+  const topics = pickerMap()[subject] || [];
   const cur = testFilterSel[subject];
   let set;
   if(cur === 'all') set = new Set(topics);
@@ -7085,6 +7085,22 @@ function setupPanelsClose(keep){
     const d=document.getElementById('tmOpts'); if(d && keep!=='opts' && keep!=='exam' && d.open) d.open=false;
   }catch(e){ console.warn(e); }
 }
+/* The PYQ list (pyq-data.js, last 5 papers) as a lookup: 'subject\u0001chapter' in lower case -> {s, t, n: questions asked in PYQ_FROM..PYQ_TO, r: asked in the last 3 of those papers}. */
+let _pyqIx=null;
+function pyqIndex(){
+  const D=window.PYQ_DATA; if(!D || !D.themes) return null;
+  if(_pyqIx && _pyqIx.n===D.themes.length) return _pyqIx;
+  const m=new Map(), y1=PYQ_TO-D.from, i0=Math.max(0,PYQ_FROM-D.from);
+  D.themes.forEach(th=>{ let n=0, r=0; for(let i=i0;i<=y1 && i<th[2].length;i++){ n+=th[2][i]||0; if(i>y1-3) r+=th[2][i]||0; } m.set(th[0].toLowerCase()+'\u0001'+th[1].toLowerCase(),{s:th[0],t:th[1],n:n,r:r}); });
+  _pyqIx={n:D.themes.length,m:m}; return _pyqIx;
+}
+/* Picker list = the topics that have questions in the bank + every chapter asked in the last 5 papers (shown with 0 uploaded). 0 uploaded and 0 asked stays hidden. */
+function pickerMap(st){
+  st=st||pyqStats(); const base=getSubjectTopicsMap(), out={};
+  Object.keys(base).forEach(s=>{ out[s]=base[s].slice(); });
+  Object.keys(st.t).forEach(s=>{ Object.keys(st.t[s]).forEach(tp=>{ const o=st.t[s][tp]; if(!o.all && !(o.pyq>0)) return; if(!out[s]) out[s]=[]; if(out[s].indexOf(tp)<0) out[s].push(tp); }); });
+  return out;
+}
 /* PYQ numbers for the picker: per topic, how many questions are in the bank (All) and how many times it was asked in the last 10 years of papers (PYQ).
    Every exam tag with a year counts once, so a question asked in two years counts twice. When the bank has UPSC papers, only those are counted. */
 function pyqStats(){
@@ -7097,34 +7113,56 @@ function pyqStats(){
     const s=q.subject||'General', tp=q.topic||'General';
     const o=(t[s]=t[s]||{})[tp]=(t[s][tp]||{all:0,pyq:0}), so=sj[s]=(sj[s]||{all:0,pyq:0});
     o.all++; so.all++;
-    if(q.sourceTag && maxY) examEntries(q.sourceTag).forEach(e=>{ if(ok(e) && e.year>maxY-10){ o.pyq++; so.pyq++; has=true; } });
+    if(q.sourceTag && maxY) examEntries(q.sourceTag).forEach(e=>{ if(ok(e) && e.year>maxY-(PYQ_TO-PYQ_FROM+1)){ o.pyq++; so.pyq++; has=true; } });
   });
   /* A topic's PYQ number: what the student typed in Profile > Previous year questions (settings.pyqN), else the Civilsdaily number for that subtopic (pyq-data.js,
      asked in PYQ_FROM to PYQ_TO), else the questions of the bank that carry an exam year (the automatic count above). */
-  const man=(typeof settings!=='undefined' && settings && settings.pyqN) || {}, dm=pyqDefaults();
-  Object.keys(t).forEach(s=>{ let tot=0, au=0; Object.keys(t[s]).forEach(tp=>{ const o=t[s][tp], k=pyqKey(s,tp), v=man[k], d=dm[k]; o.auto=o.pyq; au+=o.pyq;
-    if(typeof v==='number' && v>=0){ o.pyq=v; o.man=true; has=true; } else if(typeof d==='number'){ o.pyq=d; has=true; }
-    tot+=o.pyq; }); sj[s].pyq=tot; sj[s].auto=au; });
+  const man=(typeof settings!=='undefined' && settings && settings.pyqN) || {}, ix=pyqIndex();
+  const dsubs=ix?Array.from(new Set(Array.from(ix.m.values(),v=>v.s))):[];
+  const dsFor=s=>{ const l=String(s).toLowerCase(); return dsubs.find(d=>d.toLowerCase()===l) || (ix && pyqSubjFor(s)) || s; };
+  const look=(s,tp)=>ix ? ix.m.get(dsFor(s).toLowerCase()+'\u0001'+String(tp).toLowerCase()) : null;
+  Object.keys(t).forEach(s=>{ Object.keys(t[s]).forEach(tp=>{ const o=t[s][tp], e=look(s,tp), k=e?pyqKey(e.s,e.t):pyqKey(s,tp), v=man[k]; o.auto=o.pyq; o.rec=e?e.r:0;
+    if(typeof v==='number' && v>=0){ o.pyq=v; o.man=true; has=true; } else if(e){ o.pyq=e.n; has=true; } }); });
+  /* Every chapter of the PYQ list is added to the picker's numbers, also where 0 questions are uploaded (build index-78), so what was asked is visible before the questions exist.
+     The subject's PYQ number is the sum of ALL its chapters: it is the denominator of the "% covered" line. */
+  if(ix){ const bankKeys=Object.keys(t);
+    ix.m.forEach(e=>{ const s=bankKeys.find(b=>dsFor(b)===e.s) || e.s; const ts=(t[s]=t[s]||{});
+      if(Object.keys(ts).some(x=>x.toLowerCase()===e.t.toLowerCase())) return;
+      const v=man[pyqKey(e.s,e.t)], n=(typeof v==='number'&&v>=0)?v:e.n; ts[e.t]={all:0,pyq:n,auto:0,rec:e.r,man:(typeof v==='number'&&v>=0)}; has=true; if(!sj[s]) sj[s]={all:0,pyq:0,auto:0}; }); }
+  Object.keys(t).forEach(s=>{ let tot=0, au=0; Object.keys(t[s]).forEach(tp=>{ tot+=t[s][tp].pyq; au+=(t[s][tp].auto||0); }); sj[s]=sj[s]||{all:0,pyq:0}; sj[s].pyq=tot; sj[s].auto=au; });
   return {t:t, sj:sj, has:has};
 }
+function hyCalc(st){
+  const map=pickerMap(st); let sel=0, base=0, nt=0; const subs=[];
+  Object.keys(map).forEach(s=>{
+    if(subjectCheckState(s)==='none') return;
+    base+=(st.sj[s]||{pyq:0}).pyq; subs.push(s);
+    map[s].forEach(tp=>{ if(topicChecked(s,tp)){ nt++; sel+=((st.t[s]||{})[tp]||{pyq:0}).pyq; } });
+  });
+  return {sel:sel,base:base,nt:nt,subs:subs};
+}
+/* The denominator is the PYQ total of the subjects that have something selected (all their chapters, also those with 0 uploaded), so it changes with the subjects chosen. */
 function hyCoverage(st){
   if(!st.has) return '';
-  const map=getSubjectTopicsMap(); let sel=0, base=0;
-  Object.keys(map).forEach(s=>{
-    const state=subjectCheckState(s); if(state==='none') return;
-    base+=(st.sj[s]||{pyq:0}).pyq;
-    map[s].forEach(tp=>{ if(topicChecked(s,tp)) sel+=((st.t[s]||{})[tp]||{pyq:0}).pyq; });
-  });
-  return base? Math.round(100*sel/base)+'% covered' : '';
+  const c=hyCalc(st);
+  return c.base? Math.round(100*c.sel/c.base)+'% covered' : '';
+}
+function hyLine(st){
+  if(!st.has) return '';
+  const c=hyCalc(st); if(!c.base) return '';
+  const names=c.subs.length>3 ? c.subs.length+' subjects' : c.subs.join(' + ');
+  return c.nt+' topic'+(c.nt===1?'':'s')+' = '+c.sel+' of the '+c.base+' questions asked in '+names+', '+PYQ_FROM+'\u2013'+PYQ_TO;
 }
 function hyRender(st){
-  st=st||pyqStats(); const c=document.getElementById('hyCover'), r=document.getElementById('hyRow'), h=document.getElementById('hyHead'); if(!c) return;
+  st=st||pyqStats(); const c=document.getElementById('hyCover'), r=document.getElementById('hyRow'), h=document.getElementById('hyHead'), ln=document.getElementById('hyLine'); if(!c) return;
   if(r) r.style.display=st.has?'flex':'none'; if(h) h.style.display=st.has?'flex':'none';
+  if(h){ const y=PYQ_TO-PYQ_FROM+1; h.innerHTML='<span style="width:56px;text-align:right;">Uploaded</span><span style="width:56px;text-align:right;">PYQ '+y+'y</span>'; }
   c.textContent=hyCoverage(st);
+  if(ln){ const t=hyLine(st); ln.textContent=t; ln.style.display=t?'block':'none'; }
 }
 function applyHighYield(){
   const inp=document.getElementById('hyMin'); if(!inp || inp.value==='') return;
-  const n=Math.max(0,parseInt(inp.value,10)||0), st=pyqStats(), map=getSubjectTopicsMap(); testMixFlagged=false; testFilterSel={};
+  const n=Math.max(0,parseInt(inp.value,10)||0), st=pyqStats(), map=pickerMap(st); testMixFlagged=false; testFilterSel={};
   Object.keys(map).forEach(s=>{ const hit=map[s].filter(tp=>(((st.t[s]||{})[tp]||{pyq:0}).pyq)>=n); if(!hit.length) return; testFilterSel[s]=(hit.length===map[s].length)?'all':new Set(hit); });
   renderFilterTree(); updateFilterSummary();
 }
@@ -7132,11 +7170,10 @@ function renderFilterTree(){
   const el = document.getElementById('filterTree');
   if(!el) return;
   renderKindRow();
-  const map = getSubjectTopicsMap(), st=pyqStats(), ser=testKindNow()==='series';
-  if(ser) st.has=false;   // Test series: subjects only, no PYQ numbers
+  const st=pyqStats(), map = pickerMap(st), ser=testKindNow()==='series';   // build index-78: the PYQ numbers show for test series too
   let subjects = Object.keys(map);
   if(!subjects.length){ el.innerHTML = '<p class="empty">'+(ser?'No questions yet. Upload a test and it appears here.':'No PYQs yet.')+'</p>'; hyRender(st); return; }
-  const pq=(s,tp)=>((st.t[s]||{})[tp]||{all:0,pyq:0});
+  const pq=(s,tp)=>((st.t[s]||{})[tp]||{all:0,pyq:0,rec:0});
   if(st.has){ subjects=subjects.slice().sort((a,b)=>((st.sj[b]||{pyq:0}).pyq-(st.sj[a]||{pyq:0}).pyq)); }
   const fc = bank.filter(q=>q.flagged).length;
   const flagRow = `<div class="filter-subj">
@@ -7145,7 +7182,7 @@ function renderFilterTree(){
       </div>`;
   el.innerHTML = flagRow + subjects.map(s=>{
     let topics = map[s];
-    if(st.has) topics=topics.slice().sort((a,b)=>(pq(s,b).pyq-pq(s,a).pyq)||(pq(s,b).all-pq(s,a).all));
+    if(st.has) topics=topics.slice().sort((a,b)=>(pq(s,b).pyq-pq(s,a).pyq)||((pq(s,b).rec||0)-(pq(s,a).rec||0))||(pq(s,b).all-pq(s,a).all));
     const expanded = expandedFilterSubjects.has(s), so=st.sj[s]||{all:0,pyq:0};
     const topicsHtml = expanded ? topics.map(t=>
       `<label class="filter-topic"><input type="checkbox" ${topicChecked(s,t)?'checked':''} onchange="toggleFilterTopic('${esc(s)}','${esc(t)}')"><span style="flex:1;min-width:0;">${escH(t)}</span><span class="pyqn">${pq(s,t).all}</span>${st.has?`<span class="pyqn y">${pq(s,t).pyq}</span>`:''}</label>`
@@ -9937,7 +9974,7 @@ function renderProfile(){
   renderThemeSeg(); renderLookSeg(); renderSrSettings(); { const ch=$h('autoUnflagChk'); if(ch) ch.checked=autoUnflagOn(); }
   { const m={afwChk:afwOn(),anCm:anOn('cm'),anCr:anOn('cr'),anDa:anOn('da'),anSf:anOn('sf')}; Object.keys(m).forEach(id=>{ const e=$h(id); if(e) e.checked=m[id]; }); const c=$h('anCr'); if(c) c.disabled=!anOn('cm'); const f=$h('anSf'); if(f) f.disabled=!anOn('da'); }
   { const t=(settings.theme==='dark'||settings.theme==='light')?settings.theme:'auto'; const e=$h('pfThemeSub'); if(e) e.textContent=t==='auto'?'Auto':(t==='dark'?'Dark':'Light'); const r=$h('pfRevSub'); if(r) r.textContent=smartOn()?'Smart revision':'Manual spaced repetition'; }
-  { const e=$h('pfPyqSub'); if(e){ const n=Object.keys(pyqManual()).length; e.textContent = n ? n+' number'+(n===1?'':'s')+' changed' : 'Past 10 years, '+PYQ_FROM+' to '+PYQ_TO; } }
+  { const e=$h('pfPyqSub'); if(e){ const n=Object.keys(pyqManual()).length; e.textContent = n ? n+' number'+(n===1?'':'s')+' changed' : 'Past 5 years, '+PYQ_FROM+' to '+PYQ_TO; } }
   { const e=$h('pfNcertSub'); if(e){ const n=Object.values(ncertCounts()).reduce((a,b)=>a+b,0); e.textContent = n ? fmtN(n)+' questions · download' : 'Being added…'; } }
   $h('pfSolved').textContent=fmtN(totalAttempted()); $h('pfStreak').textContent=($h('streakN')||{}).textContent||'0'; $h('pfTests').textContent=(history||[]).length;
 }
@@ -9946,7 +9983,7 @@ function renderProfile(){
    questions were asked in each year. The number shown is the total for the past 10 years, PYQ_FROM to PYQ_TO (counted back from 2026). The student can type another number;
    only a number that differs from the PDF is saved, in settings.pyqN = {'subject\u0001subtopic': n} (a normal synced setting). The topic picker, the "Asked at least N times"
    shortcut and the "% covered" line use it (see pyqStats). An empty box = the PDF number again. */
-const PYQ_TO=2026, PYQ_FROM=PYQ_TO-9;
+const PYQ_TO=2026, PYQ_FROM=PYQ_TO-4;   /* the last 5 papers (changed from 10 in build index-78) */
 let pyqOpenSub=new Set(), pyqTimer=null, _pyqDef=null;
 function pyqManual(){ const m=settings && settings.pyqN; return (m && typeof m==='object') ? m : {}; }
 function pyqKey(s,t){ return s+'\u0001'+t; }
@@ -9968,7 +10005,7 @@ function pyqEditRender(){
   box.innerHTML=subs.map(s=>{
     const open=pyqOpenSub.has(s), tot=by[s].reduce((a,tp)=>{ const v=man[pyqKey(s,tp)]; return a+(typeof v==='number'?v:dm[pyqKey(s,tp)]); },0);
     const rows=open ? by[s].map(tp=>{ const k=pyqKey(s,tp), v=man[k], has=typeof v==='number';
-      return '<label class="pyq-row"><span class="pyq-t">'+escH(tp)+'</span><input type="number" class="num-input'+(has?' pyq-ed':'')+'" inputmode="numeric" min="0" max="999" data-s="'+escH(s)+'" data-t="'+escH(tp)+'" value="'+(has?v:dm[k])+'" placeholder="'+dm[k]+'" oninput="pyqSet(this)" aria-label="Questions asked in the past 10 years: '+escH(tp)+'"></label>'; }).join('') : '';
+      return '<label class="pyq-row"><span class="pyq-t">'+escH(tp)+'</span><input type="number" class="num-input'+(has?' pyq-ed':'')+'" inputmode="numeric" min="0" max="999" data-s="'+escH(s)+'" data-t="'+escH(tp)+'" value="'+(has?v:dm[k])+'" placeholder="'+dm[k]+'" oninput="pyqSet(this)" aria-label="Questions asked in the past 5 years: '+escH(tp)+'"></label>'; }).join('') : '';
     return '<div class="card pyq-sub"><button type="button" class="pyq-h" data-s="'+escH(s)+'" onclick="pyqToggle(this)"><span class="pyq-t">'+escH(s)+'</span><b class="pyq-tot">'+tot+'</b><span class="chev">'+(open?'\u25BE':'\u25B8')+'</span></button>'+rows+'</div>';
   }).join('');
   const c=$h('pyqClear'); if(c) c.style.display = Object.keys(man).length ? '' : 'none';
@@ -10003,7 +10040,7 @@ function pyqBg(k){ const m=new Map(); for(let i=0;i<k.length-1;i++){ const g=k.s
 function pyqDice(a,b){ let x=0; a.m.forEach((v,g)=>{ const w=b.m.get(g); if(w) x+=Math.min(v,w); }); const d=a.n+b.n; return d ? 2*x/d : 0; }
 function pyqClassify(items){
   if(!_pyqIdx){ _pyqIdx={}; window.PYQ_KEYS.forEach(k=>{ (_pyqIdx[k[0]]=_pyqIdx[k[0]]||[]).push({t:k[1], g:pyqBg(k[2])}); }); }
-  const th=window.PYQ_DATA.themes; let hit=0, extra=0;
+  const th=(window.PYQ_DATA_OLD||window.PYQ_DATA).themes; let hit=0, extra=0;
   items.forEach(q=>{
     let best=0, second=0, bt=-1;
     const cand=(q.year && _pyqIdx[q.year]) || [];
