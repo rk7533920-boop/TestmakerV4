@@ -964,7 +964,14 @@ async function writeShard(sh,m,dels,byId){
     await ref.set({m:{...m,...delMap()},u:FV.serverTimestamp()},{merge:true}); return true;
   }catch(e){ saveFailed(e); return false; }
 }
+/* One save at a time: a second call waits for the running one, then saves what is still waiting. */
+let _pRun=null;
 async function flushProgress(){
+  while(_pRun) await _pRun;
+  _pRun=flushProgressNow();
+  try{ await _pRun; } finally{ _pRun=null; }
+}
+async function flushProgressNow(){
   clearTimeout(_pTimer); if((!_dirtyP.size && !_delP.size) || !_psReady || !_psOn()) return;
   const ids=[..._dirtyP], dels=[..._delP]; _dirtyP.clear(); _delP.clear();
   ids.forEach(id=>_inflP.add(id)); dels.forEach(id=>_inflD.add(id));
@@ -974,12 +981,15 @@ async function flushProgress(){
   dels.forEach(id=>{ if(byId.has(id)){ _inflD.delete(id); settle.push(['d',id]); return; } const s=psh(id); (del[s]=del[s]||[]).push(id); });   // an id that is back in the bank (restore) is not deleted
   const shards=[...new Set([...Object.keys(by),...Object.keys(del)])];
   let fail=false;
-  for(const sh of shards){
+  /* ids that needed no upload are cleared from the safety copy at once; then 8 groups are uploaded at a time and each group's
+     safety copy is cleared as soon as that group is saved, so closing the app half way keeps the progress made */
+  const clear=list=>{ list.forEach(([k,id])=>obMark(k,id)); if(list.length) obRun(); };
+  clear(settle);
+  await runPool(shards, 8, async sh=>{
     const m=by[sh]||{}, d=del[sh]||[];
-    if(await writeShard(sh,m,d,byId)){ Object.keys(m).forEach(id=>{ _inflP.delete(id); settle.push(['p',id]); }); d.forEach(id=>{ _inflD.delete(id); settle.push(['d',id]); }); }
+    if(await writeShard(sh,m,d,byId)){ const done=[]; Object.keys(m).forEach(id=>{ _inflP.delete(id); done.push(['p',id]); }); d.forEach(id=>{ _inflD.delete(id); done.push(['d',id]); }); clear(done); }
     else { fail=true; Object.keys(m).forEach(id=>{ _inflP.delete(id); _dirtyP.add(id); }); d.forEach(id=>{ _inflD.delete(id); _delP.add(id); }); }
-  }
-  settle.forEach(([k,id])=>obMark(k,id));
+  });
   if(fail){ _pRetry++; if(_pRetry<=3){ clearTimeout(_pTimer); _pTimer=setTimeout(flushProgress,8000*_pRetry); } } else _pRetry=0;
 }
 /* Copies every progress value into the 256 shards, reads them back, and only then switches the account to v2.
@@ -1014,7 +1024,7 @@ async function psLoad(){
     const sm=new Map(), lg=new Map(); let mx=0;
     await fsPaged('qprog',64,docs=>docs.forEach(d=>{ const x=d.data()||{}; if(x.u&&x.u.seconds>mx) mx=x.u.seconds; const t=/^p\d+$/.test(d.id)?lg:sm; Object.entries(x.m||{}).forEach(([id,p])=>{ const o=t.get(id); t.set(id,o?mergeProg(o,p):p); }); }), ver>=2 ? ['g','h'] : null);
     lg.forEach((p,id)=>{ const o=sm.get(id); sm.set(id,o?mergeProg(o,p):p); });
-    bank.forEach(q=>{ const sp=sm.get(q.id); if(sp){ const lgp=progOf(q), m=mergeProg(sp,lgp); applyProg(q,m); if(JSON.stringify(m)!==JSON.stringify(sp)) markP(q.id); }
+    bank.forEach(q=>{ const sp=sm.get(q.id); if(sp){ const lgp=progOf(q), m=mergeProg(sp,lgp); applyProg(q,m); const was=sp.length<11 ? sp.concat(Array(11-sp.length).fill(null)) : sp; if(JSON.stringify(m)!==JSON.stringify(was)) markP(q.id); }   // an older, shorter record with nothing new in it is not a change
       else { q.flagged=!!q.flagged; q.issue=!!q.issue; q.attemptCount=q.attemptCount||0; } });   // an older version of the app may still have written progress into the batch: the merge keeps the higher count
     _lastP=mx; _psReady=ms.exists; _psVer=ver;
   }catch(e){ ok=false; }
@@ -3599,7 +3609,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-79';
+const APP_BUILD = 'index-81';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -7104,7 +7114,7 @@ function setupPanelsClose(keep){
     const d=document.getElementById('tmOpts'); if(d && keep!=='opts' && keep!=='exam' && d.open) d.open=false;
   }catch(e){ console.warn(e); }
 }
-/* The PYQ list (pyq-data.js, last 5 papers) as a lookup: 'subject\u0001chapter' in lower case -> {s, t, n: questions asked in PYQ_FROM..PYQ_TO, r: asked in the last 3 of those papers}. */
+/* The PYQ list (pyq-data.js, last 10 papers) as a lookup: 'subject\u0001chapter' in lower case -> {s, t, n: questions asked in PYQ_FROM..PYQ_TO, r: asked in the last 3 of those papers}. */
 let _pyqIx=null;
 function pyqIndex(){
   const D=window.PYQ_DATA; if(!D || !D.themes) return null;
@@ -7113,7 +7123,7 @@ function pyqIndex(){
   D.themes.forEach(th=>{ let n=0, r=0; for(let i=i0;i<=y1 && i<th[2].length;i++){ n+=th[2][i]||0; if(i>y1-3) r+=th[2][i]||0; } m.set(th[0].toLowerCase()+'\u0001'+th[1].toLowerCase(),{s:th[0],t:th[1],n:n,r:r}); });
   _pyqIx={n:D.themes.length,m:m}; return _pyqIx;
 }
-/* Picker list = the topics that have questions in the bank + every chapter asked in the last 5 papers (shown with 0 uploaded). 0 uploaded and 0 asked stays hidden. */
+/* Picker list = the topics that have questions in the bank + every chapter asked in the last 10 papers (shown with 0 uploaded). 0 uploaded and 0 asked stays hidden. */
 function pickerMap(st){
   st=st||pyqStats(); const base=getSubjectTopicsMap(), out={};
   Object.keys(base).forEach(s=>{ out[s]=base[s].slice(); });
@@ -7143,7 +7153,7 @@ function pyqStats(){
   Object.keys(t).forEach(s=>{ Object.keys(t[s]).forEach(tp=>{ const o=t[s][tp], e=look(s,tp), k=e?pyqKey(e.s,e.t):pyqKey(s,tp), v=man[k]; o.auto=o.pyq; o.rec=e?e.r:0;
     if(typeof v==='number' && v>=0){ o.pyq=v; o.man=true; has=true; } else if(e){ o.pyq=e.n; has=true; } }); });
   /* Every chapter of the PYQ list is added to the picker's numbers, also where 0 questions are uploaded (build index-78), so what was asked is visible before the questions exist.
-     The subject's PYQ number is the sum of ALL its chapters: it is the denominator of the "% covered" line. */
+     The subject's PYQ number is the sum of ALL its chapters: it is the denominator of the coverage line. */
   if(ix){ const bankKeys=Object.keys(t);
     ix.m.forEach(e=>{ const s=bankKeys.find(b=>dsFor(b)===e.s) || e.s; const ts=(t[s]=t[s]||{});
       if(Object.keys(ts).some(x=>x.toLowerCase()===e.t.toLowerCase())) return;
@@ -7160,30 +7170,18 @@ function hyCalc(st){
   });
   return {sel:sel,base:base,nt:nt,subs:subs};
 }
-/* The denominator is the PYQ total of the subjects that have something selected (all their chapters, also those with 0 uploaded), so it changes with the subjects chosen. */
-function hyCoverage(st){
-  if(!st.has) return '';
-  const c=hyCalc(st);
-  return c.base? Math.round(100*c.sel/c.base)+'% covered' : '';
-}
+/* One sentence: "6 topics cover 81% of your Polity PYQs." The denominator is the PYQ total of the subjects that have something selected (all their chapters, also those with 0 uploaded). */
 function hyLine(st){
   if(!st.has) return '';
   const c=hyCalc(st); if(!c.base) return '';
-  const names=c.subs.length>3 ? c.subs.length+' subjects' : c.subs.join(' + ');
-  return c.nt+' topic'+(c.nt===1?'':'s')+' = '+c.sel+' of the '+c.base+' questions asked in '+names+', '+PYQ_FROM+'\u2013'+PYQ_TO;
+  let pc=Math.round(100*c.sel/c.base); if(pc===100 && c.sel<c.base) pc=99;
+  const all=c.subs.length===Object.keys(pickerMap(st)).length, n=c.subs.length;
+  const of = (all && n>1) ? 'your PYQs' : n>3 ? 'your PYQs in '+n+' subjects' : 'your '+(n>1 ? c.subs.slice(0,-1).join(', ')+' and '+c.subs[n-1] : c.subs[0])+' PYQs';
+  return '<b>'+c.nt+' topic'+(c.nt===1?'':'s')+'</b> cover'+(c.nt===1?'s':'')+' <b>'+pc+'%</b> of '+escH(of)+'.';
 }
 function hyRender(st){
-  st=st||pyqStats(); const c=document.getElementById('hyCover'), r=document.getElementById('hyRow'), h=document.getElementById('hyHead'), ln=document.getElementById('hyLine'); if(!c) return;
-  if(r) r.style.display=st.has?'flex':'none'; if(h) h.style.display=st.has?'flex':'none';
-  if(h){ const y=PYQ_TO-PYQ_FROM+1; h.innerHTML='<span style="width:56px;text-align:right;">Uploaded</span><span style="width:56px;text-align:right;">PYQ '+y+'y</span>'; }
-  c.textContent=hyCoverage(st);
-  if(ln){ const t=hyLine(st); ln.textContent=t; ln.style.display=t?'block':'none'; }
-}
-function applyHighYield(){
-  const inp=document.getElementById('hyMin'); if(!inp || inp.value==='') return;
-  const n=Math.max(0,parseInt(inp.value,10)||0), st=pyqStats(), map=pickerMap(st); testMixFlagged=false; testFilterSel={};
-  Object.keys(map).forEach(s=>{ const hit=map[s].filter(tp=>(((st.t[s]||{})[tp]||{pyq:0}).pyq)>=n); if(!hit.length) return; testFilterSel[s]=(hit.length===map[s].length)?'all':new Set(hit); });
-  renderFilterTree(); updateFilterSummary();
+  st=st||pyqStats(); const ln=document.getElementById('hyLine'); if(!ln) return;
+  const t=hyLine(st); ln.innerHTML=t; ln.style.display=t?'block':'none';
 }
 function renderFilterTree(){
   const el = document.getElementById('filterTree');
@@ -7199,7 +7197,9 @@ function renderFilterTree(){
         <input type="checkbox" class="flag-cb" ${testMixFlagged?'checked':''} ${(fc||testMixFlagged)?'':'disabled'} onchange="toggleFilterFlagged()">
         <span class="sname" onclick="toggleFilterFlagged()">\uD83D\uDEA9 Flagged questions <span class="muted" style="font-weight:400;">(${fc}) \u00b7 from any subject</span></span>
       </div>`;
-  el.innerHTML = flagRow + subjects.map(s=>{
+  /* column names sit inside the list, directly above their numbers, and stay while scrolling */
+  const head = st.has ? '<div class="pyq-head"><span>Uploaded</span><span>PYQ '+(PYQ_TO-PYQ_FROM+1)+'y</span></div>' : '';
+  el.innerHTML = flagRow + head + subjects.map(s=>{
     let topics = map[s];
     if(st.has) topics=topics.slice().sort((a,b)=>(pq(s,b).pyq-pq(s,a).pyq)||((pq(s,b).rec||0)-(pq(s,a).rec||0))||(pq(s,b).all-pq(s,a).all));
     const expanded = expandedFilterSubjects.has(s), so=st.sj[s]||{all:0,pyq:0};
@@ -9993,7 +9993,7 @@ function renderProfile(){
   renderThemeSeg(); renderLookSeg(); renderSrSettings(); { const ch=$h('autoUnflagChk'); if(ch) ch.checked=autoUnflagOn(); }
   { const m={afwChk:afwOn(),anCm:anOn('cm'),anCr:anOn('cr'),anDa:anOn('da'),anSf:anOn('sf')}; Object.keys(m).forEach(id=>{ const e=$h(id); if(e) e.checked=m[id]; }); const c=$h('anCr'); if(c) c.disabled=!anOn('cm'); const f=$h('anSf'); if(f) f.disabled=!anOn('da'); }
   { const t=(settings.theme==='dark'||settings.theme==='light')?settings.theme:'auto'; const e=$h('pfThemeSub'); if(e) e.textContent=t==='auto'?'Auto':(t==='dark'?'Dark':'Light'); const r=$h('pfRevSub'); if(r) r.textContent=smartOn()?'Smart revision':'Manual spaced repetition'; }
-  { const e=$h('pfPyqSub'); if(e){ const n=Object.keys(pyqManual()).length; e.textContent = n ? n+' number'+(n===1?'':'s')+' changed' : 'Past 5 years, '+PYQ_FROM+' to '+PYQ_TO; } }
+  { const e=$h('pfPyqSub'); if(e){ const n=Object.keys(pyqManual()).length; e.textContent = n ? n+' number'+(n===1?'':'s')+' changed' : 'Past '+(PYQ_TO-PYQ_FROM+1)+' years, '+PYQ_FROM+' to '+PYQ_TO; } }
   { const e=$h('pfNcertSub'); if(e){ const n=Object.values(ncertCounts()).reduce((a,b)=>a+b,0); e.textContent = n ? fmtN(n)+' questions · download' : 'Being added…'; } }
   $h('pfSolved').textContent=fmtN(totalAttempted()); $h('pfStreak').textContent=($h('streakN')||{}).textContent||'0'; $h('pfTests').textContent=(history||[]).length;
 }
@@ -10001,8 +10001,8 @@ function renderProfile(){
    The list of subjects and subtopics and the starting numbers come from the Civilsdaily "Prelims Microthemes 2008-2026" PDF (pyq-data.js): for every subtopic, how many
    questions were asked in each year. The number shown is the total for the past 10 years, PYQ_FROM to PYQ_TO (counted back from 2026). The student can type another number;
    only a number that differs from the PDF is saved, in settings.pyqN = {'subject\u0001subtopic': n} (a normal synced setting). The topic picker, the "Asked at least N times"
-   shortcut and the "% covered" line use it (see pyqStats). An empty box = the PDF number again. */
-const PYQ_TO=2026, PYQ_FROM=PYQ_TO-4;   /* the last 5 papers (changed from 10 in build index-78) */
+   shortcut and the coverage line use it (see pyqStats). An empty box = the PDF number again. */
+const PYQ_TO=2026, PYQ_FROM=PYQ_TO-9;   /* the last 10 papers (5 in builds index-78 and 79) */
 let pyqOpenSub=new Set(), pyqTimer=null, _pyqDef=null;
 function pyqManual(){ const m=settings && settings.pyqN; return (m && typeof m==='object') ? m : {}; }
 function pyqKey(s,t){ return s+'\u0001'+t; }

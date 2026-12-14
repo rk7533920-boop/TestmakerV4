@@ -227,6 +227,8 @@ button:disabled{opacity:0.4;}
 .pyq-sub{padding:4px 12px;margin:0 0 8px;} .pyq-row .num-input.pyq-ed{border-color:var(--accent);font-weight:700;} .pyq-h{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;padding:10px 0;color:var(--text);font-size:14.5px;font-weight:700;text-align:left;}
 .pyq-h .pyq-t{flex:1;min-width:0;} .pyq-h .pyq-tot{color:var(--muted);font-weight:700;} .pyq-h .chev{color:var(--muted);font-size:16px;}
 .pyq-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border);} .pyq-row .pyq-t{flex:1;min-width:0;font-size:13.5px;overflow-wrap:anywhere;} .pyq-row .num-input{width:76px;flex:none;text-align:center;}
+.filter-subj .filter-expand{width:18px;flex:none;padding:4px 0;} #filterTree .filter-topic{padding-right:26px;padding-left:14px;} #filterTree .pyqn{width:54px;}
+.pyq-head{display:flex;justify-content:flex-end;gap:8px;position:sticky;top:-2px;z-index:2;padding:8px 26px 6px 0;background:var(--card);border-bottom:1px solid var(--border);font-size:11px;font-weight:600;color:var(--muted);} .pyq-head span{width:54px;text-align:right;flex:none;}
 .pyqn{width:56px;text-align:right;font-size:12.5px;color:var(--muted);flex:none;} .pyqn.y{width:56px;color:var(--text);font-weight:700;}
 .filter-topic{display:flex;align-items:center;gap:8px;padding:6px 0 6px 26px;font-size:13px;}
 .filter-topic input[type=checkbox]{width:16px;height:16px;flex-shrink:0;accent-color:var(--ink);}
@@ -1528,14 +1530,7 @@ Ans. (b)
           <button class="secondary sm" onclick="selectAllFilters()">Select all</button>
           <button class="secondary sm" onclick="clearAllFilters()">Clear all</button>
         </div>
-        <div class="row" id="hyRow" style="margin:6px 0;align-items:center;gap:8px;flex-wrap:nowrap;display:none;">
-          <span class="muted" style="font-size:12.5px;white-space:nowrap;">Asked at least</span>
-          <input type="number" id="hyMin" class="num-input" min="0" inputmode="numeric" style="width:64px;" oninput="applyHighYield()">
-          <span class="muted" style="font-size:12.5px;">times</span>
-          <b id="hyCover" style="margin-left:auto;font-size:14px;"></b>
-        </div>
-        <div class="muted" id="hyHead" style="display:none;justify-content:flex-end;font-size:11px;padding-right:30px;"><span style="width:56px;text-align:right;">Uploaded</span><span style="width:56px;text-align:right;">PYQ 5y</span></div>
-        <div class="muted" id="hyLine" style="display:none;font-size:12.5px;margin:2px 0 6px;"></div>
+        <div id="hyLine" style="display:none;font-size:13.5px;line-height:1.45;margin:8px 0 2px;"></div>
         <div id="filterTree"></div>
       </div>
       <div class="row" style="margin:8px 0;">
@@ -1660,7 +1655,7 @@ Ans. (b)
   <button class="primary" onclick="finishTest()">Finish test</button>
 </div>
 
-<script src="app.js?v=e04c3c04f1" charset="utf-8"></script>
+<script src="app.js?v=91bc5a9ac9" charset="utf-8"></script>
 <!-- ===== Friendly Duels (live head-to-head). Needs the Firestore rules + TTL policies listed in the setup note below. ===== -->
 <style id="duelCss">
 #duelRoot{position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--text);display:none;overflow:auto;padding-top:env(safe-area-inset-top,0);font-family:Poppins,sans-serif}

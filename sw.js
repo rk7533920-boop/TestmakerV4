@@ -9,7 +9,7 @@
    - The app's code lives in app.js, linked from index.html as app.js?v=<stamp>. The page is only saved after the app.js it
      names is saved too, so a saved page always has its code, also offline. Old app.js copies are removed.
    Bump CACHE only if you change the precache list. */
-const CACHE = 'testmaker-shell-v18';
+const CACHE = 'testmaker-shell-v20';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
                './icon.png', './mapping.html', './mapping-data.js', './mapping-shapes.js', './pyq-data.js'];
 

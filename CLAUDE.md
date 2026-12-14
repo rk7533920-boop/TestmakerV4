@@ -475,3 +475,12 @@ Owner approved three fixes after a check of the chapter list work (builds 75 to 
 - `newTopicNote` now uses the same matching as the import (`chapterSnap`), so the note and the saved names agree. The Move button in the repeats sheet is unchanged and now moves to the matched (standard) names.
 - Tested in a headless browser with a deliberately messy file (spelling variants, "Economy", an unknown subject, a made-up topic, an Ethics topic): all matched or reported as described.
 - `APP_BUILD` is now `index-79` (it still said `index-77` after build 78).
+
+
+## 10-year PYQs, simpler coverage line (build index-80)
+- Owner removed the "Asked at least N times" box (`hyMin`, `applyHighYield`). The "% covered" figure and the line under it are now ONE sentence: "6 topics cover 81% of your Polity PYQs."
+- The column names "Uploaded" / "PYQ 10y" are a sticky row inside the list, directly above their numbers (`.pyq-head`); topic numbers line up with subject numbers.
+- `pyq-data.js` covers 2017-2026 (997 questions; 2017-2021 filed one by one under the same chapters). `PYQ_FROM=PYQ_TO-9`.
+
+## Progress save finishes (build index-81)
+- Owner saw "Recovered 2586 changes" on open. `flushProgress` now uploads 8 qprog shards at a time, clears each shard's safety copy as soon as it is saved, and never runs twice at once. `psLoad` no longer treats an old 10-value record as changed. Merge rules (`mergeProg`, `writeShard`) are unchanged.
