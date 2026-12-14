@@ -3599,7 +3599,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-77';
+const APP_BUILD = 'index-79';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -4416,6 +4416,24 @@ const CHAPTERS={
 };
 function chapterKey(s){ const x=String(s||'').trim().toLowerCase(); return Object.keys(CHAPTERS).find(k=>k.toLowerCase()===x); }
 function chapterTopicsFor(s){ const k=chapterKey(s); if(k) return CHAPTERS[k].split('|'); return String(s||'').trim() ? [] : Object.values(CHAPTERS).join('|').split('|'); }
+/* ===== Name matching for imported files (build index-79) =====
+   A subject / topic in an imported file is matched to the standard spelling in CHAPTERS (case, & / and, dashes, apostrophes and "the / of" are ignored), so "Union and its Territory" or
+   "Federalism & Centre-State Relations" land in the chapter that already exists instead of making a second, near-identical topic.
+   Subjects without fixed chapters (CH_FREE) accept any topic name. A topic the student already added earlier (settings.myTopics) counts as known.
+   st: 'ok' (standard or earlier-accepted name) | 'new' (known subject, topic not in its list) | 'unknown' (subject is not standard and not in the bank) | 'free'. */
+const CH_FREE=['Ethics','Indian Society','Uttar Pradesh Special','Aptitude & Reasoning','Off Topic'];
+const CH_SUBJ_ALIAS={'economy':'Economics','science and technology':'Science & Tech','art and culture':'Arts & Culture','up special':'Uttar Pradesh Special','international relation':'International Relations'};
+function chNorm(x){ return String(x==null?'':x).toLowerCase().replace(/&/g,' and ').replace(/['\u2019`]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(the|of)\b/g,' ').replace(/\s+/g,' ').trim(); }
+function chapterSubject(name){ const k=chNorm(name); if(!k) return null; if(CH_SUBJ_ALIAS[k]) return CH_SUBJ_ALIAS[k]; return Object.keys(CHAPTERS).concat(CH_FREE).find(x=>chNorm(x)===k)||null; }
+function chapterSnap(sj,tp,known){
+  const raw=String(sj==null?'':sj).trim(), sc=chapterSubject(raw), tt=String(tp==null?'':tp).replace(/\s+/g,' ').trim();
+  if(!sc) return {s:raw, t:tt, st:(!raw || (known && known.has(raw.toLowerCase()))) ? 'free' : 'unknown'};
+  const list=CHAPTERS[sc] ? CHAPTERS[sc].split('|') : null; if(!list || !tt) return {s:sc, t:tt, st:'free'};
+  const k=chNorm(tt), hit=list.find(x=>chNorm(x)===k); if(hit) return {s:sc, t:hit, st:'ok'};
+  const mine=myTopicsFor(sc).find(x=>chNorm(x)===k); if(mine) return {s:sc, t:mine, st:'ok'};
+  return {s:sc, t:tt, st:'new'};
+}
+function knownSubjects(){ try{ return new Set(Object.keys(getSubjectTopicsMap()).map(x=>x.toLowerCase())); }catch(e){ return new Set(); } }
 /* build index-75: a long coaching tag such as "Vision IAS GENERAL STUDIES (P) 2026 – Test – 6310" becomes "Vision IAS Test 6310" (coaching name + Test + number).
    Only tags that end in "Test <number>" are shortened; every other tag (exam + year, "PYQ Paper UPSC CSE 2021", a short name) is kept exactly as written. */
 function tidyTestTag(t){
@@ -4447,19 +4465,20 @@ function importSummary(list){
   return '<div class="imp-sum"><div class="imp-head"><b>What is in this file</b><span>'+list.length+' question'+(list.length===1?'':'s')+' · '+g.length+' subject'+(g.length===1?'':'s')+'</span></div>'+impRows(g)+'<p class="imp-tip">Tap a subject to see its topics.</p></div>';
 }
 function newTopicNote(list){
-  const m=new Map();
-  list.forEach(q=>{ const t=String(q.topic||'').trim(); if(!chapterKey(q.subject)||!t) return;
-    if(chapterTopicsFor(q.subject).some(x=>x.toLowerCase()===t.toLowerCase())) return;
-    const k=chapterKey(q.subject)+'\u0001'+t; if(!m.has(k)) m.set(k,{s:chapterKey(q.subject),t:t}); });
+  const m=new Map(), known=knownSubjects();
+  list.forEach(q=>{ const t=String(q.topic||'').trim(), sj=String(q.subject||'').trim(); if(!t || !sj || (sj==='General' && !q.sj)) return;
+    const r=chapterSnap(sj,t,known); if(r.st!=='new' && !(r.st==='unknown' && q.aif)) return;   // an unknown subject is reported only for files made by Claude (other uploads use their own subject names)
+    const k=r.s+'\u0001'+t; if(!m.has(k)) m.set(k,{s:r.s,t:t,u:r.st==='unknown'}); });
   if(!m.size) return '';
-  const n=m.size;
+  const n=m.size, us=Array.from(new Set(Array.from(m.values()).filter(x=>x.u).map(x=>x.s)));
   return '<div class="imp-note"><div class="imp-note-h"><span class="imp-plus" aria-hidden="true">+</span><b>'+n+' new topic'+(n===1?'':'s')+' will be added to your list</b></div>'
     +'<p>'+(n===1?'This one isn’t':'These aren’t')+' in your chapter list yet, so we’ll create '+(n===1?'it':'them')+' for you when you save. Nothing to fix.</p>'
-    +'<div class="imp-chips">'+Array.from(m.values(),x=>'<span class="imp-chip">'+escH(x.t)+'<i>'+escH(x.s)+'</i></span>').join('')+'</div></div>';
+    +(us.length?'<p>'+us.map(escH).join(', ')+(us.length===1?' isn’t one of your standard subjects, so it is':' aren’t standard subjects, so they are')+' created as new too.</p>':'')
+    +'<div class="imp-chips">'+Array.from(m.values(),x=>'<span class="imp-chip">'+escH(x.t)+'<i>'+escH(x.s)+(x.u?' · new subject':'')+'</i></span>').join('')+'</div></div>';
 }
 const CLAUDE_FILE_PROMPT = `You are an expert exam-paper digitizer. I have attached a PDF (a test paper, a PYQ paper or a book with questions). Turn EVERY multiple-choice question in it into ONE downloadable file called questions.json (UTF-8) that I can import into my practice app. Do the whole PDF; never stop after a few questions. Accuracy matters more than speed: one wrong key or broken file costs me a whole attempt, so work carefully and check your own work.\n\nFILE FORMAT (valid JSON, nothing else in the file):\n{"book":"name of the book or test series, if shown","items":[\n{"num":"1","subject":"...","topic":"...","text":"...","options":[{"key":"a","text":"..."},{"key":"b","text":"..."},{"key":"c","text":"..."},{"key":"d","text":"..."}],"correctKey":"b","explanation":"...","sourceTag":"...","page":12}\n]}\n\nRULES:\n1. num: the paper's own question number, as text. Never skip a question and never invent one.\n2. SUBJECT: if I type a subject name in my message, use it exactly as typed for every question. If I do not, give EACH question its own subject. Use ONLY these subject names, spelled exactly like this: Polity, Economics, Geography, Agriculture, Modern History, Arts & Culture, Ancient History, Medieval History, Environment, International Relations, Governance, Science & Tech, Ethics, Indian Society, Uttar Pradesh Special, Aptitude & Reasoning, Current Affairs, Off Topic. Ancient History and Medieval History are their own subjects; Arts & Culture is only art and culture. If a subject in PREFERRED NAMES fits better than these, use it exactly.\n3. TOPIC (consistency is the most important rule, because I add many papers over time and every question on the same idea must land in the same topic):\n   a. The PREFERRED NAMES list at the end is the MASTER LIST of topic names (grouped by subject). If a topic there fits the question, copy it character by character: same spelling, capital letters, spaces, & / and, and dash. Never make a second name for a topic that already exists there.\n   b. Never abbreviate and never use dotted initials. FR, F.R. and Fund. Rights all become Fundamental Rights. The same for every other topic: always the name in the list.\n   c. If a printed heading (chapter / section) names a real topic, match it to the master list and use the list's name; a heading like Test 5, Paper I or Section A is not a topic.\n   d. As the LAST resort, only if NOTHING in the master list fits, create a new topic: the full standard syllabus name of UPSC CSE / UPPCS / UPPSC RO-ARO, Title Case, no abbreviations, revision-sized (not a whole subject, not one tiny fact). Use the identical spelling for every question that needs it, in this file and in your reply. Do not create two names for one idea.\n   e. Classify every question one by one, however many there are. A question goes under the subject and topic that its ANSWER is about.\n4. CURRENT AFFAIRS: a question is current affairs when its answer depends on a recent event or news item (a scheme, law, judgment, report or index, summit, appointment, award, mission, place in the news) or when the paper prints it under a Current Affairs section. Give such a question subject "Current Affairs" and ONE of these topics, spelled exactly: Polity and Governance; Economy; International Relations; Environment and Ecology; Science and Technology; Defence and Security; Social Issues and Schemes; Reports and Indices; Awards, Sports and Persons; Places in News; Culture in News. A question that tests a static concept (even if worded with a recent example) stays in its normal subject and topic.\n5. options: keys are lowercase a, b, c, d (e only if the paper really has five), one entry per option. If the paper labels options A-D, 1-4 or (i)-(iv), convert them to a-d and write correctKey with the converted letter.\n6. text and options: copy exactly. Only repair line breaks and hyphenation caused by the PDF layout. Do not reword, shorten or correct anything. If a word cannot be read (a scan), write [unclear] instead of guessing.\n7. Statements (1. 2. 3. or I. II. III.) stay inside "text", each on its own line (use \\n).\n8. Match-the-following and tables: if the paper prints a table, write it inside "text" as pipe rows, one row per line, header row first, before the options. If it prints two lists, keep the lists (A. ... / 1. ...) as lines. Never describe a table in words.\n9. If several questions share a passage, data set or directions, repeat the full passage / directions at the start of the "text" of every question that uses it.\n10. If a question depends on a figure or map, describe it briefly in square brackets, e.g. [Figure: ...].\n11. correctKey: take it ONLY from the answer key / solutions in the PDF: a key table at the end (match by question number), an "Ans." line after the question, or a marked / ticked option. Write the lowercase letter. If the paper marks the question disputed or cancelled, write "*". If no answer is printed anywhere, write "" (empty). Never guess and never use your own knowledge. Match key-table rows to question numbers with care: a shifted row is the worst mistake.\n12. explanation: the printed explanation, copied as one paragraph. If it only says something like "See the explanation of above question", copy that earlier explanation in full. If none is printed, write "".\n13. sourceTag: a SHORT test name of at most about 30 characters: the coaching or publisher name + the word Test + the test number printed on the paper. If the paper shows both a serial test number and a test code, write both, like "Vision IAS Test 1 (6310)"; if it shows only one number, write "Vision IAS Test 6310". Always include the number. Leave out the exam or paper type, subject words and years (no "General Studies", "(P)", "Prelims", "2026", "Series"), and spell it the same way on every question of the paper. If no test name is printed, the PDF file name without the extension. IMPORTANT: never write only an exam name plus a year (like UPSC CSE 2021, UPPSC 2019, BPSC 2020): my app hides such questions from my practice tests. If a question really comes from a real exam, write it as "PYQ Paper UPSC CSE 2021" (the extra word PYQ Paper is required). For a book with no test name, "".\n14. page: the PDF page number (first page of the PDF = 1) where the question starts.\n15. If the paper is bilingual, English only. Skip headers, footers, watermarks, page numbers, advertisements and social-media handles.\n16. The JSON must be valid: escape quotes and line breaks properly. Do not type the JSON by hand as one long text: put the questions in a Python list of dicts and write the file with json.dump(data, f, ensure_ascii=False, indent=1).\n\nBEFORE YOU DELIVER (run this in code, do not skip it):\n- Reload the file with json.load and confirm it opens.\n- Count the questions and compare with the highest question number printed in the PDF (and with the answer key's count). If they differ, find the missing or extra question and fix it.\n- Check every question: non-empty text, at least 2 options, keys unique lowercase letters, correctKey is one of the option keys or "*" or "", num is unique, subject and topic are non-empty.\n- Print every distinct subject > topic pair with its count. Check each pair against rules 2, 3 and 4: a name not in the master list or the fixed lists is NEW, and no two new names may be near-duplicates of each other or of a master-list name. Fix any spelling slip.\n- Re-read 5 random questions against the PDF (text, options, correctKey).\nPut ALL the questions in this one file, however many there are. Only if it is truly impossible, split them into several files (questions-1.json, questions-2.json, ...) and tell me.\n\nIn your message reply only with: the file link(s); the total number of questions; the count per subject and topic; the list of NEW topic or subject names you created (or "none"); how many questions have an empty correctKey; and any question numbers you could not read cleanly. Nothing else.`;
 let curPromptKind='text';
-/* Names to prefer (not a limit): the Civilsdaily subtopics plus the student's own. */
+/* Names to prefer (not a limit): the standard chapter list (CHAPTERS) plus the student's own topics. */
 function preferredNames(){
   const m=new Map(), add=(sj,t)=>{ if(!m.has(sj)) m.set(sj,new Set()); m.get(sj).add(t); };
   try{ Object.keys(CHAPTERS).forEach(k=>chapterTopicsFor(k).forEach(t=>add(k,t))); Object.keys(settings.myTopics||{}).forEach(k=>(settings.myTopics[k]||[]).forEach(t=>add(k,t))); }catch(e){}
@@ -4496,7 +4515,7 @@ async function aiFileImport(ev){
   const list = Array.isArray(data) ? data : (data && (Array.isArray(data.items) ? data.items : Array.isArray(data.questions) ? data.questions : Array.isArray(data.bank) ? data.bank : [])) || [];
   if(!list.length){ say('No questions found in that file.'); return; }
   const dS=String(data&&data.subject||'').trim(), dT=String(data&&data.topic||'').trim(), bk=bookKey((data&&data.book)||file.name);
-  const out=[]; let skipped=0, noAns=0;
+  const out=[]; let skipped=0, noAns=0; const knownS=knownSubjects();
   list.forEach((q,i)=>{
     if(!q || typeof q!=='object'){ skipped++; return; }
     const text=String(q.text==null?'':q.text).replace(/\r\n?/g,'\n').trim();
@@ -4517,8 +4536,8 @@ async function aiFileImport(ev){
     let ck=String(q.correctKey==null ? (q.answer==null?'':q.answer) : q.correctKey).replace(/[^a-zA-Z*]/g,'').toLowerCase().slice(0,1);
     if(ck!=='*' && !seen.has(ck)) ck='';
     if(!ck) noAns++;
-    const sRaw=String(q.subject||dS||'').trim(), tRaw=String(q.topic||dT||'').trim(), pg=parseInt(q.page,10);
-    const it={tempId:uid(), num:String(q.num!=null && String(q.num)!=='' ? q.num : (i+1)), subject:sRaw||'General', topic:tRaw||'General', sj:!!sRaw, text:text, options:os, correctKey:ck,
+    const sRaw=String(q.subject||dS||'').trim(), tRaw=String(q.topic||dT||'').trim(), pg=parseInt(q.page,10), snap=sRaw?chapterSnap(sRaw,tRaw,knownS):null;
+    const it={tempId:uid(), num:String(q.num!=null && String(q.num)!=='' ? q.num : (i+1)), subject:snap?snap.s:'General', topic:(snap&&snap.t)||tRaw||'General', sj:!!sRaw, aif:true, text:text, options:os, correctKey:ck,
       sourceTag:tidyTestTag(q.sourceTag||q.tag), explanation:String(q.explanation||'').trim()||null};
     if(pg>0){ it.bk=bk; it.bp=pg; }
     out.push(it);
