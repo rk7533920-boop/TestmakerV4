@@ -690,6 +690,22 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 .pl-set{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 6px;align-items:end;}
 .pl-set .num-input{width:100%;box-sizing:border-box;}
 .pl-srow{border-top:1px solid var(--border);padding:10px 0;}
+#plTdOverlay,#plLoOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:61;display:none;align-items:flex-end;justify-content:center;}
+#plTdOverlay.open,#plLoOverlay.open{display:flex;}
+@media (min-width:700px){#plTdOverlay,#plLoOverlay{align-items:center;} #plTdOverlay .info-sheet,#plLoOverlay .info-sheet{border-radius:20px;max-width:520px;}}
+.pl-tds{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;} .pl-tds small{color:var(--muted);font-size:12.5px;}
+.pl-td{position:relative;display:flex;align-items:center;min-height:48px;border-top:1px solid var(--border);}
+.pl-td label{display:flex;align-items:center;gap:12px;flex:1;min-height:44px;cursor:pointer;} .pl-td input{width:22px;height:22px;flex:none;}
+.pl-td .nm{flex:1;} .pl-td small{color:var(--muted);font-size:13px;} .pl-td.d .nm{text-decoration:line-through;color:var(--muted);}
+.pl-td .pl-kb{margin:0;width:44px;height:44px;} .pl-td .pl-menu{top:42px;right:0;}
+.pl-lob{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;margin-top:10px;padding:0 14px;border:0;border-radius:14px;background:var(--warn-bg);color:var(--warn);text-align:left;font:inherit;}
+.pl-opt{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--border);border-radius:14px;padding:12px 14px;margin-top:8px;min-height:44px;cursor:pointer;} .pl-opt.on{border-color:var(--ink);}
+.pl-opt input{margin-top:3px;width:20px;height:20px;flex:none;} .pl-opt small{display:block;color:var(--muted);font-size:13px;margin-top:2px;} .pl-opt small.w{color:#92400e;}
+.pl-lol{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:4px 14px;font-size:14px;} .pl-lol div{display:flex;justify-content:space-between;min-height:34px;align-items:center;}
+.pl-hint{background:#ece4fb;color:#4c1d95;border-radius:14px;padding:10px 14px;font-size:13px;margin-top:10px;}
+.pl-step{display:flex;align-items:center;gap:14px;margin-top:6px;} .pl-step button{width:48px;height:48px;font-size:22px;padding:0;} .pl-step input{width:90px;text-align:center;font-size:20px;font-weight:700;}
+.pl-days{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;} .pl-days button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;} .pl-days button.on{background:var(--ink);color:var(--ink-text);border-color:var(--ink);}
+
 .pl-path{margin:8px 0 2px;}
 .pl-tp{display:flex;align-items:center;gap:10px;min-height:36px;font-size:13px;}
 .pl-tp i{width:14px;height:14px;border-radius:50%;border:3px solid var(--border);background:var(--card);flex:none;box-sizing:border-box;}
@@ -1122,6 +1138,27 @@ button,label,summary,.st-sw,.pf-rw,.tile,.lrow,.modebtn,.chips button,.seg butto
     <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px;"><input type="checkbox" id="plBrkMove" checked>Move my plan later</label>
     <div id="plBrkErrBox" style="color:var(--red);font-size:13px;min-height:18px;margin-top:6px;"></div>
     <div class="row pair" style="margin-top:6px;"><button class="primary" onclick="plBrkAdd()">Save break</button><button class="secondary" onclick="plBrkClose()">Done</button></div>
+  </div>
+</div>
+<div id="plTdOverlay" onclick="if(event.target===this) plTdClose()">
+  <div class="info-sheet" style="max-height:92vh;overflow-y:auto;">
+    <div class="gs-head"><h4 id="plTdTitle">Edit topic</h4><button class="back" onclick="plTdClose()" aria-label="Close" style="font-size:16px;">✕</button></div>
+    <div id="plTdAdd" style="display:none;"><div class="pl-in2"><label>Subject<select id="plTdS" class="pf-field" onchange="plTdSubj()"></select></label><label>Topic<select id="plTdT" class="pf-field"></select></label></div></div>
+    <div class="pl-cap" style="margin-top:12px;"><b>Questions</b></div>
+    <div class="pl-step"><button type="button" class="secondary" aria-label="Fewer" onclick="plTdStep(-5)">−</button><input id="plTdQ" type="number" min="1" inputmode="numeric" class="num-input" oninput="plTdInfo()"><button type="button" class="secondary" aria-label="More" onclick="plTdStep(5)">+</button></div>
+    <div class="pl-cap" style="margin-top:12px;"><b>Day</b></div>
+    <div class="pl-days" id="plTdDays"><button type="button" data-k="t" onclick="plTdDay('t')">Today</button><button type="button" data-k="m" onclick="plTdDay('m')">Next study day</button><button type="button" data-k="d" onclick="plTdDay('d')">Pick date</button></div>
+    <input type="date" id="plTdDate" class="pf-field" oninput="plTdInfo()" style="display:none;width:100%;box-sizing:border-box;margin:8px 0 0;">
+    <div id="plTdInfo" class="pl-ok" style="margin-top:10px;"></div>
+    <div class="row pair" style="margin-top:14px;"><button class="primary" onclick="plTdSave()">Save</button><button class="secondary" id="plTdSplit" onclick="plTdSplit()">Split in two</button></div>
+    <div class="row" style="margin-top:8px;"><button class="secondary" id="plTdRm" onclick="plTdRemove(_plTd&&_plTd.id);plTdClose()">Remove from plan</button></div>
+  </div>
+</div>
+<div id="plLoOverlay" onclick="if(event.target===this) plLoClose()">
+  <div class="info-sheet" style="max-height:92vh;overflow-y:auto;">
+    <div class="gs-head"><h4>Left over from earlier</h4><button class="back" onclick="plLoClose()" aria-label="Close" style="font-size:16px;">✕</button></div>
+    <div id="plLoBody"></div>
+    <div class="row pair" style="margin-top:14px;"><button class="primary" onclick="plLoApply()">Apply</button><button class="secondary" onclick="plLoClose()">Decide later</button></div>
   </div>
 </div>
 <div id="plOverOverlay" onclick="if(event.target===this) plOverClose()">

@@ -3612,7 +3612,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-85';
+const APP_BUILD = 'index-86';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -9253,7 +9253,7 @@ var PL_RANK={overdue:0,behind:1,on:2,open:3,ahead:4,ready:5,wait:6,complete:9};
 function plStageName(o){ return o.k===0?'Reading':'Review '+o.k; }
 function plRender(){
   const box=$h('plBody'); if(!box) return;
-  if(!plHas()){ box.innerHTML='<div class="card"><p class="muted" style="margin:0;">No plans yet. Plan a subject, or just use the calendar below for breaks and tests.</p><div class="pl-btns"><button class="primary" onclick="plOpenSetup()">Plan a subject</button><button class="secondary" onclick="plBrkOpen()">Set breaks and off days first</button></div></div>'+plCalHtml(plEnsure(),[],[]); plList=[]; return; }
+  if(!plHas()){ box.innerHTML=plCalHtml(plEnsure(),[],[])+'<div class="card"><p class="muted" style="margin:0;">No plans yet. Plan a subject, or just use the calendar below for breaks and tests.</p><div class="pl-btns"><button class="primary" onclick="plOpenSetup()">Plan a subject</button><button class="secondary" onclick="plBrkOpen()">Set breaks and off days first</button></div></div>'; plList=[]; return; }
   if(!plSeen){ plSeenLoad().then(()=>{ try{ plRender(); }catch(e){} }); box.innerHTML='<p class="muted">Loading\u2026</p>'; return; }
   const P=plP(), cov=plCover(), bal=plBalance(P,cov), names=Object.keys(P.subs);
   const items=names.map(s=>({s,inf:plInfo(P,s,P.subs[s],cov[s]||plEC())})).filter(x=>x.inf);
@@ -9261,8 +9261,8 @@ function plRender(){
   plList=items.map(x=>x.s);
   let sumN=0,sumC=0,nDone=0; items.forEach(x=>{ sumN+=x.inf.stg.N; sumC+=x.inf.stg.readDone?x.inf.stg.N:Math.min(x.inf.stg.c1,x.inf.stg.N); if(x.inf.allDone) nDone++; });
   const op=sumN?Math.round(sumC/sumN*100):0;
-  let h='<div class="card pl-card"><div class="pl-row1"><b>Overall reading</b><span class="pl-chip n">'+nDone+' of '+items.length+' fully done</span></div><div class="pl-bar" style="margin-top:10px;"><i style="width:'+op+'%"></i></div><div class="pl-cap"><span>'+op+'% covered</span><span>'+fmtN(sumC)+' of '+fmtN(sumN)+' questions</span></div>'+plCheckMsg(P,items)+'</div>';
-  h+=plCalHtml(P,items,names);
+  let h=plCalHtml(P,items,names)+plTdHtml(P,cov,bal);   // calendar first, then today's list, then everything else
+  h+='<div class="card pl-card"><div class="pl-row1"><b>Overall reading</b><span class="pl-chip n">'+nDone+' of '+items.length+' fully done</span></div><div class="pl-bar" style="margin-top:10px;"><i style="width:'+op+'%"></i></div><div class="pl-cap"><span>'+op+'% covered</span><span>'+fmtN(sumC)+' of '+fmtN(sumN)+' questions</span></div>'+plCheckMsg(P,items)+'</div>';
   h+=plStripHtml(P,cov,names); h+=plBalHtml(P,bal,names);
   items.forEach((x,i)=>{ h+=plCardHtml(i,x.s,P.subs[x.s],x.inf,bal); });
   box.innerHTML=h;
@@ -9459,7 +9459,7 @@ function plOverClose(next){ $h('plOverOverlay').classList.remove('open'); if(nex
 function plOverShift(name){ plOverClose(false); plList=[name]; plShift(0); }
 /* Start-up notices (build index-58): "Behind your plan" first, then "Revise your mistakes". Never two at once and never on top of another sheet:
    noticeOpen() says whether one is showing; noticeRun() runs as soon as the app has loaded (end of initApp), tries again while something else is open, and on returning to the app. */
-function noticeOpen(){ return !!(document.getElementById('plOverOverlay').classList.contains('open') || document.getElementById('wyOverlay').classList.contains('open') || document.getElementById('keysIntro') || document.getElementById('resumeBox')); }
+function noticeOpen(){ return !!(document.getElementById('plLoOverlay').classList.contains('open') || document.getElementById('plOverOverlay').classList.contains('open') || document.getElementById('wyOverlay').classList.contains('open') || document.getElementById('keysIntro') || document.getElementById('resumeBox')); }
 function plOverMaybe(){      // resolves true when the Behind sheet was shown
   try{
     const td=localDayStr(); if(localStorage.getItem('gc_overday')===td) return Promise.resolve(false);
@@ -9474,7 +9474,7 @@ async function noticeRun(){
   try{
     if(!bank.length) return;                                    // questions not loaded yet
     if(noticeOpen()){ if(++_ntTry<=60) setTimeout(noticeRun,1000); return; }   // something else is open: look again in a second
-    const shown=await plOverMaybe();
+    let shown=await plLoMaybe(); if(!shown) shown=await plOverMaybe();
     if(!shown) wyMaybe();
   }catch(e){ console.warn(e); } finally{ _ntBusy=false; }
 }
@@ -9829,6 +9829,129 @@ function plBkDelete(){
   if(!confirm('Remove this block from the plan? Your progress stays.')) return;
   pl.blocks.splice(plEd.bi,1); P.today=null;
   persistSettings(); plBkClose(); plRender(); try{ renderHome(); }catch(x){}
+}
+/* ===== Today's to-do list (build index-86): sits right under the calendar on the Planner tab =====
+   Built once a day from today's quota of each subject (plToday), split into topics. State in settings.plTodo:
+   it = today's items {id,s,t,q,c0,d,mv}; d = manual tick (true/false), otherwise done when covered questions of that topic grew by q since c0.
+   lo = left over from earlier days; later = items moved to a future day {day,...}; base = the engine's total for today. */
+const PL_DOTS='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>';
+function plTdId(){ return Math.random().toString(36).slice(2,8); }
+function plTdKey(s,t){ return s+'\u0001'+t; }
+function plTdCov(){ const S=plSeen||new Set(), m={}; liveBank().forEach(q=>{ if((q.attemptCount||0)>0||S.has(q.id)){ const k=plTdKey(q.subject||'General',q.topic||'General'); m[k]=(m[k]||0)+1; } }); return m; }
+function plTdState(){ let T=settings.plTodo; if(!T||!Array.isArray(T.it)) T=settings.plTodo={d:'',it:[],lo:[],later:[],base:0}; if(!T.lo) T.lo=[]; if(!T.later) T.later=[]; return T; }
+function plTdDone(it,cm){ if(it.d===true) return it.q; if(it.d===false||it.c0==null) return 0; return Math.max(0,Math.min(it.q,(cm[plTdKey(it.s,it.t)]||0)-it.c0)); }
+function plTdSum(T,cm){ let tot=0,dn=0; T.it.forEach(it=>{ tot+=it.q; dn+=plTdDone(it,cm); }); return {tot:tot,dn:dn}; }
+function plTdTake(T,s,t,q){ let r=q; T.it.forEach(it=>{ if(r>0&&it.s===s&&it.t===t&&!it.mv){ const k=Math.min(it.q,r); it.q-=k; r-=k; } }); T.it=T.it.filter(it=>it.q>0); }   // the day's quota already holds a topic's backlog, so moving it takes it out of the quota first
+function plTdPut(T,x){ plTdTake(T,x.s,x.t,x.q); T.it.push(x); }
+function plTdSync(P,cov,bal){
+  const T=plTdState(), td=localDayStr(), cm=plTdCov(), fresh=T.d!==td;
+  if(!fresh&&(T.it.length||T.touched)) return T;
+  if(fresh){ const sm=plTdSum(T,cm); if(T.it.length) T.prev={dn:sm.dn,tot:sm.tot};
+    T.it.forEach(it=>{ const r=it.q-plTdDone(it,cm); if(r>0) T.lo.push({id:it.id,s:it.s,t:it.t,q:r,mv:it.mv||0}); });
+    T.it=[]; T.d=td; T.touched=0; }
+  const Q=plToday(cov,bal), cf=plCfg(P); let base=0;
+  Object.keys((Q&&Q.q)||{}).forEach(s=>{ const x=Q.q[s]; if(!x||!x.n||x.skip||!P.subs[s]) return; base+=x.n;
+    if(x.k==='f'){ let left=x.n; plTopicRows(s,P.subs[s]).forEach(o=>{ const rem=o.n-o.c; if(left<=0||rem<=0) return; const q=Math.min(rem,left); T.it.push({id:plTdId(),s:s,t:o.t,q:q,c0:cm[plTdKey(s,o.t)]||0}); left-=q; }); }
+    else T.it.push({id:plTdId(),s:s,t:'Review '+x.bk,q:x.n,c0:null});
+  });
+  T.base=base; const rest=[];
+  T.later.forEach(l=>{ if(dayStrN(l.day)<=dayStrN(td)) plTdPut(T,{id:l.id||plTdId(),s:l.s,t:l.t,q:l.q,c0:cm[plTdKey(l.s,l.t)]||0,mv:l.mv||1}); else rest.push(l); });
+  T.later=rest; persistSettings(); return T;
+}
+function plTdHtml(P,cov,bal){
+  const T=plTdSync(P,cov,bal), cm=plTdCov(); if(!T.it.length&&!T.lo.length) return '';
+  const sm=plTdSum(T,cm), subs=[]; T.it.forEach(it=>{ if(subs.indexOf(it.s)<0) subs.push(it.s); });
+  let h='<div class="card pl-card" style="position:relative;"><div class="pl-row1"><b>Today\'s list</b><span class="pl-hr"><span class="pl-chip n">'+fmtN(sm.dn)+' of '+fmtN(sm.tot)+'</span><button type="button" class="pl-kb" aria-label="More options for the list" onclick="plMenuToggle(event,this)">'+PL_DOTS+'</button></span></div>'
+   +'<div class="pl-menu"><button type="button" class="pl-mi" onclick="plMenuClose();plTdEdit(null)">Add a topic</button>'+(T.lo.length?'<button type="button" class="pl-mi" onclick="plMenuClose();plLoShow()">Left over from earlier</button>':'')+'</div>'
+   +'<div class="pl-bar" style="margin-top:10px;"><i style="width:'+(sm.tot?Math.round(sm.dn/sm.tot*100):0)+'%"></i></div>';
+  if(T.lo.length) h+='<button type="button" class="pl-lob" onclick="plLoShow()"><span>'+T.lo.length+' topic'+(T.lo.length>1?'s':'')+' left over from earlier</span><b>Review</b></button>';
+  subs.forEach(s=>{ const its=T.it.filter(x=>x.s===s); let q=0,d=0; its.forEach(x=>{ q+=x.q; d+=plTdDone(x,cm); });
+    h+='<div class="pl-tds"><b>'+escH(s)+'</b><small>'+fmtN(d)+' of '+fmtN(q)+'</small></div>';
+    its.forEach(x=>{ const dn=plTdDone(x,cm)>=x.q;
+      h+='<div class="pl-td'+(dn?' d':'')+'"><label><input type="checkbox" '+(dn?'checked ':'')+'onchange="plTdTick(\''+x.id+'\')"><span class="nm">'+escH(x.t)+'</span><small>'+fmtN(x.q)+'</small></label><button type="button" class="pl-kb" aria-label="More options for '+escH(x.t)+'" onclick="plTdMenu(event,this)">'+PL_DOTS+'</button>'
+        +'<div class="pl-menu"><button type="button" class="pl-mi" onclick="plMenuClose();plTdEdit(\''+x.id+'\')">Edit</button><button type="button" class="pl-mi" onclick="plMenuClose();plTdMove(\''+x.id+'\')">Move to next study day</button><button type="button" class="pl-mi" onclick="plMenuClose();plTdRemove(\''+x.id+'\')">Remove</button></div></div>'; });
+  });
+  return h+'</div>';
+}
+function plTdMenu(ev,btn){ ev.stopPropagation(); const m=btn.parentNode.querySelector('.pl-menu'); if(!m) return; const was=m.classList.contains('open'); plMenuClose(); if(!was) m.classList.add('open'); }
+function plTdFind(id){ return plTdState().it.find(x=>x.id===id); }
+function plTdSave2(){ persistSettings(); plRender(); try{ renderHome(); }catch(e){} }
+function plTdNext(){ return plDS(plNextStudy(dayStrN(localDayStr())+1,plCfg(plP()))); }
+function plTdTick(id){ const it=plTdFind(id); if(!it) return; it.d=!(plTdDone(it,plTdCov())>=it.q); plTdSave2(); }
+function plTdMove(id){ const T=plTdState(), it=plTdFind(id); if(!it) return; const r=it.q-plTdDone(it,plTdCov()); T.it=T.it.filter(x=>x!==it); T.touched=1;
+  if(r>0) T.later.push({id:it.id,day:plTdNext(),s:it.s,t:it.t,q:r,mv:(it.mv||0)+1}); plTdSave2(); showToast('Moved to '+plFmt(plTdNext()),'info'); }
+function plTdRemove(id){ const T=plTdState(); T.it=T.it.filter(x=>x.id!==id); T.touched=1; plTdSave2(); }
+function plTdOpenSheet(){ $h('plTdOverlay').classList.add('open'); }
+function plTdClose(){ $h('plTdOverlay').classList.remove('open'); window._plTd=null; }
+function plTdEdit(id){
+  const P=plP(), it=id?plTdFind(id):null; if(id&&!it) return;
+  window._plTd={id:id,day:'t'}; $h('plTdAdd').style.display=id?'none':'block'; $h('plTdRm').style.display=id?'':'none'; $h('plTdSplit').style.display=id?'':'none';
+  $h('plTdTitle').textContent=it?(it.t+' \u00b7 '+it.s):'Add a topic';
+  if(!id){ $h('plTdS').innerHTML=Object.keys(P.subs).map(s=>'<option>'+escH(s)+'</option>').join(''); plTdSubj(); }
+  $h('plTdQ').value=it?it.q:10; $h('plTdDate').style.display='none'; $h('plTdDate').value=''; plTdDay('t'); plTdOpenSheet();
+}
+function plTdSubj(){ const P=plP(), s=$h('plTdS').value, rows=P.subs[s]?plTopicRows(s,P.subs[s]):[]; $h('plTdT').innerHTML=(rows.length?rows:[{t:'General'}]).map(o=>'<option>'+escH(o.t)+'</option>').join(''); }
+function plTdStep(d){ const q=$h('plTdQ'); q.value=Math.max(1,(parseInt(q.value)||0)+d); plTdInfo(); }
+function plTdDay(k){ if(!window._plTd) return; _plTd.day=k; document.querySelectorAll('#plTdDays button').forEach(b=>b.classList.toggle('on',b.dataset.k===k)); $h('plTdDate').style.display=k==='d'?'block':'none'; plTdInfo(); }
+function plTdDayStr(){ const k=(window._plTd||{}).day; return k==='t'?localDayStr():(k==='m'?plTdNext():($h('plTdDate').value||'')); }
+function plTdInfo(){
+  const T=plTdState(), B=plBud(), q=parseInt($h('plTdQ').value)||0, d=plTdDayStr(), it=_plTd&&_plTd.id?plTdFind(_plTd.id):null, td=localDayStr(), box=$h('plTdInfo');
+  if(!d||!q){ box.className='pl-warn'; box.textContent=!q?'Enter a number of questions.':'Pick a date.'; return; }
+  let x=q; if(d===td){ x+=plTdSum(T,plTdCov()).tot-(it?it.q:0); } else { x+=(T.base||0)+T.later.filter(l=>l.day===d&&!(it&&l.id===it.id)).reduce((a,l)=>a+l.q,0); }
+  const ok=x<=B; box.className=ok?'pl-ok':'pl-warn'; box.textContent=(d===td?'Today':plFmt(d))+' becomes about '+fmtN(x)+' of '+fmtN(B)+'. '+(ok?'That fits.':'That is above your daily goal.');
+}
+function plTdSave(){
+  const T=plTdState(), q=parseInt($h('plTdQ').value)||0, d=plTdDayStr(), td=localDayStr(), cm=plTdCov(); if(!q||!d||dayStrN(d)<dayStrN(td)){ showToast('Check the number and the day.','warn'); return; }
+  let it=_plTd.id?plTdFind(_plTd.id):null;
+  if(!it){ const s=$h('plTdS').value, t=$h('plTdT').value; if(!s||!t){ showToast('Pick a subject and a topic.','warn'); return; } it={id:plTdId(),s:s,t:t,q:q,c0:cm[plTdKey(s,t)]||0}; if(d===td) T.it.push(it); }
+  it.q=q;
+  if(d!==td){ T.it=T.it.filter(x=>x!==it); T.later.push({id:it.id,day:d,s:it.s,t:it.t,q:q,mv:(it.mv||0)+(_plTd.id?1:0)}); }
+  T.touched=1; plTdClose(); plTdSave2();
+}
+function plTdSplit(){ const T=plTdState(), it=_plTd&&_plTd.id?plTdFind(_plTd.id):null; if(!it||it.q<2){ showToast('Too small to split.','info'); return; }
+  const a=Math.ceil(it.q/2); T.later.push({id:plTdId(),day:plTdNext(),s:it.s,t:it.t,q:it.q-a,mv:it.mv||0}); it.q=a; T.touched=1; plTdClose(); plTdSave2(); showToast('Half stays today, half moves to '+plFmt(plTdNext()),'info'); }
+/* ---- Left over from earlier: shown on the first open of a day, and from the list ---- */
+function plLoShow(){
+  const T=plTdState(), lo=T.lo||[]; if(!lo.length){ plLoClose(); return; }
+  const cm=plTdCov(), L=lo.reduce((a,x)=>a+x.q,0), B=plBud(), base=T.base||0, per=Math.ceil(L/3), tn=plTdSum(T,cm).tot, sh=plOverList().reduce((a,o)=>Math.max(a,o.sh||0),0);
+  const op=(v,t,sub,on,warn)=>'<label class="pl-opt'+(on?' on':'')+'"><input type="radio" name="plLoO" value="'+v+'"'+(on?' checked':'')+' onchange="plLoPick()"><span><b>'+t+'</b><small'+(warn?' class="w"':'')+'>'+sub+'</small></span></label>';
+  const hv=lo.filter(x=>(x.mv||0)>=2)[0];
+  $h('plLoBody').innerHTML='<p style="margin:10px 0;font-size:14px;line-height:1.45;">'+(T.prev?'You did '+fmtN(T.prev.dn)+' of '+fmtN(T.prev.tot)+'. ':'')+'The other '+fmtN(L)+' are still on your list. Nothing is lost, so choose how to fit them in.</p>'
+   +'<div class="pl-lol">'+lo.map(x=>'<div><span>'+escH(x.s)+' \u00b7 '+escH(x.t)+'</span><b>'+fmtN(x.q)+'</b></div>').join('')+'</div>'
+   +op('spread','Spread over the next 3 study days','About '+fmtN(per)+' more a day'+(base?' ('+fmtN(base+per)+' of '+fmtN(B)+')':'')+'. Finish date stays.',true,base&&base+per>B)
+   +op('today','Keep in today','Today stays at about '+fmtN(tn)+(tn>B?', above your goal of '+fmtN(B)+'.':' of '+fmtN(B)+'. That fits.'),false,tn>B)
+   +op('shift','Move the finish date',sh>=1?'The plan ends about '+sh+' day'+(sh>1?'s':'')+' later. These go to the next study day.':'Nothing needs moving right now, so these go to the next study day.')
+   +op('drop','Drop these from the plan','You can add them back any time.')
+   +(hv?'<div class="pl-hint">'+escH(hv.t)+' has moved '+hv.mv+' times. A smaller piece may be easier to finish: open it from the list and tap Split.</div>':'');
+  $h('plLoOverlay').classList.add('open');
+}
+function plLoPick(){ document.querySelectorAll('#plLoBody .pl-opt').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked)); }
+function plLoClose(){ $h('plLoOverlay').classList.remove('open'); setTimeout(plOverMaybe,300); }
+function plLoMaybe(){
+  try{
+    const td=localDayStr(); if(localStorage.getItem('gc_loday')===td) return Promise.resolve(false);
+    if(session&&!session.done&&document.body.classList.contains('t-run')) return Promise.resolve(false);
+    if(!plHas()||noticeOpen()) return Promise.resolve(false);
+    return plSeenLoad().then(()=>{ if(noticeOpen()) return false; const P=plP(), cov=plCover(); plTdSync(P,cov,plBalance(P,cov)); const T=plTdState(); if(!T.lo.length) return false; try{ localStorage.setItem('gc_loday',td); }catch(e){} plLoShow(); return true; }).catch(()=>false);
+  }catch(e){ return Promise.resolve(false); }
+}
+function plShiftSub(s){   // the same move as the Shift button on a subject card, without the question
+  const P=plP(), pl=P&&P.subs[s]; if(!pl) return; const inf=plInfo(P,s,pl,plCover()[s]||plEC()); if(!inf||!inf.cur) return;
+  const cur=inf.cur, sh=plShiftDays(P,cur); if(sh<1) return; const oldEnd=dayStrN(cur.b.e), later=[];
+  Object.keys(P.subs).forEach(x=>(P.subs[x].blocks||[]).forEach(b=>{ if(b!==cur.b&&!b.done&&b.s&&b.e&&dayStrN(b.s)>oldEnd) later.push(b); }));
+  const cf=plCfg(P), k=plStudyCount(oldEnd+1,dayStrN(plAdd(cur.b.e,sh)),cf);
+  later.forEach(b=>{ b.s=plDS(plMoveStudy(dayStrN(b.s),k,cf)); b.e=plDS(plMoveStudy(dayStrN(b.e),k,cf)); });
+  cur.b.e=plAdd(cur.b.e,sh); P.shd=(P.shd||0)+sh;
+}
+function plLoApply(){
+  const T=plTdState(), P=plP(), v=(document.querySelector('#plLoBody input:checked')||{}).value; if(!v) return;
+  const lo=T.lo.slice(), cm=plTdCov(), cf=plCfg(P), td=dayStrN(localDayStr()); let msg='Done'; T.touched=1; if(v!=='today') lo.forEach(x=>plTdTake(T,x.s,x.t,x.q));
+  if(v==='spread'){ const days=[]; let d=td; for(let i=0;i<3;i++){ d=plNextStudy(d+1,cf); days.push(plDS(d)); }
+    lo.forEach(x=>{ days.forEach((day,i)=>{ const q=Math.floor(x.q/3)+(i<x.q%3?1:0); if(q>0) T.later.push({id:plTdId(),day:day,s:x.s,t:x.t,q:q,mv:(x.mv||0)+1}); }); }); msg='Spread over '+plFmt(days[0])+' to '+plFmt(days[2]); }
+  else if(v==='today'){ lo.forEach(x=>plTdPut(T,{id:plTdId(),s:x.s,t:x.t,q:x.q,c0:cm[plTdKey(x.s,x.t)]||0,mv:(x.mv||0)+1})); msg='Kept in today'; }
+  else if(v==='shift'){ Object.keys(P.subs).forEach(plShiftSub); P.today=null; const nx=plTdNext(); lo.forEach(x=>T.later.push({id:plTdId(),day:nx,s:x.s,t:x.t,q:x.q,mv:(x.mv||0)+1})); msg='Plan moved'; }
+  else { msg='Dropped'; }
+  T.lo=[]; persistSettings(); $h('plLoOverlay').classList.remove('open'); plRender(); try{ renderHome(); }catch(e){} showToast(msg,'info');
 }
 /* ---- Setup sheet: pace, style, subjects ---- */
 function plSubjectNames(){

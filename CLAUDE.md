@@ -514,3 +514,9 @@ Owner approved three fixes after a check of the chapter list work (builds 75 to 
 - Open Claude (one-pagers, Insights): copies prompt + data as one text and opens claude.ai/new; the Download buttons still make files.
 - Plan setup: the question-number box is now a hidden field filled from the ticked topics.
 - Planner card: topic path (`plTopicPathHtml`) in the reading stage: Done / You are here / Next, per topic.
+
+
+## index-86: Planner order and to-do list
+- Planner tab order: calendar, Today's list (`plTdHtml`), Overall reading, the rest. Also with no plan the calendar is first.
+- Today's list: `settings.plTodo` (it / lo / later / base). Tick (or auto-tick from coverage), Edit / Move / Remove in each row's menu, Add a topic in the list menu.
+- Left over from earlier: `plLoMaybe` runs first in `noticeRun` (once a day), then the older Behind sheet. Options: spread over 3 study days, add to today, move the finish date (`plShiftSub`), drop.
