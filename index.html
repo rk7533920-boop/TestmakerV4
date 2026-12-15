@@ -754,9 +754,9 @@ button.primary.sm,button.secondary.sm,.bkb button.primary,.bkb button.secondary,
 .pl-tile .pl-mn{margin:0;padding:10px 12px;} .pl-tile .pl-wd{background:var(--ink-bg);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:6px 0;margin:0;}
 .pl-tile .pl-wk{border-bottom:1px solid var(--border);} .pl-tile .pl-wk:last-of-type{border-bottom:none;}
 .pl-mn button.rd{width:32px;height:32px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;}
-#plOverOverlay,#wyOverlay,#rdOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:62;display:none;align-items:flex-end;justify-content:center;}
-#plOverOverlay.open,#wyOverlay.open,#rdOverlay.open{display:flex;}
-@media (min-width:700px){#plOverOverlay,#wyOverlay,#rdOverlay{align-items:center;} #plOverOverlay .info-sheet,#wyOverlay .info-sheet,#rdOverlay .info-sheet{border-radius:20px;max-width:520px;}}
+#plChkOverlay,#plOverOverlay,#wyOverlay,#rdOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:62;display:none;align-items:flex-end;justify-content:center;}
+#plChkOverlay.open,#plOverOverlay.open,#wyOverlay.open,#rdOverlay.open{display:flex;}
+@media (min-width:700px){#plChkOverlay,#plOverOverlay,#wyOverlay,#rdOverlay{align-items:center;} #plChkOverlay .info-sheet,#plOverOverlay .info-sheet,#wyOverlay .info-sheet,#rdOverlay .info-sheet{border-radius:20px;max-width:520px;}}
 .pl-ovr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);} .pl-ovr:last-child{border-bottom:none;} .pl-ovr small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;}
 #plSelOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:61;display:none;align-items:flex-end;justify-content:center;}
 #plSelOverlay.open{display:flex;}
@@ -1159,6 +1159,12 @@ button,label,summary,.st-sw,.pf-rw,.tile,.lrow,.modebtn,.chips button,.seg butto
     <div class="gs-head"><h4>Left over from earlier</h4><button class="back" onclick="plLoClose()" aria-label="Close" style="font-size:16px;">✕</button></div>
     <div id="plLoBody"></div>
     <div class="row pair" style="margin-top:14px;"><button class="primary" onclick="plLoApply()">Apply</button><button class="secondary" onclick="plLoClose()">Decide later</button></div>
+  </div>
+</div>
+<div id="plChkOverlay" onclick="if(event.target===this) plChkClose()">
+  <div class="info-sheet">
+    <div class="gs-head"><h4>Plan check</h4><button class="back" onclick="plChkClose()" aria-label="Close" style="font-size:16px;">✕</button></div>
+    <div id="plChkBody" style="margin-top:6px;"></div>
   </div>
 </div>
 <div id="plOverOverlay" onclick="if(event.target===this) plOverClose()">
@@ -1704,7 +1710,7 @@ Ans. (b)
   <button class="primary" onclick="finishTest()">Finish test</button>
 </div>
 
-<script src="app.js?v=2fd5ed4f9c" charset="utf-8"></script>
+<script src="app.js?v=fad1d85db7" charset="utf-8"></script>
 <!-- ===== Friendly Duels (live head-to-head). Needs the Firestore rules + TTL policies listed in the setup note below. ===== -->
 <style id="duelCss">
 #duelRoot{position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--text);display:none;overflow:auto;padding-top:env(safe-area-inset-top,0);font-family:Poppins,sans-serif}

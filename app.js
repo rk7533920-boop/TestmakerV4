@@ -3612,7 +3612,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-86';
+const APP_BUILD = 'index-87';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -3748,7 +3748,9 @@ async function googleSyncSignOut(){
   location.reload();
 }
 let _lastCloudLoad = Date.now();
-async function refreshFromCloud(manual){
+let _rfBusy=null;   // build index-87: a refresh that is already running is shared, never doubled
+function refreshFromCloud(manual){ if(_rfBusy && !manual) return _rfBusy; const p=refreshFromCloudRun(manual); if(!manual){ _rfBusy=p; const done=()=>{ if(_rfBusy===p) _rfBusy=null; }; p.then(done,done); } return p; }
+async function refreshFromCloudRun(manual){
   if(!dbNS || !syncAccount) return;
   if(session && !session.done){ if(manual) showToast('Finish or leave the running test first.', 'info'); return; }
   try{
@@ -9259,12 +9261,10 @@ function plRender(){
   const items=names.map(s=>({s,inf:plInfo(P,s,P.subs[s],cov[s]||plEC())})).filter(x=>x.inf);
   items.sort((x,y)=>(PL_RANK[x.inf.cur?x.inf.cur.status:'complete']-PL_RANK[y.inf.cur?y.inf.cur.status:'complete']));
   plList=items.map(x=>x.s);
-  let sumN=0,sumC=0,nDone=0; items.forEach(x=>{ sumN+=x.inf.stg.N; sumC+=x.inf.stg.readDone?x.inf.stg.N:Math.min(x.inf.stg.c1,x.inf.stg.N); if(x.inf.allDone) nDone++; });
-  const op=sumN?Math.round(sumC/sumN*100):0;
-  let h=plCalHtml(P,items,names)+plTdHtml(P,cov,bal);   // calendar first, then today's list, then everything else
-  h+='<div class="card pl-card"><div class="pl-row1"><b>Overall reading</b><span class="pl-chip n">'+nDone+' of '+items.length+' fully done</span></div><div class="pl-bar" style="margin-top:10px;"><i style="width:'+op+'%"></i></div><div class="pl-cap"><span>'+op+'% covered</span><span>'+fmtN(sumC)+' of '+fmtN(sumN)+' questions</span></div>'+plCheckMsg(P,items)+'</div>';
-  h+=plStripHtml(P,cov,names); h+=plBalHtml(P,bal,names);
+  /* build index-87: the Overall reading card is gone; its Plan check lines are in the Plan check pop-up (plChkMaybe) */
+  let h=plCalHtml(P,items,names)+plTdHtml(P,cov,bal);   // calendar first, then today's list, then the subject cards
   items.forEach((x,i)=>{ h+=plCardHtml(i,x.s,P.subs[x.s],x.inf,bal); });
+  h+=plBalHtml(P,bal,names); h+=plStripHtml(P,cov,names);   // Days ahead is the last card
   box.innerHTML=h;
 }
 /* ---- Calendar: month grid and long-term timeline (build index-35). Reads the same blocks as the cards below; breaks and off days live in P.brk and P.off. ---- */
@@ -9341,7 +9341,7 @@ function plCalHtml(P,items,names){
     if(sp==null) h+='<div class="pl-sub" style="margin:0 0 10px;">Plan runs to '+plFmt(plDS(end))+'</div>';
     else h+='<div class="'+(sp<0?'pl-warn':'pl-ok')+'" style="margin-bottom:10px;">Plan runs to '+plFmt(plDS(end))+' \u00b7 exam '+plFmt(settings.examDate)+' \u00b7 '+(sp>=0?sp+' day'+(sp===1?'':'s')+' spare':'short by '+(-sp)+' day'+(sp===-1?'':'s')+'. Add fewer breaks or raise your daily goal.')+'</div>';
   }
-  h+=plMonthHtml(P,cf,blocks,tn,ex)+plDayHtml(P,cf,blocks,tn,ex);
+  h+=plMonthHtml(P,cf,blocks,tn,ex);   // build index-87: the selected-day box (plDayHtml) is no longer shown; tapping a day still opens its sheet
   return h+'</div>';
 }
 
@@ -9459,7 +9459,7 @@ function plOverClose(next){ $h('plOverOverlay').classList.remove('open'); if(nex
 function plOverShift(name){ plOverClose(false); plList=[name]; plShift(0); }
 /* Start-up notices (build index-58): "Behind your plan" first, then "Revise your mistakes". Never two at once and never on top of another sheet:
    noticeOpen() says whether one is showing; noticeRun() runs as soon as the app has loaded (end of initApp), tries again while something else is open, and on returning to the app. */
-function noticeOpen(){ return !!(document.getElementById('plLoOverlay').classList.contains('open') || document.getElementById('plOverOverlay').classList.contains('open') || document.getElementById('wyOverlay').classList.contains('open') || document.getElementById('keysIntro') || document.getElementById('resumeBox')); }
+function noticeOpen(){ return !!(document.getElementById('plLoOverlay').classList.contains('open') || document.getElementById('plChkOverlay').classList.contains('open') || document.getElementById('plOverOverlay').classList.contains('open') || document.getElementById('wyOverlay').classList.contains('open') || document.getElementById('keysIntro') || document.getElementById('resumeBox')); }
 function plOverMaybe(){      // resolves true when the Behind sheet was shown
   try{
     const td=localDayStr(); if(localStorage.getItem('gc_overday')===td) return Promise.resolve(false);
@@ -9469,11 +9469,29 @@ function plOverMaybe(){      // resolves true when the Behind sheet was shown
   }catch(e){ console.warn(e); return Promise.resolve(false); }
 }
 let _ntBusy=false, _ntTry=0;
+/* Plan check pop-up (build index-87): opens first on every fresh start of the app, and once more the first time the app is opened after 3 pm
+   (once a day; coming back to the app counts as opening it). It holds the lines that used to sit in the Overall reading card. The cross closes it. */
+let _chkDone=false;
+function plChk3Due(){ try{ return new Date().getHours()>=15 && localStorage.getItem('gc_chk5')!==localDayStr(); }catch(e){ return false; } }   // the first open after 3 pm, once a day (switching back to the app counts as opening it)
+function plChkBuild(){ const P=plP(); if(!P||!plHas()) return ''; const cov=plCover(); const items=Object.keys(P.subs).map(s=>({s,inf:plInfo(P,s,P.subs[s],cov[s]||plEC())})).filter(x=>x.inf); return plCheckMsg(P,items); }
+function plChkClose(){ $h('plChkOverlay').classList.remove('open'); setTimeout(()=>{ _ntTry=0; noticeRun(); },250); }
+function plChkMaybe(){      // resolves true when the pop-up was shown
+  try{
+    if(session&&!session.done&&document.body.classList.contains('t-run')) return Promise.resolve(false);
+    if(!plHas()||noticeOpen()) return Promise.resolve(false);
+    return plSeenLoad().then(()=>{ if(noticeOpen()) return false; const h=plChkBuild(); if(!h) return false; $h('plChkBody').innerHTML=h; $h('plChkOverlay').classList.add('open'); _chkDone=true; if(new Date().getHours()>=15){ try{ localStorage.setItem('gc_chk5',localDayStr()); }catch(e){} } return true; }).catch(()=>false);
+  }catch(e){ return Promise.resolve(false); }
+}
+/* build index-87: before any start-up notice looks at the plan or at yesterday's mistakes, the latest results are fetched from the account (up to 5 seconds; offline it carries on as before).
+   Before, a phone that had been in the background showed mistakes that were already solved on another device. */
+async function plFreshPull(){ try{ if(!dbNS||!syncAccount) return; if(session&&!session.done) return; if(Date.now()-_lastCloudLoad<15000) return; await Promise.race([refreshFromCloud(false), new Promise(r=>setTimeout(r,5000))]); }catch(e){} }
 async function noticeRun(){
   if(_ntBusy) return; _ntBusy=true;
   try{
     if(!bank.length) return;                                    // questions not loaded yet
     if(noticeOpen()){ if(++_ntTry<=60) setTimeout(noticeRun,1000); return; }   // something else is open: look again in a second
+    await plFreshPull(); if(noticeOpen()) return;
+    if((!_chkDone||plChk3Due()) && await plChkMaybe()) return;   // Plan check first (fresh start, and the first open after 3 pm); its cross brings the next notice
     let shown=await plLoMaybe(); if(!shown) shown=await plOverMaybe();
     if(!shown) wyMaybe();
   }catch(e){ console.warn(e); } finally{ _ntBusy=false; }
@@ -9508,7 +9526,8 @@ function wyClose(){ $h('wyOverlay').classList.remove('open'); setTimeout(plOverM
 function wyGo(){
   wyClose();
   if(session && !session.done){ switchTab('test'); showToast('Finish your current test first.','warn'); return; }
-  const L=_wyList.filter(q=>!q.arch);
+  const ids=new Set(_wyList.map(q=>q.id));   // build index-87: only what is still wrong now (another device may have solved some)
+  const L=liveBank().filter(q=>ids.has(q.id)&&!q.arch&&(q.wc||0)>0&&(q.rs||0)===0);
   if(!L.length){ showToast('Nothing to practise.','info'); return; }
   testMode='practice'; try{ setTestMode('practice'); }catch(e){}
   switchTab('test'); beginSession(shuffle(L.slice()),'review');
@@ -9662,7 +9681,7 @@ function plCardHtml(i,s,pl,inf,bal){
     pct=cur.pct; bad=cur.status==='behind'||cur.status==='overdue';
     const lab={wait:cur.blocked?'After reading':'Starts '+plFmt(cur.s),ready:'Ready \u00b7 '+pct+'%',ahead:'Ahead',on:'On track',behind:'Behind',overdue:'Overdue',open:'In progress'}[cur.status];
     head=chip(lab,bad?'r':(cur.status==='open'?'n':(cur.status==='wait'?'y':'g')));
-    line=plStageName(cur)+' \u00b7 '+pct+'%'+(cur.s&&cur.e?' \u00b7 '+plFmt(cur.s)+' to '+plFmt(cur.e):'');
+    line=plStageName(cur)+' \u00b7 '+fmtN(cur.dn)+' of '+fmtN(cur.pool)+(cur.s&&cur.e?' \u00b7 '+(cur.s.slice(0,7)===cur.e.slice(0,7)?(+cur.s.slice(8,10))+' to '+(+cur.e.slice(8,10))+' '+PL_MN[+cur.e.slice(5,7)-1]:plFmt(cur.s)+' to '+plFmt(cur.e)):'');
     if(cur.exp!=null&&cur.pool) mk=Math.min(100,cur.exp/cur.pool*100);
   }
   /* Simplified tile (build index-59): ONE bar for the stage you are on, one main button. Everything else (mark as done, add review, edit dates, shift, undo) sits in the 3-dot menu. */
@@ -9679,7 +9698,7 @@ function plCardHtml(i,s,pl,inf,bal){
   let h='<div class="card pl-card pl-tile"><div class="pl-row1"><b>'+nm+'</b><span class="pl-hr">'+head+kebab+'</span></div>'
     +(mi.length?'<div class="pl-menu">'+mi.join('')+'</div>':'')
     +'<p class="pl-sub">'+line+'</p><div class="pl-bar"><i class="'+(bad?'r':(!cur?'g':''))+'" style="width:'+pct+'%"></i>'+(mk!=null?'<u style="left:'+mk.toFixed(1)+'%"></u>':'')+'</div>';
-  if(cur&&plDoneTxt(cur)) h+='<div class="pl-cap" style="margin-top:6px;"><span'+(bad?' style="color:var(--red)"':'')+'>'+plDoneTxt(cur)+'</span></div>';
+  if(cur&&bad&&plDoneTxt(cur)) h+='<div class="pl-cap" style="margin-top:6px;"><span'+(bad?' style="color:var(--red)"':'')+'>'+plDoneTxt(cur)+'</span></div>';
   /* a small line for the other stages, only once a review has been added (text, not more bars) */
   if(nRev){
     const sl=[]; for(let k=0;k<4;k++){ const o=inf.bl.find(x=>x.k===k); if(!o) continue; const v=k?stg.v[k-1]:null, done=o.complete, pc=(k===0&&done)?100:(k?v.pct:stg.pct1);
@@ -9690,21 +9709,22 @@ function plCardHtml(i,s,pl,inf,bal){
   if(cur){
     if(cur.status==='ready') note=cur.k===0?'You have covered '+PL_PASS+'% or more.':(cur.pool===0?'Nothing is flagged here yet.':'You have covered '+PL_PASS+'% or more.');
     else if(cur.blocked) note='This review waits until the reading is complete.';
-    else if(cur.need>0&&cur.e) note='Needs about '+fmtN(cur.need)+' a day to finish by '+plFmt(cur.e)+'.';
     if(cur.k===0&&cur.avail===0&&!cur.canMark) note='Every '+nm+' question you added is covered (you planned '+fmtN(stg.N)+').';
     if(cur.k>0&&cur.avail===0&&!cur.canMark&&!cur.blocked) note='No flagged questions are waiting for this review.';
   }
   const fl=bal.flag[s]; if(fl==='over') note+=(note?' ':'')+'Taking more than its planned time.'; else if(fl==='low') note+=(note?' ':'')+'Getting less than its planned time.';
   if(stg.c4>0) note+=(note?' ':'')+fmtN(stg.c4)+' question'+(stg.c4>1?'s have':' has')+' been practised 4 or more times.';
   if(note) h+='<p class="pl-note">'+note+'</p>';
-  if(cur&&cur.k===0&&!cur.blocked) h+=plTopicPathHtml(s,pl);
   if(cur){
-    const n=Math.min(cur.avail,100,Math.max(cur.need,10)), ok=n>0&&cur.status!=='wait';
+    const n=plPrN(cur.avail,cur,s), ok=n>0&&cur.status!=='wait';
     const pr='<button class="'+(cur.k>0&&cur.canMark?'secondary':'primary')+'" '+(ok?'':'disabled ')+'onclick="plPractise('+i+')">Practise '+(n>0?n:'')+'</button>';
     h+='<div class="pl-btns">'+(cur.k>0&&cur.canMark?'<button class="primary" onclick="plMark('+i+')">Mark complete</button>'+pr:pr)+'</div>';
   }
   return h+'</div>';
 }
+/* build index-87: the Practise number is what is left on Today's list for that subject (falls back to the old pace number when the list has nothing for it) */
+function plTdLeft(s){ try{ const T=plTdState(); if(T.d!==localDayStr()) return null; const cm=plTdCov(); let l=0, any=false; T.it.forEach(it=>{ if(it.s===s){ any=true; l+=Math.max(0,it.q-plTdDone(it,cm)); } }); return any?l:null; }catch(e){ return null; } }
+function plPrN(avail,cur,s){ const L=plTdLeft(s); return Math.min(avail,100,(L!=null&&L>0)?L:Math.max(cur.need,10)); }
 function plMenuClose(){ document.querySelectorAll('.pl-menu.open').forEach(m=>m.classList.remove('open')); }
 function plMenuToggle(ev,btn){ ev.stopPropagation(); const m=btn.closest('.pl-card').querySelector('.pl-menu'); if(!m) return; const was=m.classList.contains('open'); plMenuClose(); if(!was){ m.classList.add('open'); try{ m.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){} } }
 document.addEventListener('click',e=>{ if(!(e.target.closest&&e.target.closest('.pl-menu,.pl-kb'))) plMenuClose(); });
@@ -9716,7 +9736,7 @@ async function plPractise(i){
   const cur=inf.cur, k=cur.k;
   const pool=liveBank().filter(q=>(q.subject||'General')===s && plTopicOk(P,q) && (k>0 ? (q.flagged&&(q.attemptCount||0)>=1&&(q.attemptCount||0)<=k) : !((q.attemptCount||0)>0) && !plSeen.has(q.id)));
   if(!pool.length){ showToast('Nothing left to practise here.','info'); return; }
-  const n=Math.min(pool.length,100,Math.max(cur.need,10)), d=leanBusy('Choosing questions\u2026');
+  const n=plPrN(pool.length,cur,s), d=leanBusy('Choosing questions\u2026');
   try{ startPractice(await pickUniqA(pool,n,true)); } finally{ d(); }
 }
 /* Manual tick for the reading stage (for when progress data was lost). Works at any coverage; tap again to undo. */

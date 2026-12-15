@@ -520,3 +520,11 @@ Owner approved three fixes after a check of the chapter list work (builds 75 to 
 - Planner tab order: calendar, Today's list (`plTdHtml`), Overall reading, the rest. Also with no plan the calendar is first.
 - Today's list: `settings.plTodo` (it / lo / later / base). Tick (or auto-tick from coverage), Edit / Move / Remove in each row's menu, Add a topic in the list menu.
 - Left over from earlier: `plLoMaybe` runs first in `noticeRun` (once a day), then the older Behind sheet. Options: spread over 3 study days, add to today, move the finish date (`plShiftSub`), drop.
+
+
+## index-87: Plan check pop-up, simpler Planner, repeated-mistakes fix (owner approved)
+- **Plan check pop-up** (`plChkMaybe`, `plChkClose`, overlay `#plChkOverlay`, cross to close): opens first on every fresh start of the app, and once more the first time the app is opened after 3 pm (`gc_chk5`, `plChk3Due`; coming back to the app counts as opening it; a fresh start after 3 pm counts as that one). It shows `plCheckMsg` (on track / behind, missed days, shifted days). Order at start: Plan check, then Left over (`plLoMaybe`), then Behind (`plOverMaybe`), then yesterday's mistakes. `noticeOpen()` includes it.
+- **Planner page** order: Calendar, Today's list, one card per subject, Time balance, Days ahead (last). The Overall reading card is gone (its lines are in the pop-up). Removed from view (code kept): the selected-day box under the calendar (`plDayHtml`), the topic path inside the subject card (`plTopicPathHtml`), the "Needs about N a day" and "should be at about N" lines (the behind/overdue warning line stays).
+- Subject card caption: `Reading · 53 of 398 · 15 to 18 Dec`. The Practise number is what is left on Today's list for that subject (`plTdLeft`, `plPrN`); with nothing on the list for it, the old pace number is used.
+- **Repeated mistakes fix:** the start-up notices now first fetch the latest results from the account (`plFreshPull`, up to 5 s, skipped when the last pull was under 15 s ago or offline), so a phone that was in the background no longer shows mistakes already solved on another device. `refreshFromCloud` is now one shared run at a time (`_rfBusy`). "Give test" (`wyGo`) re-checks each question against the current data.
+- `APP_BUILD = 'index-87'`; `sw.js` unchanged.
