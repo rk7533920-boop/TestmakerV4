@@ -492,3 +492,8 @@ Owner approved three fixes after a check of the chapter list work (builds 75 to 
 - **Not built (offer to the owner):** ranking chapters by NEW questions added (pick the best chapter, then re-rank the rest by uncovered questions: "these 10 chapters cover 55% of Polity"). The data supports it (`byCh`).
 - **`CLAUDE_FILE_PROMPT` replaced by the owner's `digitizer_prompt_v2`** (code-first parsing with pdftotext, bilingual handling, test of the first and last 5 questions, shorter rules). The hard-coded PREFERRED NAMES list at the end of that file was left out on purpose: `preferredNames()` appends the live list (CHAPTERS + the student's own topics) when the prompt is copied, so a pasted copy would be stale and doubled. Text otherwise identical to the file. The old long prompt is in git history (build index-81).
 - `sw.js` cache `testmaker-shell-v21`; `APP_BUILD = 'index-82'`.
+
+## Test AI analysis, per-device theme, more sync (owner's request)
+- Progress tile: subject > topic > weakness type only (no questions, past-test lists no longer shown; data kept).
+- Theme is per device (`gc_theme`). Unfinished test (`meta/session1`), hidden map places and notifications (`meta/device1`) sync.
+- Detailed analysis: "Analyse your test by AI" unlocks when every wrong answer is tagged; reply saved in the history entry (`aiReply`).

@@ -542,8 +542,11 @@ let expandedFilterSubjects = new Set();
 let examSel = new Set(), yearFrom = null, yearTo = null, examPickerOpen = false;   // exam & year filter for "Choose your own" (empty set / null = any)
 const examLabels = new Map(), _tagC = new Map();
 /* ---------- Theme: manual override persisted in settings; falls back to system preference ---------- */
+/* Light/Dark is chosen per device ('gc_theme'), so one device can never flip the other. */
+function themePref(){ let t=null; try{ t=localStorage.getItem('gc_theme'); if(!t){ const c=JSON.parse(localStorage.getItem('gc_settings_cache')||localStorage.getItem('gc_settings')||'null'); t=(c&&c.theme)||settings.theme||'auto'; localStorage.setItem('gc_theme',t); } }catch(e){} return (t==='dark'||t==='light')?t:'auto'; }
+function saveThemePref(k){ try{ localStorage.setItem('gc_theme',k); }catch(e){} }
 function effectiveTheme(){
-  if(settings.theme==='dark' || settings.theme==='light') return settings.theme;
+  if(themePref()!=='auto') return themePref();
   return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';   // Auto (the default): follow the device
 }
 /* Look (build index-55): 'new' is the default, 'classic' is the old appearance. Chosen in Profile > Appearance, saved in settings.look. */
@@ -556,7 +559,7 @@ function applyTheme(){
   if(btn) btn.textContent = eff==='dark' ? '☀️' : '🌙';
 }
 function toggleTheme(){
-  settings.theme = (effectiveTheme()==='dark') ? 'light' : 'dark';
+  settings.theme = (effectiveTheme()==='dark') ? 'light' : 'dark'; saveThemePref(settings.theme);
   persistSettings();
   applyTheme();
 }
@@ -1729,7 +1732,7 @@ async function initApp(){
   try{ if(localStorage.getItem('gc_settings_sig')===null) setSigSave(); }catch(e){}   // from here on a changed setting is dated (settings.sAt)
   const sb = document.getElementById('storageBtn'); if(sb) sb.classList.toggle('storage-connected', storageMode==='cloud');
   applyTheme();
-  if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ if(!settings.theme || settings.theme==='auto') applyTheme(); });
+  if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ if(themePref()==='auto') applyTheme(); });
   if(dbNS){ try{ const t=loadLS('gc_tombs',null); if(t && typeof t==='object') tombs={...t,...tombs}; }catch(e){} }   // deletions remembered on this device (online-account mode)
   await restoreBackupHandle();
   try{ dirty = new Set((await idbGet('gc_dirty'))||[]); }catch(e){}
@@ -6897,11 +6900,11 @@ async function aiCopy(){
   try{ const f=await aiBuild(); await opCopyText(f.plain,'Summary copied. Paste it into Claude.'); }
   catch(e){ showToast((e&&e.message)||'Could not make the summary.','error'); }
 }
-async function aiOpenClaude(){
+async function aiOpenClaude(pre){
   const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && typeof navigator.canShare==='function' && !inClaudeViewer();
   let w=null; if(!mobile){ try{ w=window.open('','_blank'); }catch(e){} }   // opened now so the browser does not block it after the file is built
   try{
-    const f=await aiBuild();
+    const f=pre||await aiBuild();
     if(mobile){
       const file=new File([f.file],f.fname,{type:'application/json'});
       if(navigator.canShare({files:[file]})){
@@ -8247,7 +8250,7 @@ function addAnalysis(entry,sess,mk){
   const qr=[];
   sess.questions.forEach((q,i)=>{
     const a=sess.answers[i]; if(!a) return;
-    const rec={i:q.id, s:q.subject||'General', t:q.topic||'General', a:a, k:q.correctKey, o:(a===q.correctKey||q.correctKey==='*')?1:0, f:q.flagged?1:0};
+    const rec={n:i+1, i:q.id, s:q.subject||'General', t:q.topic||'General', a:a, k:q.correctKey, o:(a===q.correctKey||q.correctKey==='*')?1:0, f:q.flagged?1:0};
     if(sess.cfOn===undefined ? anOn('cm') : sess.cfOn) rec.c=(sess.conf&&sess.conf[i])||'s';   // tests without confidence marking carry no c
     const sec=sess.qt&&sess.qt[i]; if(sec>0) rec.d=Math.round(sec);
     qr.push(rec);
@@ -8346,7 +8349,8 @@ function anReviewHtml(){
   const nav=(t,to,off)=>'<button type="button" class="secondary" style="flex:1;min-height:44px;" onclick="anGo('+to+')"'+(off?' disabled':'')+'>'+t+'</button>';
   return h+'<div class="card" id="anC-'+_anQ+'">'+anCardInner(_anQ)+'</div><div style="display:flex;gap:8px;margin-bottom:12px;">'+nav('\u2039 Previous',_anQ-1,_anQ<=0)+nav('Next \u203a',_anQ+1,_anQ>=n-1)+'</div>';
 }
-function anBodyHtml(){
+function anBodyHtml(){ return anTabsHtml()+anAiHtml(); }
+function anTabsHtml(){
   _anG=[];
   const conf=anConfCard(), tabs=[['r','Review'],['c','Confidence'],['f','Fix first']].filter(t=>t[0]!=='c'||conf);
   const bar='<div class="seg" style="margin:10px 0;">'+tabs.map(t=>'<button type="button" class="'+(_anTab===t[0]?'on':'')+'" aria-pressed="'+(_anTab===t[0])+'" onclick="anSetTab(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>';
@@ -8404,17 +8408,12 @@ function renderAnHist(){
   const S={}; es.forEach(e=>{ const per={}; e.qr.filter(r=>!r.o).forEach(r=>{ const k=r.s+'\u0001'+r.t, x=per[k]||(per[k]={s:r.s,t:r.t,c:[0,0,0,0,0],recs:[]}); x.c[r.g?'csrk'.indexOf(r.g):4]++; x.recs.push(r); });
     Object.values(per).forEach(x=>{ const sj=S[x.s]||(S[x.s]={s:x.s,T:{}}); (sj.T[x.t]=sj.T[x.t]||{n:x.t,tests:[]}).tests.push({e:e,c:x.c,recs:x.recs}); }); });
   const subs=Object.values(S).map(sj=>{ const T=Object.values(sj.T), c=[0,0,0,0,0]; T.forEach(t=>t.tests[0].c.forEach((v,i)=>{ c[i]+=v; })); T.sort((a,b)=>anCmp({c:b.tests[0].c},{c:a.tests[0].c})); return {s:sj.s,T:T,c:c,last:T.map(t=>t.tests[0].e).sort((a,b)=>new Date(b.date)-new Date(a.date))[0]}; }).sort(anCmp);
-  const legend=ANC.map(c=>'<span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+c[2]+';"></i>'+c[1]+'</span>').join('')+'<span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px dashed var(--muted);box-sizing:border-box;"></i>No reason yet</span>';
-  let h='<h3 style="margin:0 0 10px;">Test analysis</h3><div class="muted" style="display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;">'+legend+'</div>';
+  let h='<h3 style="margin:0 0 4px;">Test analysis</h3>';
   if(!subs.length) h+='<p class="muted">No analysed tests yet.</p>';
+  const kinds=c=>c.map((v,i)=>v?'<span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px;"><i style="width:9px;height:9px;border-radius:50%;background:'+(i<4?ANC[i][2]:'#9aa0a6')+';"></i>'+(i<4?ANC[i][1]:'Not tagged')+' '+v+'</span>':'').join('');
   subs.forEach((sj,si)=>{ const open=!!_anHS[sj.s];
     h+='<div style="border:1px solid var(--border);border-radius:14px;padding:2px 12px;margin-top:10px;"><button type="button" onclick="anHTogS('+si+')" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:none;padding:10px 0;min-height:0;text-align:left;color:inherit;"><span><b style="font-size:15px;">'+escH(sj.s)+'</b><br><span class="muted" style="font-size:12px;">'+sj.T.length+' topic'+(sj.T.length>1?'s':'')+' \u00b7 '+anDL(sj.last)+'</span></span><span style="display:flex;align-items:center;gap:8px;flex:none;"><span class="muted" style="font-size:12px;">'+anSm(sj.c)+' wrong</span><span aria-hidden="true" style="display:inline-block;transition:transform .2s;'+(open?'transform:rotate(180deg);':'')+'">'+CHV+'</span></span></button>';
-    if(open) h+=sj.T.map((t,ti)=>{ const L=t.tests[0], key=si+'-'+ti, po=!!_anHP[key], n=t.tests.length-1;
-      let x='<div style="border-top:1px solid var(--border);padding:8px 0;"><div style="display:flex;justify-content:space-between;"><b>'+escH(t.n)+'</b><span class="muted" style="font-size:12px;">'+anDL(L.e)+'</span></div>'+anBarT(L.c,L.e.total)+'<div style="font-size:12px;line-height:1.8;">'+anCounts(L.c)+'</div>';
-      if(n>0) x+='<button type="button" class="secondary" style="width:100%;margin-top:8px;font-size:12px;" onclick="anHTogP(\''+key+'\')">'+(po?'Hide past tests':'Show past tests ('+n+')')+'</button>';
-      if(po) x+=t.tests.slice(1).map((p,j)=>{ const qk=key+'-'+j, qo=!!_anHQ[qk];
-        return '<div style="border-top:1px solid var(--border);margin-top:8px;padding-top:6px;"><div style="display:flex;justify-content:space-between;font-size:12px;"><span class="muted">'+anDL(p.e)+'</span><button type="button" class="secondary" style="padding:2px 9px;font-size:12px;" onclick="anHTogQ(\''+qk+'\')">'+anSm(p.c)+' mistakes \u00b7 questions '+(qo?'\u25B4':'\u25BE')+'</button></div>'+anBarT(p.c,p.e.total)+'<div style="font-size:12px;line-height:1.8;">'+anCounts(p.c)+'</div>'+(qo?anRecs(p.recs):'')+'</div>'; }).join('');
-      return x+'</div>'; }).join('');
+    if(open) h+=sj.T.filter(t=>anSm(t.tests[0].c)).map(t=>'<div style="border-top:1px solid var(--border);padding:8px 0;"><b>'+escH(t.n)+'</b><div style="font-size:12px;line-height:1.8;">'+kinds(t.tests[0].c)+'</div></div>').join('');
     h+='</div>'; });
   host.style.display=''; host.innerHTML=h; window._anHSubs=subs;
 }
@@ -10010,7 +10009,7 @@ function renderProfile(){
   $h('pfExam').value=settings.examName||'';
   renderThemeSeg(); renderLookSeg(); renderSrSettings(); { const ch=$h('autoUnflagChk'); if(ch) ch.checked=autoUnflagOn(); }
   { const m={afwChk:afwOn(),anCm:anOn('cm'),anCr:anOn('cr'),anDa:anOn('da'),anSf:anOn('sf')}; Object.keys(m).forEach(id=>{ const e=$h(id); if(e) e.checked=m[id]; }); const c=$h('anCr'); if(c) c.disabled=!anOn('cm'); const f=$h('anSf'); if(f) f.disabled=!anOn('da'); }
-  { const t=(settings.theme==='dark'||settings.theme==='light')?settings.theme:'auto'; const e=$h('pfThemeSub'); if(e) e.textContent=t==='auto'?'Auto':(t==='dark'?'Dark':'Light'); const r=$h('pfRevSub'); if(r) r.textContent=smartOn()?'Smart revision':'Manual spaced repetition'; }
+  { const t=themePref(); const e=$h('pfThemeSub'); if(e) e.textContent=t==='auto'?'Auto':(t==='dark'?'Dark':'Light'); const r=$h('pfRevSub'); if(r) r.textContent=smartOn()?'Smart revision':'Manual spaced repetition'; }
   { const e=$h('pfPyqSub'); if(e){ const n=Object.keys(pyqManual()).length; e.textContent = n ? n+' number'+(n===1?'':'s')+' changed' : 'Past '+(PYQ_TO-PYQ_FROM+1)+' years, '+PYQ_FROM+' to '+PYQ_TO; } }
   { const e=$h('pfNcertSub'); if(e){ const n=Object.values(ncertCounts()).reduce((a,b)=>a+b,0); e.textContent = n ? fmtN(n)+' questions · download' : 'Being added…'; } }
   $h('pfSolved').textContent=fmtN(totalAttempted()); $h('pfStreak').textContent=($h('streakN')||{}).textContent||'0'; $h('pfTests').textContent=(history||[]).length;
@@ -10466,7 +10465,7 @@ function saveProfile(){
   persistSettings(); renderHome(); renderProfile();
 }
 function renderThemeSeg(){
-  const cur=(settings.theme==='dark'||settings.theme==='light') ? settings.theme : 'auto';
+  const cur=themePref();
   ['light','auto','dark'].forEach(k=>{ const b=$h('thm-'+k); if(b) b.classList.toggle('on',k===cur); });
 }
 function renderLookSeg(){
@@ -10474,7 +10473,7 @@ function renderLookSeg(){
   ['new','classic'].forEach(k=>{ const b=$h('look-'+k); if(b) b.classList.toggle('on',k===cur); });
 }
 function setLookPref(k){ settings.look=(k==='classic')?'classic':'new'; persistSettings(); applyLook(); renderLookSeg(); }
-function setThemePref(k){ settings.theme=k; persistSettings(); applyTheme(); renderThemeSeg(); try{ renderProfile(); }catch(e){} }
+function setThemePref(k){ saveThemePref(k); settings.theme=k; persistSettings(); applyTheme(); renderThemeSeg(); try{ renderProfile(); }catch(e){} }
 function deleteAllFromSettings(){ switchTab('bank'); bkSet('lib'); window.scrollTo(0,0); requestDelete('all'); }
 
 /* ===== Spaced repetition screens: Home tile, start pop-up, review test, Profile settings ===== */
@@ -11405,4 +11404,75 @@ function renderMaskCard(){
       return go(ok);
     }, e=>{ done(); _beginBusy=false; showToast('Could not load the questions: '+errBrief(e),'error'); });
   };
+})();
+
+/* ---- Analyse one finished test with Claude: same no-API share flow as Insights. The reply is kept in the test's history entry, so it syncs. ---- */
+function anAiHtml(){
+  const left=_anW.filter(r=>!r.g).length, saved=_anE.aiReply||'';
+  return '<div class="card"><button type="button" class="primary" style="width:100%;min-height:46px;" onclick="anAiAsk()"'+(left?' disabled':'')+'>Analyse your test by AI</button>'
+   +(left?'<div class="muted" style="font-size:12px;margin-top:6px;">Tag '+left+' more wrong answer'+(left>1?'s':'')+' in Review to unlock.</div>':'')
+   +'<textarea id="anAiBox" rows="3" style="width:100%;margin-top:10px;" placeholder="Paste Claude\u2019s reply here">'+escH(saved)+'</textarea>'
+   +'<button type="button" class="secondary" style="width:100%;margin-top:6px;" onclick="anAiSave()">Save reply</button>'
+   +(saved?'<div style="white-space:pre-wrap;font-size:13px;margin-top:10px;">'+escH(saved)+'</div>':'')+'</div>';
+}
+function anAiSave(){ const t=document.getElementById('anAiBox'); if(!t) return; _anE.aiReply=t.value.trim().slice(0,20000); anSave(); anRefresh(); showToast('Reply saved with this test.','success'); }
+function anAiAsk(){
+  const e=_anE, nm={c:'Conceptual',s:'Silly',r:'Revision void',k:'Knowledge gap'}, cf={s:'Sure',b:'50-50',t:'1 in 3',g:'Guess'};
+  const test=Object.assign({},e); delete test.qr; delete test.aiReply;
+  const questions=(e.qr||[]).map(r=>{ const q=qById(r.i)||{}; return {no:r.n, subject:r.s, topic:r.t, right:!!r.o, seconds:r.d, confidence:cf[r.c], mistakeType:r.o?undefined:nm[r.g], sourceRevised:r.sr?true:undefined, explanationRead:r.er?true:undefined, question:String(q.text||'').slice(0,r.o?200:700), options:r.o?undefined:(q.options||[]).map(o=>o.key+') '+o.text), yourAnswer:r.a, correct:r.k}; });
+  const earlier=(history||[]).filter(x=>x.qr && x.date!==e.date).sort((x,y)=>new Date(y.date)-new Date(x.date)).slice(0,10).map(x=>{ const t={}; x.qr.filter(r=>!r.o).forEach(r=>{ const k=nm[r.g]||'Not tagged'; t[k]=(t[k]||0)+1; }); return {date:x.date, total:x.total, answered:x.qr.length, wrong:t, seconds:x.qr.reduce((s,r)=>s+(r.d||0),0)}; });
+  const prompt=[
+    'You are my exam mentor for UPSC / State PCS. Analyse the attached test file (my-test-analysis.json) in detail.',
+    '',
+    '1. Scorecard: right, wrong, unanswered, and marks gained and lost using the marking scheme in the file.',
+    '2. Why I lost marks: split by mistake type (Conceptual, Silly, Revision void, Knowledge gap) with the marks each cost, and what causes each one for me.',
+    '3. Weak areas: subject and topic wise, worst first, saying what kind of weakness each is.',
+    '4. Every wrong question, by its number: why the correct answer is right, what trapped me, and the one fact or concept to remember.',
+    '5. Mistake patterns: in this test and compared with my earlier tests. Am I improving or repeating?',
+    '6. Time management (I struggled with this in my last attempt): average time per question, slowest questions, rushed ones I got wrong, time sunk into wrong answers, and a pacing plan with a skip limit and checkpoints for the next test.',
+    '7. Guessing strategy: accuracy and net marks for Sure, 50-50, 1 in 3 and Guess, and when I should attempt or leave a question.',
+    '8. What to revise next: a priority list and a 7-day plan.',
+    '9. Three measurable targets for my next test, and anything else that would help me do well.',
+    '',
+    'Rules: be direct and honest, no empty praise. Take my numbers only from the file and say when there is not enough data. If an answer key looks wrong, tell me. Write in plain text with short headings and short lines, no tables, so it reads well when pasted back into my app.'
+  ].join('\n');
+  const data=JSON.stringify({instructions:prompt, note:'Unanswered questions are not listed. seconds is time spent on that question.', test, questions, earlierTests:earlier});
+  try{ navigator.clipboard.writeText(prompt).catch(()=>{}); }catch(x){}   // backup: some phones drop the text when a file is shared
+  aiOpenClaude({file:new Blob([data],{type:'application/json'}), fname:'my-test-analysis.json', prompt});
+}
+
+/* ---- Unfinished test, hidden Mapping places and notifications follow the account (users/{uid}/meta). Written only when something changed. ---- */
+(function(){
+  const SIG='gc_sess_sig', MB='gc_map_base';
+  const sig=s=>s?JSON.stringify([s.ids,s.answers,s.cur,s.cf]):'';
+  const ref=n=>dbNS.doc('meta/'+n);
+  const push=(s,t)=>{ if(!dbNS) return; const g=sig(s); if(g===(localStorage.getItem(SIG)||'')) return; ref('session1').set({j:s?JSON.stringify(s):'', t}).then(()=>localStorage.setItem(SIG,g)).catch(()=>{}); };
+  const clear0=clearSession;
+  clearSession=function(){ clear0(); push(null,Date.now()); };
+  const leave=()=>{ const s=loadLS(SESS_KEY,null); if(s) push(s,s.savedAt); };
+  async function pullSession(){
+    if(session && !session.done) return;
+    const snap=await ref('session1').get(), d=snap.exists?snap.data():null, local=await loadSavedSession(), g=sig(local);
+    if(local && g!==(localStorage.getItem(SIG)||'') && (!d || local.savedAt>d.t)){ push(local,local.savedAt); return; }
+    if(!d || (session && !session.done)) return;
+    const box=document.getElementById('resumeBox');
+    if(d.j){ const r=JSON.parse(d.j); localStorage.setItem(SIG,sig(r)); if(sig(r)===g) return;
+      localStorage.setItem(SESS_KEY,d.j); if(useIdb) await idbSet(SESS_KEY,r); if(box) box.remove(); askResumeTest(r); }
+    else if(local && d.t>local.savedAt){ clear0(); if(box) box.remove(); localStorage.setItem(SIG,''); }
+  }
+  async function pullDevice(){
+    const snap=await ref('device1').get(), d=snap.exists?snap.data():{};
+    const L=loadLS('gc_map_gone',[]), B=loadLS(MB,[]), R=d.map||[];
+    const map=[...new Set([...R,...L])].filter(x=>!(B.includes(x) && (!L.includes(x) || !R.includes(x))));
+    const seen=new Map(); [...(d.notif||[]),...loadLS('gc_notif',[])].forEach(n=>{ const k=n.t+'|'+n.m, o=seen.get(k); seen.set(k,{t:n.t,m:n.m,s:(n.s||(o&&o.s))?1:0}); });
+    const notif=[...seen.values()].sort((x,y)=>y.t-x.t).slice(0,50);
+    saveLS('gc_map_gone',map); saveLS('gc_notif',notif); if(window.tmNotifReload) window.tmNotifReload();
+    if(JSON.stringify([map,notif])!==JSON.stringify([R,d.notif||[]])) await ref('device1').set({map,notif});
+    saveLS(MB,map);
+  }
+  let last=0;
+  const sync=async()=>{ if(!dbNS || Date.now()-last<60000) return; last=Date.now(); try{ await pullSession(); }catch(e){ console.warn(e); } try{ await pullDevice(); }catch(e){ console.warn(e); } };
+  const boot=setInterval(()=>{ if(dbNS && _setRead){ clearInterval(boot); sync(); } },2000);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden){ leave(); last=0; if(dbNS) pullDevice().catch(()=>{}); } else sync(); });
+  window.addEventListener('pagehide',leave);
 })();

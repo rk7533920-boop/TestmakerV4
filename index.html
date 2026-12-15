@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Test Maker">
-<script>try{var _s=JSON.parse(localStorage.getItem("gc_settings")||"{}"),_t=_s&&_s.theme;if(!_t||_t==="auto")_t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",_t==="dark"?"dark":"light")}catch(e){}</script>
+<script>try{var _s=JSON.parse(localStorage.getItem("gc_settings_cache")||localStorage.getItem("gc_settings")||"{}"),_t=localStorage.getItem("gc_theme")||(_s&&_s.theme);if(!_t||_t==="auto")_t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",_t==="dark"?"dark":"light")}catch(e){}</script>
 <script>try{document.documentElement.setAttribute("data-look",localStorage.getItem("gc_look2")==="new"?"new":"classic")}catch(e){}</script>
 
 <style>
@@ -1662,7 +1662,7 @@ Ans. (b)
   <button class="primary" onclick="finishTest()">Finish test</button>
 </div>
 
-<script src="app.js?v=dd6f9950a2" charset="utf-8"></script>
+<script src="app.js?v=2fd5ed4f9c" charset="utf-8"></script>
 <!-- ===== Friendly Duels (live head-to-head). Needs the Firestore rules + TTL policies listed in the setup note below. ===== -->
 <style id="duelCss">
 #duelRoot{position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--text);display:none;overflow:auto;padding-top:env(safe-area-inset-top,0);font-family:Poppins,sans-serif}
@@ -2345,6 +2345,7 @@ wrap('opShow',()=>{
 /* notifications (kept on this device) */
 let N=[]; try{ N=JSON.parse(localStorage.getItem('gc_notif'))||[]; }catch(e){}
 const save=()=>{ try{ localStorage.setItem('gc_notif',JSON.stringify(N)); }catch(e){} const d=$('bellDot'); if(d) d.style.display=N.some(n=>!n.s)?'block':'none'; };
+window.tmNotifReload=()=>{ try{ N=JSON.parse(localStorage.getItem('gc_notif'))||[]; }catch(e){} save(); };
 function add(m){ m=String(m||'').trim(); if(!m || (N[0]&&N[0].m===m&&Date.now()-N[0].t<6e4)) return; N.unshift({t:Date.now(),m,s:0}); N=N.slice(0,50); save(); }
 const st=$('storageBtn'), bell=st.cloneNode(false); bell.id='bellBtn'; bell.title='Notifications'; bell.setAttribute('aria-label','Notifications');
 bell.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span id="bellDot" class="acct-dot"></span>';

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mapping</title>
-<script>try{var _s=JSON.parse(localStorage.getItem("gc_settings")||"{}"),_t=_s&&_s.theme;if(!_t||_t==="auto")_t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",_t==="dark"?"dark":"light")}catch(e){}</script>
+<script>try{var _s=JSON.parse(localStorage.getItem("gc_settings_cache")||localStorage.getItem("gc_settings")||"{}"),_t=localStorage.getItem("gc_theme")||(_s&&_s.theme);if(!_t||_t==="auto")_t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",_t==="dark"?"dark":"light")}catch(e){}</script>
 <style>
 :root{--bg:#F5F5FA;--card:#fff;--text:#14183B;--muted:#6B6F8D;--border:#E4E5F1;--ink:#14183B;--ink-text:#fff;--brand-bg:#EDEEFB;--accent-bg:#FFF3C4;--green-bg:#DDF5EC;--land:#E9E6DA;--sea:#DCE9FB;--wtr:#9DBDEF;--line:#9A9EBB;--mtn:#9A7A55;--snow:#FFFFFF;--des:#EBD9A0;--plt:#CDB98F;--c-warn:#D9730D;--c-danger:#E23E4A;--c-acc:#2F6FDE;--c-pri:#14183B;--c-ok:#0F9D7F}
 :root[data-theme="dark"]{--bg:#0D1024;--card:#171B3A;--text:#F1F2FF;--muted:#A2A6C8;--border:#2A2F58;--ink:#FFD84D;--ink-text:#0D1024;--brand-bg:#2B2F5E;--accent-bg:#3A3420;--green-bg:#0F2F2B;--land:#262B52;--sea:#13214A;--wtr:#4F7FD0;--line:#5A6090;--mtn:#B8946A;--snow:#E9EEFF;--des:#5A5032;--plt:#6B5C3E;--c-warn:#FFA94D;--c-danger:#FF6B73;--c-acc:#7FA8FF;--c-pri:#FFD84D;--c-ok:#3DD6A8}
