@@ -497,3 +497,20 @@ Owner approved three fixes after a check of the chapter list work (builds 75 to 
 - Progress tile: subject > topic > weakness type only (no questions, past-test lists no longer shown; data kept).
 - Theme is per device (`gc_theme`). Unfinished test (`meta/session1`), hidden map places and notifications (`meta/device1`) sync.
 - Detailed analysis: "Analyse your test by AI" unlocks when every wrong answer is tagged; reply saved in the history entry (`aiReply`).
+
+
+## index-83: test analysis by AI
+- `anAiAsk` copies prompt + test data as one text and opens claude.ai/new (no file share: phones delivered only the prompt).
+- The AI card (`anAiHtml`) is shown only at the bottom of the Fix first tab.
+- `APP_BUILD = 'index-83'`; `sw.js` unchanged.
+
+
+## index-84: Planner
+- The calendar shows even with no plan (`plRender` no-plan branch adds `plCalHtml(plEnsure(),[],[])`).
+- Plan setup: per subject a Plan tick, Finish by (chips + date), Topics to cover, and the old question number (kept, now filled from the topics). `pl.topics` (optional) limits coverage, Practise and today's test to those topics via `plTopicOk`.
+
+
+## index-85
+- Open Claude (one-pagers, Insights): copies prompt + data as one text and opens claude.ai/new; the Download buttons still make files.
+- Plan setup: the question-number box is now a hidden field filled from the ticked topics.
+- Planner card: topic path (`plTopicPathHtml`) in the reading stage: Done / You are here / Next, per topic.

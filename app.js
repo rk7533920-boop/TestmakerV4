@@ -3612,7 +3612,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-82';
+const APP_BUILD = 'index-85';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -6769,23 +6769,15 @@ async function opDownload(){
   catch(e){ showToast((e && e.message) || 'Could not make the file.','error'); }
 }
 async function opOpenClaude(){
-  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && typeof navigator.canShare==='function' && !inClaudeViewer();
-  let w=null; if(!mobile){ try{ w=window.open('','_blank'); }catch(e){} }   // opened now so the browser does not block it after the file is built
+  let w=null; try{ w=window.open('','_blank'); }catch(e){}   // opened in the same tap so the browser does not block it
   try{
     const f=await opBuild(), prompt=$h('opPrompt')?$h('opPrompt').value:opCustomPrompt();
-    if(mobile){
-      const file=new File([f.text],f.fname,{type:'application/json'});
-      if(navigator.canShare({files:[file]})){
-        try{ await navigator.share({files:[file], title:'One-pager source', text:prompt}); return; }
-        catch(e){ if(e && e.name==='AbortError') return; if(e && e.name==='NotAllowedError'){ showToast('The file is ready. Tap Open Claude again.','info'); return; } }
-      }
-    }
-    await shareFile(f.text,f.fname);
-    try{ await navigator.clipboard.writeText(prompt); }catch(e){}
-    const url='https://claude.ai/new?q='+encodeURIComponent(prompt);
+    const d=JSON.parse(f.text); delete d.instructions;
+    const ok=await copyText(prompt+'\n\n(The source data is pasted below this message instead of being attached as a file.)\n\nDATA (JSON):\n'+JSON.stringify(d));
+    const url='https://claude.ai/new';
     if(w){ w.location.href=url; } else window.open(url,'_blank');
-    showToast('File downloaded. In Claude, attach it with the + button and send.','success');
-  }catch(e){ if(w) try{ w.close(); }catch(x){} showToast((e && e.message) || 'Could not make the file.','error'); }
+    showToast(ok?'Copied \u2713 Paste it in Claude and send.':'Could not copy. Tap Open Claude again.', ok?'success':'error');
+  }catch(e){ if(w) try{ w.close(); }catch(x){} showToast((e && e.message) || 'Could not make the data.','error'); }
 }
 /* ===== Insights from Claude (build index-63) =====
    Progress tab card above "All my tests". The app builds a compact summary of the student's preparation on this device (read-only: nothing in the bank, history or
@@ -6901,23 +6893,14 @@ async function aiCopy(){
   catch(e){ showToast((e&&e.message)||'Could not make the summary.','error'); }
 }
 async function aiOpenClaude(pre){
-  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && typeof navigator.canShare==='function' && !inClaudeViewer();
-  let w=null; if(!mobile){ try{ w=window.open('','_blank'); }catch(e){} }   // opened now so the browser does not block it after the file is built
+  let w=null; try{ w=window.open('','_blank'); }catch(e){}   // opened in the same tap so the browser does not block it
   try{
     const f=pre||await aiBuild();
-    if(mobile){
-      const file=new File([f.file],f.fname,{type:'application/json'});
-      if(navigator.canShare({files:[file]})){
-        try{ await navigator.share({files:[file], title:'My progress summary', text:f.prompt}); return; }
-        catch(e){ if(e && e.name==='AbortError') return; if(e && e.name==='NotAllowedError'){ showToast('The file is ready. Tap Open Claude again.','info'); return; } }
-      }
-    }
-    await shareFile(f.file,f.fname);
-    try{ await navigator.clipboard.writeText(f.prompt); }catch(e){}
-    const url='https://claude.ai/new?q='+encodeURIComponent(f.prompt);
+    const ok=await copyText(f.plain);
+    const url='https://claude.ai/new';
     if(w){ w.location.href=url; } else window.open(url,'_blank');
-    showToast('File downloaded. In Claude, attach it with the + button and send.','success');
-  }catch(e){ if(w) try{ w.close(); }catch(x){} showToast((e && e.message) || 'Could not make the file.','error'); }
+    showToast(ok?'Copied \u2713 Paste it in Claude and send.':'Could not copy. Tap Open Claude again.', ok?'success':'error');
+  }catch(e){ if(w) try{ w.close(); }catch(x){} showToast((e && e.message) || 'Could not make the summary.','error'); }
 }
 /* Claude's reply, kept in the app (last 5, newest first) */
 function aiReplyErr(m){ const e=$h('aiReplyErr'); if(e) e.textContent=m||''; }
@@ -8349,13 +8332,13 @@ function anReviewHtml(){
   const nav=(t,to,off)=>'<button type="button" class="secondary" style="flex:1;min-height:44px;" onclick="anGo('+to+')"'+(off?' disabled':'')+'>'+t+'</button>';
   return h+'<div class="card" id="anC-'+_anQ+'">'+anCardInner(_anQ)+'</div><div style="display:flex;gap:8px;margin-bottom:12px;">'+nav('\u2039 Previous',_anQ-1,_anQ<=0)+nav('Next \u203a',_anQ+1,_anQ>=n-1)+'</div>';
 }
-function anBodyHtml(){ return anTabsHtml()+anAiHtml(); }
+function anBodyHtml(){ return anTabsHtml(); }
 function anTabsHtml(){
   _anG=[];
   const conf=anConfCard(), tabs=[['r','Review'],['c','Confidence'],['f','Fix first']].filter(t=>t[0]!=='c'||conf);
   const bar='<div class="seg" style="margin:10px 0;">'+tabs.map(t=>'<button type="button" class="'+(_anTab===t[0]?'on':'')+'" aria-pressed="'+(_anTab===t[0])+'" onclick="anSetTab(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>';
   if(_anTab==='c') return bar+conf;
-  if(_anTab==='f') return bar+'<div class="card">'+anSummaryHtml()+'</div>'+(_anW.length?'<div class="card"><h3 style="margin:0 0 4px;">Fix the biggest first</h3><div id="anRank">'+anRankHtml()+'</div></div>':'');
+  if(_anTab==='f') return bar+'<div class="card">'+anSummaryHtml()+'</div>'+(_anW.length?'<div class="card"><h3 style="margin:0 0 4px;">Fix the biggest first</h3><div id="anRank">'+anRankHtml()+'</div></div>':'')+anAiHtml();   // the only place the AI analysis card is shown
   return bar+anReviewHtml();
 }
 function anSetTab(t){ _anTab=t; anRefresh(); }
@@ -8966,9 +8949,11 @@ function plSeenSave(){ if(!plSeen) return; const a=Array.from(plSeen); try{ idbS
 function plAdd(s,n){ return plDS(dayStrN(s)+n); }
 function plDS(n){ const d=new Date(n*864e5); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); }
 function plFmt(s){ if(!s) return ''; const p=s.split('-').map(Number); return new Date(p[0],p[1]-1,p[2]).toLocaleDateString(undefined,{day:'numeric',month:'short'}); }
+function plTopicOk(P,q){ const pl=P&&P.subs&&P.subs[q.subject||'General']; return !(pl&&pl.topics&&pl.topics.length&&pl.topics.indexOf(q.topic||'General')<0); }   // a plan may cover only some topics of a subject
 function plCover(){
-  const m={}, S=plSeen||new Set();
+  const m={}, S=plSeen||new Set(), _P=plP();
   liveBank().forEach(q=>{
+    if(!plTopicOk(_P,q)) return;
     const s=q.subject||'General', o=m[s]||(m[s]=plEC()); o.t++; const n=q.attemptCount||0;
     if(n>0){ o.a++; if(n>1) o.c2++; if(n>2) o.c3++; if(n>3) o.c4++; if(q.flagged){ o.fl++; if(n<=1) o.f1++; if(n<=2) o.f2++; if(n<=3) o.f3++; } }
     else if(S.has(q.id)) o.s++;
@@ -9247,7 +9232,7 @@ async function plStartTodayN(n){      // n = how many to do now; 0 = everything 
       const q=T.q[s]; if(!P.subs[s]||q.skip||!(q.n>0)) continue;
       const c=T.c[s]||{f:0,r:0}, rem=q.n-(q.k==='r'?c.r:c.f); if(rem<=0) continue;
       const bk=q.bk||1;
-      const pool=liveBank().filter(x=>(x.subject||'General')===s && (q.k==='r' ? (x.flagged&&(x.attemptCount||0)>=1&&(x.attemptCount||0)<=bk) : !((x.attemptCount||0)>0) && !plSeen.has(x.id)));
+      const pool=liveBank().filter(x=>(x.subject||'General')===s && plTopicOk(plP(),x) && (q.k==='r' ? (x.flagged&&(x.attemptCount||0)>=1&&(x.attemptCount||0)<=bk) : !((x.attemptCount||0)>0) && !plSeen.has(x.id)));
       if(pool.length) items.push({pool:pool, take:Math.min(rem,pool.length)});
     }
     const total=items.reduce((a,x)=>a+x.take,0);
@@ -9268,7 +9253,7 @@ var PL_RANK={overdue:0,behind:1,on:2,open:3,ahead:4,ready:5,wait:6,complete:9};
 function plStageName(o){ return o.k===0?'Reading':'Review '+o.k; }
 function plRender(){
   const box=$h('plBody'); if(!box) return;
-  if(!plHas()){ box.innerHTML='<div class="card"><p class="muted" style="margin:0;">No plans yet.</p><div class="pl-btns"><button class="secondary" onclick="plBrkOpen()">Set breaks and off days first</button></div></div>'; plList=[]; return; }
+  if(!plHas()){ box.innerHTML='<div class="card"><p class="muted" style="margin:0;">No plans yet. Plan a subject, or just use the calendar below for breaks and tests.</p><div class="pl-btns"><button class="primary" onclick="plOpenSetup()">Plan a subject</button><button class="secondary" onclick="plBrkOpen()">Set breaks and off days first</button></div></div>'+plCalHtml(plEnsure(),[],[]); plList=[]; return; }
   if(!plSeen){ plSeenLoad().then(()=>{ try{ plRender(); }catch(e){} }); box.innerHTML='<p class="muted">Loading\u2026</p>'; return; }
   const P=plP(), cov=plCover(), bal=plBalance(P,cov), names=Object.keys(P.subs);
   const items=names.map(s=>({s,inf:plInfo(P,s,P.subs[s],cov[s]||plEC())})).filter(x=>x.inf);
@@ -9656,6 +9641,18 @@ function plBalHtml(P,bal,names){
   return h;
 }
 function plPlanned(inf,pl){ return !!(pl.blocks&&pl.blocks.length); }
+function plTopicRows(s,pl){
+  const S=plSeen||new Set(), T={}, ord=[];
+  liveBank().forEach(q=>{ if((q.subject||'General')!==s) return; const t=q.topic||'General'; if(pl.topics&&pl.topics.length&&pl.topics.indexOf(t)<0) return; let o=T[t]; if(!o){ o=T[t]={t:t,n:0,c:0}; ord.push(o); } o.n++; if((q.attemptCount||0)>0||S.has(q.id)) o.c++; });
+  return ord;
+}
+function plTopicPathHtml(s,pl){
+  const rows=plTopicRows(s,pl); if(rows.length<2) return '';
+  let here=-1; rows.forEach((o,k)=>{ o.done=o.c*100>=o.n*PL_PASS; if(here<0&&!o.done) here=k; });
+  const li=rows.slice(0,6).map((o,k)=>{ const st=o.done?'d':(k===here?'h':''), tx=o.done?'Done':(k===here?'You are here \u00b7 ':'')+(o.c?fmtN(o.c)+' of '+fmtN(o.n):'Next \u00b7 '+fmtN(o.n)+' questions');
+    return '<div class="pl-tp '+st+'"><i></i><span>'+escH(o.t)+'</span><small>'+tx+'</small></div>'; }).join('');
+  return '<div class="pl-path">'+li+(rows.length>6?'<div class="pl-cap"><span>+ '+(rows.length-6)+' more topics</span></div>':'')+'</div>';
+}
 function plCardHtml(i,s,pl,inf,bal){
   const chip=(t,c)=>'<span class="pl-chip '+c+'">'+t+'</span>';
   const nm=escH(s), cur=inf.cur, stg=inf.stg;
@@ -9700,6 +9697,7 @@ function plCardHtml(i,s,pl,inf,bal){
   const fl=bal.flag[s]; if(fl==='over') note+=(note?' ':'')+'Taking more than its planned time.'; else if(fl==='low') note+=(note?' ':'')+'Getting less than its planned time.';
   if(stg.c4>0) note+=(note?' ':'')+fmtN(stg.c4)+' question'+(stg.c4>1?'s have':' has')+' been practised 4 or more times.';
   if(note) h+='<p class="pl-note">'+note+'</p>';
+  if(cur&&cur.k===0&&!cur.blocked) h+=plTopicPathHtml(s,pl);
   if(cur){
     const n=Math.min(cur.avail,100,Math.max(cur.need,10)), ok=n>0&&cur.status!=='wait';
     const pr='<button class="'+(cur.k>0&&cur.canMark?'secondary':'primary')+'" '+(ok?'':'disabled ')+'onclick="plPractise('+i+')">Practise '+(n>0?n:'')+'</button>';
@@ -9716,7 +9714,7 @@ async function plPractise(i){
   await plSeenLoad();
   const cov=plCover(), inf=plInfo(P,s,pl,cov[s]||plEC()); if(!inf||!inf.cur) return;
   const cur=inf.cur, k=cur.k;
-  const pool=liveBank().filter(q=>(q.subject||'General')===s && (k>0 ? (q.flagged&&(q.attemptCount||0)>=1&&(q.attemptCount||0)<=k) : !((q.attemptCount||0)>0) && !plSeen.has(q.id)));
+  const pool=liveBank().filter(q=>(q.subject||'General')===s && plTopicOk(P,q) && (k>0 ? (q.flagged&&(q.attemptCount||0)>=1&&(q.attemptCount||0)<=k) : !((q.attemptCount||0)>0) && !plSeen.has(q.id)));
   if(!pool.length){ showToast('Nothing left to practise here.','info'); return; }
   const n=Math.min(pool.length,100,Math.max(cur.need,10)), d=leanBusy('Choosing questions\u2026');
   try{ startPractice(await pickUniqA(pool,n,true)); } finally{ d(); }
@@ -9843,15 +9841,34 @@ function plOpenSetup(){
   if(!names.length){ showToast('Add some questions first.','warn'); return; }
   $h('plBud').textContent=fmtN(plBud());
   $h('plFrom').value=localDayStr();
-  $h('plSetupRows').innerHTML=names.map((s,i)=>{ const pl=P.subs[s]||{}, c=cov[s]||{t:0}, rb=(pl.blocks||[]).find(b=>b.t==='r');
-    return '<div class="pl-srow" data-i="'+i+'"><div class="pl-sname"><b>'+escH(s)+'</b><small>'+fmtN(c.t)+' added'+(rb&&rb.s&&rb.e?' \u00b7 reading '+plFmt(rb.s)+' to '+plFmt(rb.e):'')+'</small></div><div class="pl-in2" style="grid-template-columns:1fr;"><label>Questions to practise<input class="num-input pl-n" type="number" min="0" inputmode="numeric" value="'+(pl.n||'')+'"></label></div></div>'; }).join('');
-  window._plNames=names;
+  const TB={}; liveBank().forEach(q=>{ const sj=q.subject||'General', tp=q.topic||'General'; TB[sj]=TB[sj]||{}; TB[sj][tp]=(TB[sj][tp]||0)+1; });
+  const sum=o=>Object.keys(o||{}).reduce((x,k)=>x+o[k],0), fins=[['Auto',0],['2 weeks',14],['1 month',30],['2 months',60]];
+  $h('plSetupRows').innerHTML=names.map((s,i)=>{ const pl=P.subs[s], tp=TB[s]||{}, tn=Object.keys(tp), sel=pl&&pl.topics?pl.topics:tn, rb=((pl&&pl.blocks)||[]).find(b=>b.t==='r');
+    const tq=sel.reduce((x,k)=>x+(tp[k]||0),0);
+    return '<div class=\"pl-srow\" data-i=\"'+i+'\"><label class=\"pl-sname\" style=\"align-items:center;cursor:pointer;\"><span style=\"display:flex;align-items:center;gap:10px;\"><input type=\"checkbox\" class=\"pl-on\" '+(pl?'checked ':'')+'onchange=\"plSetupCalc(this)\" style=\"width:20px;height:20px;\"><b>'+escH(s)+'</b></span><small>'+fmtN(sum(tp))+' added'+(rb&&rb.s&&rb.e?' \u00b7 reading '+plFmt(rb.s)+' to '+plFmt(rb.e):'')+'</small></label>'
+     +'<div class=\"pl-opts\" style=\"display:'+(pl?'block':'none')+';\"><div class=\"pl-cap\" style=\"margin:8px 0 4px;\"><b>Finish by</b></div><div style=\"display:flex;flex-wrap:wrap;gap:6px;\">'+fins.map(f=>'<button type=\"button\" class=\"secondary sm\" onclick=\"plSetFin(this,'+f[1]+')\">'+f[0]+'</button>').join('')+'</div>'
+     +'<input type=\"date\" class=\"pf-field pl-e\" value=\"'+(rb&&rb.e?rb.e:'')+'\" oninput=\"plSetupCalc(this)\" style=\"width:100%;box-sizing:border-box;margin:8px 0 0;\">'
+     +(tn.length>1?'<details style=\"margin-top:8px;\"><summary style=\"min-height:40px;cursor:pointer;\"><b>Topics</b> <small class=\"muted\">(untick what to skip)</small></summary>'+tn.map(t=>'<label style=\"display:flex;align-items:center;gap:10px;min-height:40px;\"><input type=\"checkbox\" class=\"pl-t\" value=\"'+escH(t)+'\" data-c=\"'+tp[t]+'\" '+(sel.indexOf(t)>=0?'checked ':'')+'onchange=\"plSetupCalc(this)\" style=\"width:20px;height:20px;\"><span style=\"flex:1;\">'+escH(t)+'</span><small class=\"muted\">'+fmtN(tp[t])+' questions</small></label>').join('')+'</details>':'')
+     +'<input type=\"hidden\" class=\"pl-n\" value=\"'+tq+'\"><div class=\"pl-line pl-ok\" style=\"margin-top:8px;\"></div></div></div>'; }).join('');
+  document.querySelectorAll('#plSetupRows .pl-srow').forEach(r=>plSetupCalc(r.querySelector('.pl-n'),true));
+  window._plNames=names; window._plTop=TB;
   $h('plOverlay').classList.add('open');
+}
+function plSetFin(btn,days){ const row=btn.closest('.pl-srow'), f=$h('plFrom').value||localDayStr(); row.querySelector('.pl-e').value=days?plDS(dayStrN(f)+days):''; plSetupCalc(btn); }
+function plSetupCalc(el,init){
+  const row=el.closest('.pl-srow'); if(!row) return; const on=row.querySelector('.pl-on').checked, nEl=row.querySelector('.pl-n'), tb=[...row.querySelectorAll('.pl-t')];
+  row.querySelector('.pl-opts').style.display=on?'block':'none'; if(!on) return;
+  const tq=tb.length?tb.filter(x=>x.checked).reduce((a,x)=>a+(+x.dataset.c||0),0):((window._plTop||{})[(window._plNames||[])[+row.dataset.i]]?Object.values(window._plTop[window._plNames[+row.dataset.i]]).reduce((a,v)=>a+v,0):0);
+  nEl.value=tq;
+  const n=parseInt(nEl.value)||0, e=row.querySelector('.pl-e').value, B=plBud(), box=row.querySelector('.pl-line'); box.className='pl-line pl-ok';
+  if(!n){ box.className='pl-line pl-warn'; box.textContent='Tick at least one topic.'; return; }
+  if(e){ const f=$h('plFrom').value||localDayStr(), days=Math.max(1,plStudyCount(dayStrN(f),dayStrN(e),plCfg(plP()))), per=Math.ceil(n/days); if(per>B) box.className='pl-line pl-warn'; box.textContent=fmtN(n)+' questions. About '+fmtN(per)+' a day, done by '+plFmt(e)+'. '+(per>B?'Above your daily goal of '+fmtN(B)+'.':'Fits your daily goal.'); }
+  else box.textContent=fmtN(n)+' questions. At your daily goal of '+fmtN(B)+' that is about '+Math.ceil(n/B)+' days.';
 }
 function plCloseSetup(){ $h('plOverlay').classList.remove('open'); }
 function plSaveSetup(){
   const P=plEnsure(), cov=plCover(), td=localDayStr(), names=window._plNames||[];
-  const rows=[]; document.querySelectorAll('#plSetupRows .pl-srow').forEach(row=>{ const s=names[+row.dataset.i]; if(s!=null) rows.push({s,n:Math.max(0,parseInt(row.querySelector('.pl-n').value)||0)}); });
+  const rows=[]; document.querySelectorAll('#plSetupRows .pl-srow').forEach(row=>{ const s=names[+row.dataset.i]; if(s==null) return; const on=row.querySelector('.pl-on').checked, tb=[...row.querySelectorAll('.pl-t')], tk=tb.filter(x=>x.checked).map(x=>x.value); rows.push({s,n:on?Math.max(0,parseInt(row.querySelector('.pl-n').value)||0):0,topics:(!tb.length||tk.length===tb.length)?null:tk,end:row.querySelector('.pl-e').value||null}); });
   const fresh=rows.filter(r=>r.n>0&&!(P.subs[r.s]&&(P.subs[r.s].blocks||[]).some(b=>b.t==='r')));
   if(fresh.length&&dayGoal()<100){
     const tot=fresh.reduce((a,r)=>a+r.n,0);
@@ -9862,11 +9879,14 @@ function plSaveSetup(){
   rows.forEach(r=>{
     const s=r.s, n=r.n;
     if(!n){ delete P.subs[s]; return; }
-    const c=cov[s]||plEC(); let pl=P.subs[s]; if(!pl) pl=P.subs[s]={n:n,blocks:[]}; pl.n=n; if(!pl.blocks) pl.blocks=[];
+    let pl=P.subs[s]; if(!pl) pl=P.subs[s]={n:n,blocks:[]}; pl.n=n; if(!pl.blocks) pl.blocks=[]; if(r.topics) pl.topics=r.topics; else delete pl.topics;
+    const c=plCover()[s]||plEC();
     if(!pl.blocks.some(b=>b.t==='r')){
       const stg=plStages(pl,c,P), b0=c.a+c.s, rem=stg?Math.max(1,stg.T1-b0):1, pr=plPropose(P,cov,'r',rem,from,null);
+      if(r.end&&dayStrN(r.end)>=dayStrN(pr.s)) pr.e=r.end;
       pl.blocks.unshift({t:'r',s:pr.s,e:pr.e,from:'',to:'',done:null,b0});
     }
+    else if(r.end){ const rb=pl.blocks.find(b=>b.t==='r'); if(rb&&rb.s&&dayStrN(r.end)>=dayStrN(rb.s)) rb.e=r.end; }
   });
   P.today=null;
   persistSettings(); plCloseSetup(); plRender();
@@ -11410,7 +11430,7 @@ function renderMaskCard(){
 function anAiHtml(){
   const left=_anW.filter(r=>!r.g).length, saved=_anE.aiReply||'';
   return '<div class="card"><button type="button" class="primary" style="width:100%;min-height:46px;" onclick="anAiAsk()"'+(left?' disabled':'')+'>Analyse your test by AI</button>'
-   +(left?'<div class="muted" style="font-size:12px;margin-top:6px;">Tag '+left+' more wrong answer'+(left>1?'s':'')+' in Review to unlock.</div>':'')
+   +(left?'<div class="muted" style="font-size:12px;margin-top:6px;">Tag '+left+' more wrong answer'+(left>1?'s':'')+' in Review to unlock.</div>':'<div class="muted" style="font-size:12px;margin-top:6px;">Copies your test data and opens Claude. Long-press the message box, tap Paste, then send.</div>')
    +'<textarea id="anAiBox" rows="3" style="width:100%;margin-top:10px;" placeholder="Paste Claude\u2019s reply here">'+escH(saved)+'</textarea>'
    +'<button type="button" class="secondary" style="width:100%;margin-top:6px;" onclick="anAiSave()">Save reply</button>'
    +(saved?'<div style="white-space:pre-wrap;font-size:13px;margin-top:10px;">'+escH(saved)+'</div>':'')+'</div>';
@@ -11422,9 +11442,9 @@ function anAiAsk(){
   const questions=(e.qr||[]).map(r=>{ const q=qById(r.i)||{}; return {no:r.n, subject:r.s, topic:r.t, right:!!r.o, seconds:r.d, confidence:cf[r.c], mistakeType:r.o?undefined:nm[r.g], sourceRevised:r.sr?true:undefined, explanationRead:r.er?true:undefined, question:String(q.text||'').slice(0,r.o?200:700), options:r.o?undefined:(q.options||[]).map(o=>o.key+') '+o.text), yourAnswer:r.a, correct:r.k}; });
   const earlier=(history||[]).filter(x=>x.qr && x.date!==e.date).sort((x,y)=>new Date(y.date)-new Date(x.date)).slice(0,10).map(x=>{ const t={}; x.qr.filter(r=>!r.o).forEach(r=>{ const k=nm[r.g]||'Not tagged'; t[k]=(t[k]||0)+1; }); return {date:x.date, total:x.total, answered:x.qr.length, wrong:t, seconds:x.qr.reduce((s,r)=>s+(r.d||0),0)}; });
   const prompt=[
-    'You are my exam mentor for UPSC / State PCS. Analyse the attached test file (my-test-analysis.json) in detail.',
+    'You are my exam mentor for UPSC / State PCS. Analyse my test data (JSON, at the end of this message) in detail.',
     '',
-    '1. Scorecard: right, wrong, unanswered, and marks gained and lost using the marking scheme in the file.',
+    '1. Scorecard: right, wrong, unanswered, and marks gained and lost using the marking scheme in the data.',
     '2. Why I lost marks: split by mistake type (Conceptual, Silly, Revision void, Knowledge gap) with the marks each cost, and what causes each one for me.',
     '3. Weak areas: subject and topic wise, worst first, saying what kind of weakness each is.',
     '4. Every wrong question, by its number: why the correct answer is right, what trapped me, and the one fact or concept to remember.',
@@ -11434,11 +11454,12 @@ function anAiAsk(){
     '8. What to revise next: a priority list and a 7-day plan.',
     '9. Three measurable targets for my next test, and anything else that would help me do well.',
     '',
-    'Rules: be direct and honest, no empty praise. Take my numbers only from the file and say when there is not enough data. If an answer key looks wrong, tell me. Write in plain text with short headings and short lines, no tables, so it reads well when pasted back into my app.'
+    'Rules: be direct and honest, no empty praise. Take my numbers only from the data and say when there is not enough data. If an answer key looks wrong, tell me. Write in plain text with short headings and short lines, no tables, so it reads well when pasted back into my app.'
   ].join('\n');
-  const data=JSON.stringify({instructions:prompt, note:'Unanswered questions are not listed. seconds is time spent on that question.', test, questions, earlierTests:earlier});
-  try{ navigator.clipboard.writeText(prompt).catch(()=>{}); }catch(x){}   // backup: some phones drop the text when a file is shared
-  aiOpenClaude({file:new Blob([data],{type:'application/json'}), fname:'my-test-analysis.json', prompt});
+  const data=JSON.stringify({note:'Unanswered questions are not listed. seconds is time spent on that question.', test, questions, earlierTests:earlier});
+  const copied=copyText(prompt+'\n\nTEST DATA:\n'+data);   // prompt and data as one text: phones dropped the shared file
+  window.open('https://claude.ai/new','_blank','noopener');   // opened in the same tap so it is not blocked
+  copied.then(ok=>showToast(ok?'Copied \u2713 Paste it in Claude and send.':'Could not copy. Come back and tap the button again.', ok?'success':'error'));
 }
 
 /* ---- Unfinished test, hidden Mapping places and notifications follow the account (users/{uid}/meta). Written only when something changed. ---- */
