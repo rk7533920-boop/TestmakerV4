@@ -1337,8 +1337,15 @@ button,label,summary,.st-sw,.pf-rw,.tile,.lrow,.modebtn,.chips button,.seg butto
     <div id="pfSub-pyq" style="display:none;">
       <div class="sc-head"><button class="back" onclick="pfBack()" aria-label="Back">‹</button><h2>Previous year questions</h2></div>
       <span id="pyqYears" style="display:none;"></span>
+      <div class="card" style="padding:12px 14px;margin:0 0 10px;font-size:13px;line-height:1.5;">
+        <b style="font-size:14px;">How these numbers work</b>
+        <p style="margin:8px 0 0;"><b>Chapter number</b>: how many questions needed that chapter. A question is counted in every chapter you could not have answered it without (at most 3), so one on Fundamental Rights and DPSP adds 1 to both.</p>
+        <p style="margin:8px 0 0;"><b>Subject number</b>: the real count of questions asked in that subject (about 100 per paper). It is not the total of its chapters, because shared questions would be counted twice.</p>
+        <p style="margin:8px 0 0;"><b>% covered</b> (topic picker): the share of the subject&#8217;s questions that your ticked chapters touch, each question counted once. If Fundamental Rights has 20, DPSP has 12 and 5 are shared, both together cover 27 questions, not 32.</p>
+        <p style="margin:8px 0 0;">The first chapter of a question decides its subject. A number you type below changes only that chapter&#8217;s number, not the % covered.</p>
+      </div>
       <div id="pyqList"></div>
-      <button class="lrow danger" id="pyqClear" style="margin-top:14px;display:none;" onclick="pyqClearAll()">Reset all to the PDF numbers</button>
+      <button class="lrow danger" id="pyqClear" style="margin-top:14px;display:none;" onclick="pyqClearAll()">Reset all to the app&#8217;s numbers</button>
       <button class="lrow danger" style="margin-top:14px;" onclick="pyqCleanOpen()">Remove PYQ questions</button>
     </div>
     <div id="pfSub-ncert" style="display:none;">
@@ -1655,7 +1662,7 @@ Ans. (b)
   <button class="primary" onclick="finishTest()">Finish test</button>
 </div>
 
-<script src="app.js?v=91bc5a9ac9" charset="utf-8"></script>
+<script src="app.js?v=dd6f9950a2" charset="utf-8"></script>
 <!-- ===== Friendly Duels (live head-to-head). Needs the Firestore rules + TTL policies listed in the setup note below. ===== -->
 <style id="duelCss">
 #duelRoot{position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--text);display:none;overflow:auto;padding-top:env(safe-area-inset-top,0);font-family:Poppins,sans-serif}
