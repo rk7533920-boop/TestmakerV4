@@ -539,8 +539,9 @@ let testUnatt = false, testConfPref = true, testTL = {on:false, min:0}, testRd =
 let kwList = [];          // focus keywords for the next test, e.g. ["Article 21"]; kept while the app is open
 let filterPickerOpen = false;
 let expandedFilterSubjects = new Set();
+let serSel = new Set();   // build index-88: coaching tests ticked in Exam & year > Test series (by test name)
 let examSel = new Set(), yearFrom = null, yearTo = null, examPickerOpen = false;   // exam & year filter for "Choose your own" (empty set / null = any)
-const examLabels = new Map(), _tagC = new Map();
+const examLabels = new Map(), _tagC = new Map(), _serC = new Map();
 /* ---------- Theme: manual override persisted in settings; falls back to system preference ---------- */
 /* Light/Dark is chosen per device ('gc_theme'), so one device can never flip the other. */
 function themePref(){ let t=null; try{ t=localStorage.getItem('gc_theme'); if(!t){ const c=JSON.parse(localStorage.getItem('gc_settings_cache')||localStorage.getItem('gc_settings')||'null'); t=(c&&c.theme)||settings.theme||'auto'; localStorage.setItem('gc_theme',t); } }catch(e){} return (t==='dark'||t==='light')?t:'auto'; }
@@ -3612,7 +3613,7 @@ function parseFullText(text, solutionsText){
 }
 /* ---------- Parse report: a short, text-only summary of what the parser found and what it could not read.
    Students tap the button and send it to the app owner; it holds no question bank, no answers and no personal data. ---------- */
-const APP_BUILD = 'index-87';
+const APP_BUILD = 'index-88';
 let lastParseDiag = null;
 /* Shows whitespace in a report: line breaks as a pilcrow, invisible characters as <U+code>, so the layout around a failure is visible. */
 function diagVis(t){ return String(t).replace(/[\u00A0\u1680\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]/g,c=>'<U+'+c.charCodeAt(0).toString(16).toUpperCase()+'>').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' \u00B6 ').trim(); }   // odd invisible characters are spelled out
@@ -5039,7 +5040,7 @@ function buildMeta(){
 const SESS_KEY='gc_session'; let _sessAt=0, _sessT=null;
 function sessSnapshot(){
   if(!session || session.done) return null;
-  return {v:1, ord:session.ord||{}, ids:session.questions.map(q=>q.id), answers:session.answers, cur:session.currentIdx, elapsed:Math.floor(((session.pausedAt||Date.now())-session.startTime)/1000), qt:(qBank(),session.qt), mode:session.mode, testMode:session.testMode, marking:session.marking||null, am:session.arch||{}, bmk:session.bm||{}, mk:session.mask||{}, cf:session.conf||{}, co:(session.cfOn===undefined?undefined:(session.cfOn?1:0)), lm:session.lim||0, ql:session.ql||0, tk:Object.keys(session.tsk||{}), rd:session.rd||null, pc:session.pc||null, pv:Object.keys(session.pv||{}), rc:session.rc||0, ra:session.ra||[0], rw:session.rdWarn||{}, ro:session.rdOf||{}, src:session.src||null, rm:session.recallMiss||{}, pf:Object.keys(session.pendFlag||{}), lf:Object.keys(session.liveFlag||{}), savedAt:Date.now()};
+  return {v:1, ord:session.ord||{}, ids:session.questions.map(q=>q.id), answers:session.answers, cur:session.currentIdx, elapsed:Math.floor(((session.pausedAt||Date.now())-session.startTime)/1000), qt:(qBank(),session.qt), mode:session.mode, testMode:session.testMode, marking:session.marking||null, am:session.arch||{}, bmk:session.bm||{}, mk:session.mask||{}, cf:session.conf||{}, rn:session.rsn||{}, co:(session.cfOn===undefined?undefined:(session.cfOn?1:0)), lm:session.lim||0, ql:session.ql||0, tk:Object.keys(session.tsk||{}), rd:session.rd||null, pc:session.pc||null, pv:Object.keys(session.pv||{}), rc:session.rc||0, ra:session.ra||[0], rw:session.rdWarn||{}, ro:session.rdOf||{}, src:session.src||null, rm:session.recallMiss||{}, pf:Object.keys(session.pendFlag||{}), lf:Object.keys(session.liveFlag||{}), savedAt:Date.now()};
 }
 function saveSession(){
   anViewClear();   // a test is running: the analysis of an earlier one is no longer the screen to come back to
@@ -5105,6 +5106,7 @@ function resumeSession0(s){
   Object.keys(s.mk||{}).forEach(i=>{ if(map[i]!==undefined) session.mask[map[i]]=s.mk[i]; });
   session.recallMiss={}; Object.keys(s.rm||{}).forEach(i=>{ if(map[i]!==undefined) session.recallMiss[map[i]]=1; });
   session.conf={}; Object.keys(s.cf||{}).forEach(i=>{ if(map[i]!==undefined) session.conf[map[i]]=s.cf[i]; }); session.src=s.src||null;
+  session.rsn={}; Object.keys(s.rn||{}).forEach(i=>{ if(map[i]!==undefined) session.rsn[map[i]]=s.rn[i]; });   // build index-88: reasons picked during Practice
   session.cfOn = (s.co===undefined) ? anOn('cm') : !!s.co; session.lim = s.lm||0; session.ql = s.ql||0; session.tsk = {}; (s.tk||[]).forEach(i=>{ const j=map[i]; session.tsk[j!==undefined?j:i]=1; });
   session.pc=s.pc||null; session.pv={}; (s.pv||[]).forEach(i=>{ const j=map[i]; if(j!==undefined) session.pv[j]=1; });
   session.rd=s.rd||null; session.rdOf={}; Object.keys(s.ro||{}).forEach(i=>{ if(map[i]!==undefined) session.rdOf[map[i]]=s.ro[i]; }); if(session.rd){ const m=session.rd.m, el=s.elapsed||0;
@@ -7268,10 +7270,31 @@ function examEntries(str){
   if(_tagC.size>5000) _tagC.clear();
   _tagC.set(str,r); return r;
 }
-function examActive(){ return examSel.size>0 || yearFrom!=null || yearTo!=null; }
+/* build index-88: Test series. A tag that is not a recognised exam body (so it would only be "Miscellaneous"), e.g. "Vision IAS Test 5 (6310)", is a test name. Each such name is listed on its own in Exam & year, so one or many coaching tests can be ticked and mixed across all subjects. */
+function seriesTags(q){
+  const str=q&&q.sourceTag; if(!str) return [];
+  let r=_serC.get(str); if(r) return r;
+  r=[]; const seen=new Set();
+  splitTags(str).forEach(tag=>{
+    const t=String(tag).replace(/\s+/g,' ').trim(); if(!t) return;
+    const name=t.replace(/\(?\b(?:19|20)\d{2}(?:\s*[-\u2013\/]\s*(?:\d{4}|\d{2}))?\b\)?/g,' ').normalize('NFKC').replace(/[,;]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-\u2013\/:()\[\]]+|[\s\-\u2013\/:()\[\]]+$/g,'');
+    if(name && canonExam(name)!=='Miscellaneous') return;   // a real exam (UPPCS, UPSC ...): handled by the exam list
+    const k=t.toLowerCase(); if(seen.has(k)) return; seen.add(k); r.push({key:k,label:t});
+  });
+  if(_serC.size>5000) _serC.clear();
+  _serC.set(str,r); return r;
+}
+function seriesIndex(pool){
+  const m=new Map(); pool.forEach(q=>{ seriesTags(q).forEach(e=>{ const o=m.get(e.key)||{label:e.label,n:0}; o.n++; m.set(e.key,o); }); });
+  return m;
+}
+function toggleSer(k){ if(serSel.has(k)) serSel.delete(k); else serSel.add(k); updateFilterSummary(); }
+function examActive(){ return examSel.size>0 || serSel.size>0 || yearFrom!=null || yearTo!=null; }
 function yearOk(y){ if(yearFrom==null && yearTo==null) return true; if(y==null) return false; return (yearFrom==null||y>=yearFrom) && (yearTo==null||y<=yearTo); }
 function examOk(q){
   if(!examActive()) return true;
+  if(serSel.size && !seriesTags(q).some(t=>serSel.has(t.key))) return false;   // Test series ticked: the question must belong to one of them
+  if(examSel.size===0 && yearFrom==null && yearTo==null) return true;
   return examEntries(q.sourceTag).some(e=>(examSel.size===0||examSel.has(e.key)) && yearOk(e.year));
 }
 function examIndex(pool){
@@ -7296,7 +7319,7 @@ function updateExamSummary(n){
   const btn=document.getElementById('examToggleBtn'); if(btn) btn.textContent = examPickerOpen ? 'Done' : 'Exam & year';
   if(!examActive()){ t.textContent='All exams & years'; return; }
   const names=[...examSel].map(k=>examLabels.get(k)||k);
-  const a=names.length ? (names.length<=2 ? names.join(', ') : names.length+' exams') : 'Any exam';
+  const a=names.length ? (names.length<=2 ? names.join(', ') : names.length+' exams') : (serSel.size ? (serSel.size===1 ? [...serSel].map(k=>(window._serLab&&window._serLab[k])||k)[0] : serSel.size+' tests') : 'Any exam');
   const y=(yearFrom!=null&&yearTo!=null) ? (yearFrom===yearTo ? ''+yearFrom : yearFrom+'\u2013'+yearTo) : yearFrom!=null ? 'from '+yearFrom : yearTo!=null ? 'up to '+yearTo : 'any year';
   t.textContent=a+' \u00b7 '+y+' \u00b7 '+n+' question'+(n===1?'':'s')+' available';
 }
@@ -7315,7 +7338,15 @@ function setExamYear(which,v){
 }
 let _yrBounds=null;
 function setYearPreset(n){ if(!n||!_yrBounds){ yearFrom=null; yearTo=null; } else { yearTo=_yrBounds.max; yearFrom=Math.max(_yrBounds.min,_yrBounds.max-n+1); } updateFilterSummary(); }
-function clearExamFilter(){ examSel=new Set(); yearFrom=null; yearTo=null; updateFilterSummary(); }
+function clearExamFilter(){ examSel=new Set(); serSel=new Set(); yearFrom=null; yearTo=null; updateFilterSummary(); }
+function serListHtml(pool){
+  const m=seriesIndex(pool); serSel.forEach(k=>{ if(!m.has(k)) m.set(k,{label:(window._serLab&&window._serLab[k])||k,n:0}); });   // a ticked test never disappears from the list
+  window._serLab=window._serLab||{}; m.forEach((o,k)=>{ window._serLab[k]=o.label; });
+  if(!m.size) return '';
+  const ks=[...m.keys()].sort((a,b)=>m.get(a).label.localeCompare(m.get(b).label,undefined,{numeric:true,sensitivity:'base'}));
+  return '<div style="margin:10px 0 4px;font-weight:600;font-size:13px;">Test series</div><div id="serList" style="max-height:230px;overflow:auto;">'+ks.map(k=>{ const o=m.get(k);
+    return '<label class="ex-row'+(o.n?'':' zero')+'"><input type="checkbox" data-k="'+escH(k)+'"'+(serSel.has(k)?' checked':'')+' onchange="toggleSer(this.dataset.k)"><span class="ex-n">'+escH(o.label)+'</span><span class="ex-c">'+o.n+'</span></label>'; }).join('')+'</div>';
+}
 function renderExamPicker(){
   const box=document.getElementById('examPicker'); if(!box || !examPickerOpen) return;
   const idx=examIndex(subjectPool());
@@ -7326,10 +7357,11 @@ function renderExamPicker(){
   if(yearFrom!=null) ys.add(yearFrom); if(yearTo!=null) ys.add(yearTo);
   const yl=[...ys].sort((a,b)=>a-b);
   const opts=v=>'<option value=""'+(v==null?' selected':'')+'>Any</option>'+yl.map(y=>'<option value="'+y+'"'+(y===v?' selected':'')+'>'+y+'</option>').join('');
-  const old=document.getElementById('examList'), st=old?old.scrollTop:0;
+  const old=document.getElementById('examList'), st=old?old.scrollTop:0, oldS=document.getElementById('serList'), stS=oldS?oldS.scrollTop:0;
   _yrBounds = yl.length ? {min:yl[0], max:yl[yl.length-1]} : null;
   let h='<div class="row" style="margin:8px 0 4px;"><button class="secondary sm" onclick="clearExamFilter()">Reset</button>'+(yl.length>1 ? '<button class="secondary sm" onclick="setYearPreset(5)">Last 5 yrs</button><button class="secondary sm" onclick="setYearPreset(10)">Last 10 yrs</button>' : '')+'</div>'
     +'<div class="ex-yrs"><span class="muted">Years:</span><label>From <select onchange="setExamYear(\'from\',this.value)">'+opts(yearFrom)+'</select></label><label>To <select onchange="setExamYear(\'to\',this.value)">'+opts(yearTo)+'</select></label></div>'
+    +serListHtml(subjectPool())
     +'<div id="examList">'+(keys.length ? keys.map(k=>{ const o=idx.ex.get(k), n=o?o.n:0;
         return '<label class="ex-row'+(n?'':' zero')+'"><input type="checkbox" data-k="'+escH(k)+'"'+(examSel.has(k)?' checked':'')+' onchange="toggleExam(this.dataset.k)"><span class="ex-n">'+escH(examLabels.get(k)||k)+(o&&o.years.size>1?' <small class="muted">'+Math.min(...o.years)+'\u2013'+Math.max(...o.years)+'</small>':'')+'</span><span class="ex-c">'+n+'</span></label>'; }).join('')
       : '<p class="empty">No exam tags in these subjects yet.</p>')+'</div>';
@@ -7337,6 +7369,7 @@ function renderExamPicker(){
   if((yearFrom!=null||yearTo!=null) && idx.noYear) h+='<div class="ex-note">'+idx.noYear+' question'+(idx.noYear===1?'':'s')+' with an exam tag but no year '+(idx.noYear===1?'is':'are')+' left out while a year range is set.</div>';
   box.innerHTML=h;
   const nl=document.getElementById('examList'); if(nl) nl.scrollTop=st;
+  const ns=document.getElementById('serList'); if(ns) ns.scrollTop=stS;
 }
 function getFilteredBank(skipUnatt){
   const p=subjectPool();
@@ -7502,7 +7535,7 @@ function beginSession(source, mode, _skipKeys){
   session = {questions:source, answers:{}, startTime:Date.now(), mode, testMode, done:false, currentIdx:0, marking: getMarking(), qt:{}, qAt:Date.now(), ord:{}, conf:{}, src:(anOn('da')||anOn('cm'))?(testKindNow()==='series'?'series':'pyq'):null, cfOn:(anOn('cm') && testConfPref), lim:(((mode==='all'||mode==='flagged') && testTL.on && testTL.min>0) ? Math.round(testTL.min*60) : 0), ql:(((mode==='all'||mode==='flagged') && testQL.on && testQL.sec>=5) ? Math.round(testQL.sec) : 0), qv:Date.now()};
   if(testMode==='exam' && testRd.on && rdTotal()>0 && (mode==='all'||mode==='flagged')){ session.rd={m:testRd.m.slice(0,testRd.n).map(x=>Math.max(0,Math.round(x*60)))}; session.rdOf={}; session.lim=0; session.rc=0; session.ra=[0]; session.rdWarn={}; session.rdShown=0; }   // rounds: only a guide, the student moves on and finishes
   session.pc = (testMode==='exam' && paceOn() && source.length===100) ? {iv:paceIv(), cp:{}, tg:paceManual(paceIv())} : null; session.pv={};   // the clock is for 100-question tests only
-  session.mask = (testMode==='practice') ? buildMasks(source, mode) : {};
+  session.mask = (testMode==='practice') ? buildMasks(source, mode, source===_maskForceSrc) : {};
   document.getElementById('testIdle').style.display='none';
   document.getElementById('testResults').style.display='none';
   document.getElementById('testRunning').style.display='block';
@@ -7894,7 +7927,7 @@ function renderRunning(){
   const _hasExpl = (q.correctKey!=='*');   // disputed (*) questions already show their explanation
   const explPart = (session.testMode!=='exam')
     ? `<div class="explwrap" style="margin-top:10px;text-align:left;display:flex;gap:10px;align-items:center;">${_hasExpl ? `<button type="button" id="explFab" class="secondary explfab" onclick="toggleExpl(${idx})" title="Explanation (E)" aria-label="Show explanation (E)">${LINE_ICON('bulb').replace('bico','nsvg')}</button>` : ''}<button type="button" id="notesFab" class="secondary explfab" data-n="${noteCountForQ(q)}" onclick="openQuestionNotes(${idx})" title="Notes" aria-label="Notes for this topic">${NOTE_ICON}</button>${recallFabHtml(idx)}</div>${_hasExpl ? `<div id="explbox-${idx}">${explOpen[idx] ? explBlock(q) : ''}</div>` : ''}` : '';
-  div.innerHTML = flagBar + `<div class="qhead">${qHtml(q.text,'Q'+(idx+1)+'. ')}</div>${tagHtml}${hintHtml}${disputedHtml}${optsHtml}${_mkPending?'':explPart}`;
+  div.innerHTML = flagBar + `<div class="qhead">${qHtml(q.text,'Q'+(idx+1)+'. ')}</div>${tagHtml}${hintHtml}${disputedHtml}${optsHtml}${_mkPending?'':rsnRowHtml(idx)}${_mkPending?'':explPart}`;
   el.appendChild(div);
   applyAnsweredState(idx);
   updateExplFab();
@@ -7936,6 +7969,7 @@ function answerQ(idx,key){
   if(!exam){ qBank(); session.qAt = null; session.qv = null; }   // Practice: the question clock stops once answered
   applyAnsweredState(idx);
   try{ confLock(idx); }catch(e){}
+  try{ rsnShow(idx); }catch(e){}
   /* A wrong answer is flagged automatically when the test ends (or is discarded); nothing changes on screen while the test is running. */
   try{ syncRecallFab(idx); }catch(e){}
   updateFooter();
@@ -8227,6 +8261,34 @@ function confNudge(idx){
   const r=document.getElementById('cf-'+idx); if(r){ try{ r.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:260}); }catch(e){} }
 }
 function confLock(idx){ if(!session || session.testMode==='exam') return; const r=document.getElementById('cf-'+idx); if(r) r.querySelectorAll('button').forEach(b=>{ b.disabled=true; }); }
+/* build index-88: Practice mode, confidence marking on, Detailed analysis on: right after a wrong answer the four reasons appear under the options. They can be skipped; a reason picked here is already ticked in the Detailed analysis. */
+const RSN_GUIDE=[['k','Never read it in my source.'],['r','Read it, but could not recall it.'],['c','Knew the facts, applied them wrongly.'],['s','Knew it fully, slipped (misread, wrong bubble).']];
+function rsnGuideHtml(id){
+  return '<div id="'+id+'" style="display:none;border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:12px;line-height:1.7;">'+RSN_GUIDE.map(g=>{ const c=ANC.find(x=>x[0]===g[0]); return '<div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+c[2]+';margin-right:6px;"></span><b>'+c[1]+':</b> '+g[1]+'</div>'; }).join('')+'</div>';
+}
+function rsnHelp(id){ const e=document.getElementById(id); if(e) e.style.display = e.style.display==='none' ? 'block' : 'none'; }
+function rsnRowHtml(idx){
+  if(!session || session.done || session.testMode==='exam' || !confOn() || !anOn('da')) return '';
+  const a=session.answers[idx], q=session.questions[idx]; if(!a || !q || q.correctKey==='*' || a===q.correctKey) return '';
+  const cur=(session.rsn||{})[idx];
+  return '<div id="rsn-'+idx+'" style="margin:10px 0 0;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;"><span class="muted" style="font-size:12px;">Why did you miss it?</span><button type="button" class="secondary" aria-label="Which reason to pick" style="min-height:26px;height:26px;width:26px;padding:0;border-radius:50%;font-size:13px;" onclick="rsnHelp(\'rsnG-'+idx+'\')">?</button></div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'+ANC.map(c=>'<button type="button" class="secondary" style="min-height:40px;padding:6px 8px;font-size:13px;'+(cur===c[0]?'background:'+c[2]+';color:'+c[3]+';border:2px solid '+c[2]+';':'')+'" onclick="rsnPick('+idx+',\''+c[0]+'\')"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+c[2]+';margin-right:6px;"></span>'+c[1]+'</button>').join('')+'</div>'
+    +rsnGuideHtml('rsnG-'+idx)+'</div>';
+}
+function rsnShow(idx){
+  const card=document.getElementById('qc-'+idx); if(!card || document.getElementById('rsn-'+idx)) return;
+  const h=rsnRowHtml(idx); if(!h) return;
+  const ew=card.querySelector('.explwrap'); if(ew) ew.insertAdjacentHTML('beforebegin',h); else card.insertAdjacentHTML('beforeend',h);
+}
+function rsnPick(idx,c){
+  if(!session || session.done) return;
+  session.rsn=session.rsn||{};
+  if(session.rsn[idx]===c) delete session.rsn[idx]; else session.rsn[idx]=c;   // tap again to clear
+  const was=document.getElementById('rsnG-'+idx), open=!!was && was.style.display!=='none';
+  const row=document.getElementById('rsn-'+idx); if(row){ const t=document.createElement('div'); t.innerHTML=rsnRowHtml(idx); if(t.firstChild) row.replaceWith(t.firstChild); }
+  if(open) rsnHelp('rsnG-'+idx);
+  saveSession();
+}
 function renderSrcRow(){ try{ renderCfRow(); }catch(e){} }   /* the PYQ / Test series choice at the top of Choose your own now also tells the analysis which kind of test this is */
 /* One compact record per answered question, kept inside the test's own history entry (the 8-attempt log is not used for this). c: s=sure, b=50-50, t=1 in 3, g=guess. */
 function addAnalysis(entry,sess,mk){
@@ -8238,6 +8300,7 @@ function addAnalysis(entry,sess,mk){
     const rec={n:i+1, i:q.id, s:q.subject||'General', t:q.topic||'General', a:a, k:q.correctKey, o:(a===q.correctKey||q.correctKey==='*')?1:0, f:q.flagged?1:0};
     if(sess.cfOn===undefined ? anOn('cm') : sess.cfOn) rec.c=(sess.conf&&sess.conf[i])||'s';   // tests without confidence marking carry no c
     const sec=sess.qt&&sess.qt[i]; if(sec>0) rec.d=Math.round(sec);
+    if(!rec.o && sess.rsn && sess.rsn[i]) rec.g=sess.rsn[i];   // reason picked right after the wrong answer in Practice
     qr.push(rec);
   });
   entry.qr=qr; sess.hEntry=entry;
@@ -8271,6 +8334,7 @@ function anCardInner(k){
   return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span class="muted" style="font-size:11px;">'+escH(r.s)+' \u203a '+escH(r.t)+'</span>'+((anOn('cm') && conf)?'<span class="muted" style="font-size:11px;border:1px solid var(--border);border-radius:6px;padding:1px 7px;">You marked: '+conf+'</span>':'')+'</div>'
    +'<div class="qhead">'+qHtml(q.text||'',(k+1)+'. ')+'</div><div class="muted" style="font-size:12px;margin:6px 0;">'+ans+'</div>'
    +((anOn('cm') && r.c==='s')?'<div style="background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:7px 10px;font-size:12px;margin:6px 0;">Sure but wrong. Revise this from your own source, not from the explanation.</div>':'')
+   +'<div style="display:flex;align-items:center;gap:6px;margin-top:6px;"><span class="muted" style="font-size:12px;">Why did you miss it?</span><button type="button" class="secondary" aria-label="Which reason to pick" style="min-height:26px;height:26px;width:26px;padding:0;border-radius:50%;font-size:13px;" onclick="rsnHelp(\'anG-'+k+'\')">?</button></div>'+rsnGuideHtml('anG-'+k)
    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">'+ANC.map(c=>'<button type="button" class="secondary" style="min-height:44px;'+(r.g===c[0]?'background:'+c[2]+';color:'+c[3]+';border:2px solid '+c[2]+';':'')+'" onclick="anPick('+k+',\''+c[0]+'\')"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:'+c[2]+';margin-right:7px;vertical-align:-1px;"></span>'+c[1]+'</button>').join('')+'</div>'
    +'<div class="row" style="justify-content:space-between;align-items:center;"><span class="muted" style="font-size:12px;">'+(r.g?'Saved.':'Pending. Nothing is saved until you tap.')+'</span><button type="button" class="secondary" style="padding:6px 12px;" onclick="anFlag('+k+')" aria-pressed="'+flagged+'">'+(flagged?'Flagged':'Not flagged')+'</button></div>'
    +explBlock(q);
@@ -8334,11 +8398,44 @@ function anReviewHtml(){
   const nav=(t,to,off)=>'<button type="button" class="secondary" style="flex:1;min-height:44px;" onclick="anGo('+to+')"'+(off?' disabled':'')+'>'+t+'</button>';
   return h+'<div class="card" id="anC-'+_anQ+'">'+anCardInner(_anQ)+'</div><div style="display:flex;gap:8px;margin-bottom:12px;">'+nav('\u2039 Previous',_anQ-1,_anQ<=0)+nav('Next \u203a',_anQ+1,_anQ>=n-1)+'</div>';
 }
+/* build index-88: Overview tab = what to do, topic by topic, for this test: sure but wrong, each reason, mistakes not sorted yet, right but unsure. */
+let _anOvAll=false;
+function anOvMore(){ _anOvAll=!_anOvAll; anRefresh(); }
+function anOverviewHtml(){
+  const qr=(_anE&&_anE.qr)||[], T={};
+  qr.forEach(r=>{
+    const k=r.s+'\u203a'+r.t, x=T[k]||(T[k]={s:r.s,t:r.t,sw:0,cn:0,sl:0,rv:0,kg:0,p:0,u:0});
+    if(!r.o){ if(r.c==='s') x.sw++; if(r.g==='c') x.cn++; else if(r.g==='s') x.sl++; else if(r.g==='r') x.rv++; else if(r.g==='k') x.kg++; else x.p++; }
+    else if(r.c && r.c!=='s') x.u++;
+  });
+  const sc=x=>x.sw*3+(x.cn+x.sl)*2+x.kg+x.rv+x.p+x.u*0.5;
+  const list=Object.values(T).filter(x=>sc(x)>0).sort((a,b)=>sc(b)-sc(a));
+  let h='<div class="card"><h3 style="margin:0 0 2px;">Overview</h3>';
+  if(!list.length) return h+'<p class="muted" style="margin:6px 0 0;">Nothing to fix from this test.</p></div>';
+  h+='<div class="muted" style="font-size:12px;">What to do, topic by topic, most urgent first.</div>';
+  const dot=c=>'<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+c+';margin-right:7px;flex:none;margin-top:5px;"></span>';
+  const row=(c,t)=>'<div style="display:flex;align-items:flex-start;font-size:13px;line-height:1.5;margin-top:3px;">'+dot(c)+'<span>'+t+'</span></div>';
+  const show=_anOvAll?list:list.slice(0,8);
+  h+=show.map(x=>{
+    let l='';
+    if(x.sw) l+=row('var(--ink,#111)','<b>'+x.sw+' sure but wrong:</b> revise from your own source, not from the explanation.');
+    if(x.kg) l+=row(ANC[3][2],'<b>'+x.kg+' knowledge gap:</b> read it from your source and note the key facts.');
+    if(x.rv) l+=row(ANC[2][2],'<b>'+x.rv+' revision void:</b> revise from your original source.');
+    if(x.cn) l+=row(ANC[0][2],'<b>'+x.cn+' conceptual:</b> revisit the concept in your source, then practise MCQs.');
+    if(x.sl) l+=row(ANC[1][2],'<b>'+x.sl+' silly:</b> read each statement slowly, then practise MCQs.');
+    if(x.p) l+=row('#9aa0a6','<b>'+x.p+' not sorted yet:</b> pick a reason in Review.');
+    if(x.u) l+=row('#9aa0a6','<b>'+x.u+' right but unsure:</b> revise this topic and read the explanations.');
+    return '<div style="border-top:1px solid var(--border);margin-top:10px;padding-top:8px;"><b>'+escH(x.t)+'</b> <span class="muted" style="font-size:12px;">'+escH(x.s)+'</span>'+l+'</div>';
+  }).join('');
+  if(list.length>8) h+='<button type="button" class="secondary" style="width:100%;margin-top:10px;" onclick="anOvMore()">'+(_anOvAll?'Show fewer':'Show all '+list.length+' topics')+'</button>';
+  return h+'</div>';
+}
 function anBodyHtml(){ return anTabsHtml(); }
 function anTabsHtml(){
   _anG=[];
-  const conf=anConfCard(), tabs=[['r','Review'],['c','Confidence'],['f','Fix first']].filter(t=>t[0]!=='c'||conf);
+  const conf=anConfCard(), tabs=[['o','Overview'],['r','Review'],['c','Confidence'],['f','Fix first']].filter(t=>t[0]!=='c'||conf);
   const bar='<div class="seg" style="margin:10px 0;">'+tabs.map(t=>'<button type="button" class="'+(_anTab===t[0]?'on':'')+'" aria-pressed="'+(_anTab===t[0])+'" onclick="anSetTab(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>';
+  if(_anTab==='o') return bar+anOverviewHtml();
   if(_anTab==='c') return bar+conf;
   if(_anTab==='f') return bar+'<div class="card">'+anSummaryHtml()+'</div>'+(_anW.length?'<div class="card"><h3 style="margin:0 0 4px;">Fix the biggest first</h3><div id="anRank">'+anRankHtml()+'</div></div>':'')+anAiHtml();   // the only place the AI analysis card is shown
   return bar+anReviewHtml();
@@ -8354,7 +8451,7 @@ function openAnalysis(e0){
   anViewSet(e);   // remembered, so a reload brings this screen back (anRestoreView)
   _anE=e; _anBack=(e0&&e0.qr)?'':el.innerHTML; _anW=e.qr.filter(r=>!r.o); _anOS={}; _anOQ=false; _anOT={};
   const first=anGroup(_anW)[0]; if(first) _anOS[first.s]=true;
-  _anTab='r'; _anOQ=true; const u=_anW.findIndex(r=>!r.g); _anQ=u<0?0:u;
+  _anTab=(_anW.length && _anW.every(r=>r.g)) ? 'o' : 'r'; _anOQ=true; _anOvAll=false; const u=_anW.findIndex(r=>!r.g); _anQ=u<0?0:u;
   el.innerHTML='<div class="card"><div class="row" style="justify-content:space-between;align-items:center;"><h3 style="margin:0;">Detailed analysis</h3><button class="secondary" onclick="closeAnalysis()">Back to results</button></div>'+anHeroHtml()+'</div><div id="anBody">'+anBodyHtml()+'</div>';
   window.scrollTo(0,0);
 }
@@ -8386,6 +8483,12 @@ let _anSrc='all', _anHS={}, _anHP={}, _anHQ={};
 const AN_SRC=[['series','Test series'],['pyq','PYQ'],['all','Combined']], AN_SL={practice:'Combined',pyq:'PYQ',series:'Test series'};
 function anDL(e){ const d=new Date(e.date); return (isNaN(d)?String(e.date||''):d.toLocaleDateString(undefined,{day:'numeric',month:'short'}))+' \u00b7 '+(AN_SL[e.src]||'Combined'); }
 function anBarT(c,tot){ const col=[ANC[0][2],ANC[1][2],ANC[2][2],ANC[3][2],'#9aa0a6'], AX=25; return '<div style="position:relative;margin:7px 0;"><div style="display:flex;height:9px;border-radius:5px;overflow:hidden;background:var(--bg2,#eee);">'+c.map((v,i)=>v?'<div style="width:'+(v/(tot||1)/(AX/100)*100)+'%;'+(i===4?'background:transparent;border:1.5px dashed var(--muted);border-radius:4px;box-sizing:border-box;':'background:'+col[i]+';border-right:1.5px solid var(--card,#fff);box-sizing:border-box;')+'"></div>':'').join('')+'</div><div style="position:absolute;top:-3px;left:'+(2/AX*100)+'%;height:15px;width:2px;background:var(--text,#000);"></div></div>'; }
+/* build index-88: coloured bar for the Progress > Test analysis rows. Its length = this row's mistakes compared with the biggest row in the same list; the colours inside = how the mistakes split by reason. */
+function anSplit(c,mx){
+  const col=[ANC[0][2],ANC[1][2],ANC[2][2],ANC[3][2],'#9aa0a6'], t=anSm(c); if(!t) return '';
+  const w=Math.max(8,Math.round(t/(mx||t)*100));
+  return '<div role="img" aria-label="'+t+' mistakes" style="height:9px;border-radius:5px;background:var(--bg2,#eee);overflow:hidden;margin:2px 0 10px;"><div style="display:flex;height:9px;width:'+w+'%;border-radius:5px;overflow:hidden;">'+c.map((v,i)=>v?'<div style="flex:'+v+' 1 0;background:'+col[i]+';"></div>':'').join('')+'</div></div>';
+}
 function renderAnHist(){
   const host=document.getElementById('anHistCard'); if(!host) return;
   if(!anOn('da')){ host.style.display='none'; return; }
@@ -8398,7 +8501,8 @@ function renderAnHist(){
   const kinds=c=>c.map((v,i)=>v?'<span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px;"><i style="width:9px;height:9px;border-radius:50%;background:'+(i<4?ANC[i][2]:'#9aa0a6')+';"></i>'+(i<4?ANC[i][1]:'Not tagged')+' '+v+'</span>':'').join('');
   subs.forEach((sj,si)=>{ const open=!!_anHS[sj.s];
     h+='<div style="border:1px solid var(--border);border-radius:14px;padding:2px 12px;margin-top:10px;"><button type="button" onclick="anHTogS('+si+')" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:none;padding:10px 0;min-height:0;text-align:left;color:inherit;"><span><b style="font-size:15px;">'+escH(sj.s)+'</b><br><span class="muted" style="font-size:12px;">'+sj.T.length+' topic'+(sj.T.length>1?'s':'')+' \u00b7 '+anDL(sj.last)+'</span></span><span style="display:flex;align-items:center;gap:8px;flex:none;"><span class="muted" style="font-size:12px;">'+anSm(sj.c)+' wrong</span><span aria-hidden="true" style="display:inline-block;transition:transform .2s;'+(open?'transform:rotate(180deg);':'')+'">'+CHV+'</span></span></button>';
-    if(open) h+=sj.T.filter(t=>anSm(t.tests[0].c)).map(t=>'<div style="border-top:1px solid var(--border);padding:8px 0;"><b>'+escH(t.n)+'</b><div style="font-size:12px;line-height:1.8;">'+kinds(t.tests[0].c)+'</div></div>').join('');
+    h+=anSplit(sj.c, Math.max.apply(null,subs.map(x=>anSm(x.c))));
+    if(open){ const _tm=Math.max.apply(null,sj.T.map(t=>anSm(t.tests[0].c))); h+=sj.T.filter(t=>anSm(t.tests[0].c)).map(t=>'<div style="border-top:1px solid var(--border);padding:8px 0;"><b>'+escH(t.n)+'</b>'+anSplit(t.tests[0].c,_tm).replace('margin:2px 0 10px','margin:6px 0 4px')+'<div style="font-size:12px;line-height:1.8;">'+kinds(t.tests[0].c)+'</div></div>').join(''); }
     h+='</div>'; });
   host.style.display=''; host.innerHTML=h; window._anHSubs=subs;
 }
@@ -8640,7 +8744,8 @@ function histPracticeMistakes(date){
   const ids=new Set(histWrongIds(h)), L=liveBank().filter(q=>ids.has(q.id));
   if(!L.length){ showToast('Those questions are no longer in your bank.','info'); return; }
   testMode='practice'; try{ setTestMode('practice'); }catch(e){}
-  switchTab('test'); beginSession(shuffle(L.slice()),'review');
+  const _ml=shuffle(L.slice()); _maskForceSrc=_ml;   // mistakes test: recall first
+  switchTab('test'); beginSession(_ml,'review');
 }
 function renderAllTests(){
   const el = document.getElementById('allTestsList'), cnt = document.getElementById('allTestsCount'); if(!el) return;
@@ -9264,7 +9369,7 @@ function plRender(){
   /* build index-87: the Overall reading card is gone; its Plan check lines are in the Plan check pop-up (plChkMaybe) */
   let h=plCalHtml(P,items,names)+plTdHtml(P,cov,bal);   // calendar first, then today's list, then the subject cards
   items.forEach((x,i)=>{ h+=plCardHtml(i,x.s,P.subs[x.s],x.inf,bal); });
-  h+=plBalHtml(P,bal,names); h+=plStripHtml(P,cov,names);   // Days ahead is the last card
+  h+=plBalHtml(P,bal,names);   // build index-88: the Days ahead graph (plStripHtml) is no longer shown
   box.innerHTML=h;
 }
 /* ---- Calendar: month grid and long-term timeline (build index-35). Reads the same blocks as the cards below; breaks and off days live in P.brk and P.off. ---- */
@@ -9530,7 +9635,8 @@ function wyGo(){
   const L=liveBank().filter(q=>ids.has(q.id)&&!q.arch&&(q.wc||0)>0&&(q.rs||0)===0);
   if(!L.length){ showToast('Nothing to practise.','info'); return; }
   testMode='practice'; try{ setTestMode('practice'); }catch(e){}
-  switchTab('test'); beginSession(shuffle(L.slice()),'review');
+  const _ml=shuffle(L.slice()); _maskForceSrc=_ml;   // mistakes test: recall first
+  switchTab('test'); beginSession(_ml,'review');
 }
 function wyMaybe(){
   try{
@@ -10591,7 +10697,7 @@ function renderKindRow(){
 function setTestKind(k){
   k = k==='series' ? 'series' : 'pyq'; if(k===testKindNow()) return;
   settings.tkind=k; persistSettings();
-  testFilterSel=null; testMixFlagged=false; examSel=new Set(); yearFrom=null; yearTo=null;   // the choices of the other list do not apply to this one
+  testFilterSel=null; testMixFlagged=false; examSel=new Set(); serSel=new Set(); yearFrom=null; yearTo=null;   // the choices of the other list do not apply to this one
   renderKindRow(); try{ renderFilterTree(); }catch(e){} try{ updateFilterSummary(); }catch(e){}
 }
 /* subtopic and subject suggestions for the upload screen: the Civilsdaily list, the student's own names (settings.myTopics) and what the bank already uses */
@@ -11493,14 +11599,16 @@ function renderMaskCount(list){
   el.textContent=t; el.style.display='';
 }
 function maskAttempts(){ const a=settings.maskAttempts; return (a&&a.length)?a:[2,3]; }
-function maskActive(q, mode){
+let _maskForceSrc=null;   // build index-88: the list of a mistakes test (History "Practice mistakes", yesterday's "Give test"); its options always start hidden
+function maskActive(q, mode, force){
+  if(force) return canMask(q);
   const m=settings.maskMode||'off'; if(m==='off' || !canMask(q)) return false;
   if(m==='all') return true;
   const next=(q.attemptCount||0)+1; if(next<2) return false;                 // never seen before: nothing to recall yet
   if(mode==='flagged' || mode==='review' || (mode==='smart' && q.flagged)) return true;   // mistakes under revision: always recall first
   return maskAttempts().includes(next>=5?5:next);
 }
-function buildMasks(list, mode){ const m={}; list.forEach((q,i)=>{ if(maskActive(q,mode)) m[i]='hide'; }); return m; }
+function buildMasks(list, mode, force){ const m={}; list.forEach((q,i)=>{ if(maskActive(q,mode,force)) m[i]='hide'; }); return m; }
 function maskBoxHtml(idx){
   return '<div style="border:1.5px dashed var(--border);border-radius:14px;padding:16px;margin:10px 0;text-align:center;"><div style="font-size:22px;">🧠</div><p style="margin:6px 0 2px;font-weight:700;">Recall first</p><div class="row pair" style="justify-content:center;gap:8px;"><button class="primary" onclick="maskReveal('+idx+',\'rec\')" title="Press R">I recall it (R)</button><button class="secondary" onclick="maskReveal('+idx+',\'show\')" title="Not recalled. Press T">Show options (T)</button></div></div>';
 }
